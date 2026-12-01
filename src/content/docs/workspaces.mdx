@@ -1,0 +1,63 @@
+---
+title: Project workspaces
+description: A checked-in .gomux.toml that brings up a project's panes and commands with gomux open.
+group: Coming later
+order: 2
+status: planned
+statusNote: phase 6
+---
+
+## `gomux open`
+
+```sh
+cd ~/code/api
+gomux open .
+```
+
+`gomux open <dir>` reads exactly `<dir>/.gomux.toml`. It doesn't search parent directories.
+
+- The session is named after `name` in the file, or else the directory.
+- If a session for that directory is already running, `open` attaches to it.
+- Otherwise it creates the session from the file, with paths resolved relative to the file. Without a file, it creates a plain session in that directory.
+- gomux keeps a list of recent projects, which the palette's "Open recent project" uses.
+
+## The file
+
+```toml
+name = "api"
+
+[workspace]
+layout = "main-vertical"
+working_directory = "."
+
+[[panes]]
+name = "server"
+command = "go run ./cmd/api"
+
+[[panes]]
+name = "tests"
+command = "go test ./..."
+
+[[panes]]
+name = "editor"
+command = "nvim ."
+
+[plugins]
+enabled = ["git", "tasks"]
+
+[tasks]
+test = "go test ./..."
+lint = "go vet ./..."
+```
+
+`layout` names one of the built-in layouts: `even-horizontal`, `even-vertical`, `main-vertical` or `tiled`. There's no layout language: that's a non-goal.
+
+## Commands are typed into your shell
+
+A pane's `command` is typed into an interactive shell, rather than run as the pane's own program. When `go test ./...` finishes, the pane stays open with its output, and ↑ runs it again.
+
+Commands are typed into each person's own shell. A file shared by a team should stick to commands that work in every shell, like `go test ./...`, and avoid shell-specific syntax. zsh's `$((…))`, for example, breaks for fish users.
+
+## Trust
+
+A cloned repository must never run commands on its own. The first time you `open` a file, and whenever its contents change, gomux lists the commands it will run and asks before running them. Approvals are stored as the file's path and SHA-256 in `~/.local/state/gomux/trusted.toml`, the same idea as `direnv allow`.

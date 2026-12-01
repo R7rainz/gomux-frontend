@@ -1,0 +1,41 @@
+---
+title: Plugins
+description: Small built-in plugins for git, system stats, docker and project tasks, and maybe external ones later.
+group: Coming later
+order: 3
+status: planned
+statusNote: phase 7
+---
+
+## The rules
+
+- gomux is fully usable with no plugins at all.
+- A plugin may never block, crash or slow the core. A plugin that panics is marked failed and logged, and gomux carries on.
+- Plugins poll only at their configured `refresh_interval`, and pause while no client is attached.
+- They use the command-line tools you already have rather than SDKs. If a tool is missing, the plugin shows nothing and logs it once.
+
+## Built-in plugins
+
+| Plugin | What it shows and does |
+| --- | --- |
+| **git** | Branch and dirty state in the status bar, from `git status --porcelain=v2 --branch`. |
+| **docker** | Running containers, from `docker ps`. "Logs" opens a pane running `docker logs -f`; start and stop are palette commands. |
+| **sysmon** | CPU, memory, disk and network. |
+| **tasks** | The `[tasks]` table from `.gomux.toml`. "Run task: test" runs it in a pane that's reused on every rerun, and the pane border shows the last exit status. |
+
+Each plugin runs per session, scoped to that session's project directory. It can set status-bar segments, register palette commands, open a pane running a command, and read its own config section.
+
+## The command palette
+
+Plugins expose their actions through the same command registry as gomux's own actions, so keybindings and the palette treat them alike. The palette searches every command by name, with simple fuzzy matching.
+
+## External plugins, maybe
+
+Only once the built-ins have proven the plugin interface, and only if someone needs a plugin they can't cover (phase 8):
+
+- **WebAssembly**, run with wazero, which is pure Go.
+- **Installed by hand:** a directory at `~/.local/share/gomux/plugins/<name>/` holding a `plugin.toml` manifest and a `.wasm` file. There's no registry and no remote install.
+- **Nothing allowed by default.** Each permission, such as setting the status bar, opening panes, running one named binary, or reading the workspace, is listed when you enable the plugin. No filesystem or network access unless a permission grants it.
+- **Limits** on memory, and a timeout on every call.
+
+How plugins and gomux talk is still open: either JSON messages over stdin and stdout, like the client protocol, or exported functions over shared memory. The first is preferred unless it's too slow.

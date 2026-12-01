@@ -1,0 +1,69 @@
+---
+title: Configuration
+description: The TOML config file, how it loads, and how keybindings will work.
+group: Coming later
+order: 1
+status: planned
+statusNote: phase 6
+---
+
+## Zero config first
+
+gomux is meant to work well with no config file at all. The file is for changing defaults, never for making things work. Every default lives in one Go struct, and `gomux config default` will print it, so the defaults document themselves.
+
+## Where it lives
+
+`$XDG_CONFIG_HOME/gomux/config.toml`, usually `~/.config/gomux/config.toml`. That's the path on macOS too.
+
+## How it loads
+
+Later sources override earlier ones:
+
+1. the built-in defaults;
+2. your config file;
+3. a project's `.gomux.toml`, for its workspace, panes, tasks and plugins only;
+4. command-line flags.
+
+- **Unknown keys** produce a warning that names the key, shown in the status bar and never fatal, so an older gomux can still read a newer config.
+- **Invalid values,** such as a wrong type, an unknown key name or a shell that doesn't exist, are errors with the file and line. At start-up the command fails with that error. On reload, the previous config stays active and the error is shown.
+- **`gomux reload`** applies keybindings, appearance and plugin settings. Running panes aren't touched; a new shell applies only to new panes.
+- **`gomux config check`** validates the file without starting anything.
+
+## Keybindings
+
+Keybindings map **command IDs**, the same IDs the command palette uses, to keys. Keys are written like `ctrl-space`, `alt-h`, `shift-tab`, `f5`, or a single character.
+
+The default prefix is still an open decision. The proposal is `ctrl-space`, but macOS uses that key to switch input sources when more than one is enabled, and editors use it for completion. The alternatives are `ctrl-a` and `ctrl-b`. Whatever wins, the docs will show how to change it.
+
+## A sample
+
+The design's sample config. `theme` styles gomux's own chrome, not the colors of programs in panes. Fonts belong to your terminal, so there's no font setting.
+
+```toml
+[general]
+shell = ""               # empty: use $SHELL
+default_session = "main"
+scrollback = 10000
+mouse = true
+
+[appearance]
+theme = "dark"
+status_bar = true
+pane_borders = true
+rounded_corners = true
+
+[keybindings]
+prefix = "ctrl-space"
+split_right = "|"
+split_down = "-"
+close_pane = "x"
+next_window = "l"
+previous_window = "h"
+command_palette = "p"
+
+[plugins]
+enabled = ["git", "sysmon"]
+
+[plugins.git]
+refresh_interval = 10
+```
