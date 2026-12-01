@@ -10,7 +10,7 @@ web
 
 ## Stack
 
-Astro with TypeScript and MDX, building to static files. The maintainer asked for a real framework whose code they can read, not plain HTML, CSS and JS; the choice of Astro was delegated. It keeps its own Node toolchain in `site/`, apart from the Go build, and the output can be served by GitHub Pages or any static host.
+Astro with TypeScript and MDX, building to static files. The maintainer asked for a real framework whose code they can read, not plain HTML, CSS and JS; the choice of Astro was delegated. It lives in its own repository, R7rainz/gomux-frontend, apart from the Go code, and GitHub Pages serves it at https://r7rainz.github.io/gomux-frontend/.
 
 ## Users
 

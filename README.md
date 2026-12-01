@@ -1,16 +1,17 @@
 # gomux website
 
-The landing page and documentation for [gomux](https://github.com/R7rainz/gomux), built with [Astro](https://astro.build), TypeScript and MDX. It builds to plain static files and ships no framework to the browser. The interactive parts are small bundled TypeScript scripts: the detach demo in the hero, the comparison tabs, the "try the commands" shell, the command palette (Ctrl K or ⌘K), and the docs sidebar.
+The landing page and documentation for [gomux](https://github.com/R7rainz/gomux), live at **https://r7rainz.github.io/gomux-frontend/**. Built with [Astro](https://astro.build), TypeScript and MDX. It builds to plain static files and ships no framework to the browser. The interactive parts are small bundled TypeScript scripts: the detach demo in the hero, the comparison tabs, the "try the commands" shell, the command palette (Ctrl K or ⌘K), and the docs sidebar.
 
 ## Run it
 
 Needs Node 22.23 or newer.
 
 ```sh
-cd site
+git clone https://github.com/R7rainz/gomux-frontend
+cd gomux-frontend
 npm install
 npm run dev       # http://localhost:4321, reloads as you edit
-npm run build     # static site in site/dist/
+npm run build     # static site in dist/
 npm run preview   # serve the built site
 npm run check     # type-check .astro, .ts and content
 ```
@@ -39,7 +40,7 @@ src/
 
 ## Keeping it true
 
-`CLAUDE.md` in the repo root is the source of truth. When a work item merges:
+[`CLAUDE.md`](https://github.com/R7rainz/gomux/blob/main/CLAUDE.md) in the gomux repo is the source of truth; this site describes it. When a gomux work item merges:
 
 1. Update `src/data/project.ts`: the item's status, the phase, the commands table, and `asOf`. The landing page and the docs both read from it.
 2. Update any docs page that describes the change. Pages for unbuilt features carry `status: planned` in their frontmatter, which prints a notice at the top; remove it once the feature ships.
@@ -48,13 +49,13 @@ A status means one thing everywhere: **shipped** is merged on `main`, **in revie
 
 ## Deploying
 
-The build output is static and works on any host. For a project page on GitHub Pages, build with the sub-path:
+Every push to `main` builds the site and publishes it to GitHub Pages, through `.github/workflows/deploy.yml`. Pages serves it under a sub-path, so the build sets it:
 
 ```sh
-SITE_URL=https://r7rainz.github.io SITE_BASE=/gomux npm run build
+SITE_URL=https://r7rainz.github.io SITE_BASE=/gomux-frontend npm run build
 ```
 
-Every internal link goes through `href()` in `src/lib/url.ts`, so it follows `SITE_BASE`.
+Every internal link goes through `href()` in `src/lib/url.ts`, so it follows `SITE_BASE`. The output is plain static files, so any other host works too.
 
 ## Design
 

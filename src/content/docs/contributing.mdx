@@ -51,13 +51,14 @@ go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
 
 ## Working on this site
 
-The site lives in `site/` and is built with [Astro](https://astro.build). It has its own Node toolchain and never touches the Go build.
+The site has its own repository, [R7rainz/gomux-frontend](https://github.com/R7rainz/gomux-frontend), built with [Astro](https://astro.build). Every push to its `main` publishes it to GitHub Pages.
 
 ```sh
-cd site
+git clone https://github.com/R7rainz/gomux-frontend
+cd gomux-frontend
 npm install
 npm run dev       # http://localhost:4321
-npm run build     # static files in site/dist/
+npm run build     # static files in dist/
 ```
 
 - `src/data/project.ts` holds every status fact: features, phases, gaps, measurements and commands. When a work item merges, update it there and both the landing page and the docs follow.
