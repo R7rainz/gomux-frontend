@@ -1,0 +1,56 @@
+---
+title: Quick start
+description: What you can run on main today, and what gomux new adds next.
+group: Start here
+order: 4
+---
+
+import Status from "../../components/Status.astro";
+
+## Today, on main
+
+On `main`, the server is started by hand, and the commands you can run talk to it. Nothing draws a session in your terminal yet. That's [`gomux new`](#next-gomux-new), below.
+
+Start the server in a terminal of its own. `--foreground` sends its log to that terminal instead of the log file:
+
+```sh
+bin/gomux server --foreground --log-level debug
+```
+
+In another terminal:
+
+```console
+$ bin/gomux ls
+no sessions
+$ bin/gomux --version
+gomux dev (protocol 1)
+$ bin/gomux kill-server
+$ bin/gomux ls
+gomux: no server running on /tmp/gomux-501/default.sock
+```
+
+Your socket path will differ. See [Files, socket and logs](../files/) for how it's chosen.
+
+## Next: `gomux new`
+
+<Status is="review" note="item 012" />
+
+`gomux new` is built and waiting to merge. It is the first command that draws:
+
+```sh
+gomux new api -c ~/code/api
+```
+
+- It starts the server if none is running. You never run `gomux server` yourself.
+- It creates a session running your login shell, in the directory given by `-c` (the current one by default), and turns this terminal into that session until the shell exits.
+- Without a name, sessions are named `0`, `1`, and so on. Flags may come after the name.
+- When the shell exits, gomux restores your terminal and prints `[exited]`. If the server goes away, for example after `gomux kill-server` from another terminal, it prints `[server exited]` and exits with status 1.
+- Inside a gomux pane, `gomux new` refuses to run, so nobody nests sessions by accident. `--force` overrides that.
+
+A session whose terminal you close keeps running, and `gomux ls` shows it. Until `attach` exists, though, there's no way back into it; `gomux kill-server` ends it.
+
+## Then: sessions
+
+<Status is="planned" note="phase 3" />
+
+The sessions item adds `gomux attach <name>`, `detach` (the prefix key, then `d`), `kill`, `rename`, and plain `gomux`, which attaches to your default session and creates it if it's missing.

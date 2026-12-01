@@ -1,0 +1,53 @@
+---
+title: Introduction
+description: What gomux is, who it's for, and what works today.
+group: Start here
+order: 1
+---
+
+import Status from "../../components/Status.astro";
+
+## What gomux is
+
+gomux is a local-first terminal multiplexer and session manager, written in Go.
+
+A long-lived **server** owns your sessions. Each session holds panes, and each pane is a pseudo-terminal (PTY) running your shell or a command. Thin **clients** connect to the server over a private Unix socket and draw a session in your terminal. Closing the terminal closes a client, not the work: the server and everything in it keep running, and you can attach again later.
+
+## Who it's for
+
+gomux is for the machine you write code on. It doesn't try to replace tmux. tmux is on every server, it's the default over SSH, and decades of configs and muscle memory stand behind it. gomux works over SSH if you install it on the remote host, but that use doesn't drive its design.
+
+On your own machine, work comes in projects: an API with its server, its tests and its editor; a frontend with its dev server. gomux is built around that:
+
+- **Projects, not just sessions.** `gomux open .` brings up a project's panes and commands from a checked-in `.gomux.toml`, and reattaches if the project is already running.
+- **Good with zero config.** Mouse, truecolor, clipboard, a short Escape delay and visible keybinding hints, out of the box.
+- **One searchable command palette** for every action, including plugin actions.
+- **Small, optional plugins:** git, system monitor, docker, project tasks.
+
+## A pane is your terminal
+
+A pane runs your shell, as you, with your environment and working directory. Nothing is isolated: gomux is not a sandbox. It is still a layer, like tmux. The server owns each pane's PTY and emulator, and that's what lets work survive a closed window. Every place a pane behaves differently from your bare terminal is treated as a gap to close. They're all listed in [Known gaps and caveats](../known-gaps/).
+
+## The workflows it's designed for
+
+1. `cd ~/code/api && gomux open .` creates a session `api` with the panes declared in `.gomux.toml`. Running it again attaches to the same session. <Status is="planned" note="phase 6" />
+2. Close the terminal, and the processes keep running. `gomux attach api` brings them back with their screens intact. <Status is="review" note="gomux new" />
+3. Move between projects from the palette: "Switch session", "Open recent project". <Status is="planned" note="phase 7" />
+4. Split, zoom, resize and navigate with the prefix key or the mouse. <Status is="planned" note="phase 4" />
+5. Glance at the status bar: git branch and dirty state, running containers, CPU and memory, windows with new activity. <Status is="planned" note="phases 4 and 7" />
+
+## What works today
+
+gomux is **pre-alpha**, and there's no release yet. On `main`:
+
+- the server, on a private Unix socket, with sessions, PTYs and a terminal emulator per pane;
+- the wire protocol between client and server;
+- `gomux ls`, `gomux kill-server` and `gomux --version`.
+
+`gomux new`, which starts the server for you and draws a session in your terminal, is built and in review. Attaching, windows, splits and everything else are planned. The [roadmap](../roadmap/) has the full picture.
+
+## Where to go next
+
+- [Install](../install/) builds gomux from source.
+- [Quick start](../quick-start/) shows what you can run today.
+- [How it works](../architecture/) explains the server, the clients and the protocol.

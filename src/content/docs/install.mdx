@@ -1,0 +1,62 @@
+---
+title: Install
+description: Build gomux from source today. Packages come with release v0.1.0.
+group: Start here
+order: 3
+---
+
+import Status from "../../components/Status.astro";
+
+## Requirements
+
+- **macOS or Linux**, on amd64 or arm64. WSL counts as Linux. FreeBSD doesn't build yet, and native Windows is a non-goal.
+- **Go 1.27.3 or newer**, to build from source.
+- **A terminal** with UTF-8 and 256 colors. Truecolor is recommended.
+
+At runtime gomux needs nothing else. Release binaries are static (`CGO_ENABLED=0`).
+
+## Build from source
+
+```sh
+git clone https://github.com/R7rainz/gomux
+cd gomux
+go build -o bin/gomux ./cmd/gomux
+bin/gomux --version
+```
+
+Or install it into `$(go env GOPATH)/bin` in one step:
+
+```sh
+go install github.com/R7rainz/gomux/cmd/gomux@latest
+```
+
+`--version` prints the binary's version and the protocol version it speaks, for example `gomux v0.0.0-… (protocol 1)`. A build that carries no version information prints `gomux dev (protocol 1)`.
+
+## Packages
+
+<Status is="planned" note="v0.1.0" />
+
+Release v0.1.0 follows phase 4 (windows and panes). One pipeline will build every package from a version tag:
+
+| Where | How |
+| --- | --- |
+| Homebrew, macOS and Linux | `brew install R7rainz/tap/gomux` |
+| Arch Linux (AUR) | `yay -S gomux-bin` or `paru -S gomux-bin` |
+| Debian, Ubuntu | `sudo apt install ./gomux_<version>_amd64.deb`, from the releases page |
+| Fedora, openSUSE | the `.rpm` from the releases page |
+| Arch, without the AUR | `sudo pacman -U` with the `.pkg.tar.zst` from the releases page |
+| Alpine | the `.apk` from the releases page |
+
+Packages ship the binary, a man page and completions for bash, zsh and fish. They install no system service and run no post-install scripts. The server starts on demand, per user.
+
+## Keep a development build separate
+
+If you also have an installed gomux, point the development build at its own socket so the two never meet:
+
+```sh
+GOMUX_SOCKET=/tmp/gomux-dev.sock bin/gomux ls
+```
+
+## Upgrading
+
+Upgrading the package never restarts a running server. Your sessions keep running on the old binary. When a newer client meets a server of another protocol version, every command explains the mismatch and points to `gomux kill-server`, which can stop the old server even though the two can't talk (it sends `SIGTERM`).
