@@ -1,0 +1,57 @@
+---
+/** The page shell shared by the landing page and the docs. */
+import "../styles/global.css";
+import archivo from "../assets/fonts/archivo.woff2?url";
+import departureMono from "../assets/fonts/departure-mono.woff2?url";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import CommandPalette from "../components/CommandPalette.astro";
+import { href } from "../lib/url";
+
+interface Props {
+  title: string;
+  description: string;
+  current?: "home" | "docs";
+}
+const { title, description, current } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#e9ecee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#16191c" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href={href("/favicon.svg")} type="image/svg+xml" />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={departureMono} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <SiteHeader current={current} />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter />
+    <CommandPalette />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: 12px;
+    top: -60px;
+    z-index: 50;
+    padding: 8px 14px;
+    background: var(--paper);
+    color: var(--print);
+    font-weight: 600;
+  }
+  .skip:focus {
+    top: 12px;
+  }
+</style>

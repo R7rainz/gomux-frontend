@@ -1,0 +1,134 @@
+---
+/** The top rail: a steel bar across the page that carries the navigation. */
+import GitHubIcon from "./GitHubIcon.astro";
+import Logo from "./Logo.astro";
+import { repo } from "../data/project";
+import { href } from "../lib/url";
+
+interface Props {
+  current?: "home" | "docs";
+}
+const { current } = Astro.props;
+const home = href("/");
+---
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href={home} aria-label="gomux home"><Logo /><small>PRE-ALPHA</small></a>
+    <nav aria-label="Main">
+      <a class="wide" href={`${home}#why`}>Why</a>
+      <a class="wide" href={`${home}#how`}>How it works</a>
+      <a class="wide" href={`${home}#status`}>Status</a>
+      <a href={href("/docs/introduction/")} aria-current={current === "docs" ? "page" : undefined}>Docs</a>
+      <a class="gh" href={repo} aria-label="gomux on GitHub"><GitHubIcon /><span class="wide">GitHub</span></a>
+      <button class="search" type="button" data-palette-open aria-label="Search the site">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+          <path d="M12.5 12.5l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <span class="wide">Search</span>
+        <kbd data-palette-key>Ctrl K</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    /* a steel channel: bright bevel on top, a lip underneath */
+    background: linear-gradient(
+      180deg,
+      var(--rail-hi) 0,
+      var(--rail-mid) 7px,
+      var(--rail-mid) calc(100% - 5px),
+      var(--rail-lo) 100%
+    );
+    box-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.25),
+      0 6px 12px -8px rgba(0, 0, 0, 0.5);
+  }
+  .wrap {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-height: 60px;
+  }
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px 6px 8px;
+    background: var(--paper);
+    color: var(--print);
+    font-family: var(--mono);
+    font-size: 22px;
+    line-height: 1;
+    text-decoration: none;
+    box-shadow: var(--shadow);
+    /* the ticket hangs a little below the rail */
+    transform: translateY(7px);
+  }
+  .mark small {
+    font-size: 11px;
+    color: var(--red);
+    letter-spacing: 0.04em;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 2.2vw, 30px);
+    margin-left: auto;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-stretch: 88%;
+  }
+  nav a {
+    color: var(--rail-text);
+    text-decoration: none;
+    padding-block: 4px;
+    border-bottom: 2px solid transparent;
+  }
+  nav a:hover,
+  nav a[aria-current="page"] {
+    border-bottom-color: currentColor;
+  }
+  .gh {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .search {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid color-mix(in srgb, var(--rail-text) 35%, transparent);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--rail-text) 8%, transparent);
+    color: var(--rail-text);
+    font: 600 0.9rem/1 var(--sans);
+    font-stretch: 88%;
+    cursor: pointer;
+  }
+  .search:hover {
+    background: color-mix(in srgb, var(--rail-text) 14%, transparent);
+  }
+  .search kbd {
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  @media (max-width: 520px) {
+    .search kbd {
+      display: none;
+    }
+  }
+  @media (max-width: 720px) {
+    .wide {
+      display: none;
+    }
+  }
+</style>
