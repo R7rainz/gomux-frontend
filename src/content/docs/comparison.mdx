@@ -1,0 +1,36 @@
+---
+title: gomux and other tools
+description: When to use tmux, zellij, herdr or your terminal's own splits instead, and where gomux differs.
+group: Start here
+order: 2
+---
+
+import Alternative from "../../components/docs/Alternative.astro";
+
+## In short
+
+gomux is for your own machine, built around projects, and meant to be comfortable with no config. It's also pre-alpha. If you need a multiplexer today, tmux and zellij are ready, and on remote servers tmux is almost always the right answer.
+
+Everything listed for gomux below describes its design. Today only the server, its sessions and the protocol are built; [the roadmap](../roadmap/) says what lands when.
+
+## tmux
+
+<Alternative id="tmux" />
+
+## zellij
+
+<Alternative id="zellij" />
+
+## herdr
+
+<Alternative id="herdr" />
+
+## Your terminal's own splits
+
+<Alternative id="splits" />
+
+## Who it's for
+
+Reach for gomux if you work on your own Mac or Linux machine, on several projects at once, each with things that should keep running: a dev server, a test watcher, logs, an editor. It's for people who'd like a project's panes and commands checked into its repo, and who want it to work well before writing any config.
+
+Pick something else if you need it today, if your work lives on remote servers over SSH, if you rely on a tmux config or iTerm2's tmux integration, if you're on native Windows (WSL is fine), or if you want images in panes.
