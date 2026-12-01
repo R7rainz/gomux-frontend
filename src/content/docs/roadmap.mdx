@@ -1,0 +1,47 @@
+---
+title: Roadmap
+description: The phases from here to v0.1.0 and beyond, what's open, and what gomux will never do.
+group: The project
+order: 1
+---
+
+import PhaseTable from "../../components/docs/PhaseTable.astro";
+
+## Phases
+
+Each phase ends with its exit criteria met and `go test -race ./...` green. Release **v0.1.0** follows phase 4, when gomux is usable as a daily driver.
+
+<PhaseTable />
+
+## Next up, by name
+
+Work items get their numbers when their brief is written, so planned work goes by name:
+
+1. **The `gomux new` item** (012) merges.
+2. **The sessions item:** `attach`, `detach`, `kill`, `rename`, and plain `gomux`.
+3. **The terminal-colors item:** the outer terminal's default colors reach panes, so apps stop assuming white on black.
+4. **Possibly a macOS launchd item,** if quitting the terminal app keeps killing the server on macOS 27.
+5. **Phase 4,** windows and panes, then release v0.1.0.
+
+## Open decisions
+
+1. The default prefix key: `ctrl-space`, which clashes with macOS input switching and editor completion, or `ctrl-a` / `ctrl-b`.
+2. The size of a session shown by several clients of different sizes. The assumption is that the most recently active client wins, as in tmux.
+3. How external plugins talk to gomux, decided by a spike in phase 8.
+
+## Later, only when there's a need
+
+- `gomux save`, which writes the current layout back to `.gomux.toml`, and recreating the last layout after a server restart (layout, directories and commands only).
+- Floating and scratch panes, and popups.
+- Scripting commands for editors: `gomux split -- cmd`, `gomux send-keys`.
+- Typing into several panes at once.
+- OSC 8 hyperlinks, the kitty keyboard protocol, and colored underlines.
+
+## Non-goals
+
+- Native Windows. WSL counts as Linux.
+- tmux config or keybinding compatibility, and tmux control mode.
+- Keeping processes alive across a server exit.
+- Images in panes (sixel, kitty graphics).
+- Networked or shared sessions.
+- A scripting language, or a custom layout language.

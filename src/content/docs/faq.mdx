@@ -1,0 +1,46 @@
+---
+title: FAQ
+description: Short answers to the questions people ask first.
+group: The project
+order: 2
+---
+
+## Why not just use tmux?
+
+Use tmux wherever it fits: on servers, over SSH, and anywhere your config and muscle memory already live. gomux is for your own machine, where work is organized by project and you'd rather not write a config file first. It isn't compatible with tmux's config or keybindings, on purpose. [gomux and other tools](../comparison/) compares it with tmux, zellij, herdr and your terminal's own splits.
+
+## Can I use it today?
+
+Not as a daily tool yet. gomux is pre-alpha: on `main`, the server, its sessions and the protocol work, and `gomux new`, the first command that draws a session, is in review. Release v0.1.0 comes after windows and panes. The [roadmap](../roadmap/) has the details.
+
+## Does it work over SSH?
+
+Yes, if gomux is installed on the remote machine. But remote use doesn't drive its design. tmux is already there on most servers.
+
+## Does it sandbox anything?
+
+No. A pane runs your shell, as you, with your environment. gomux protects the socket from other users, and your keyboard from what programs print, and that's all. See the [security model](../security/).
+
+## Will my programs survive if the server stops?
+
+No. Stopping the server hangs up every program in its panes, as closing a terminal window does. Only programs started with `nohup` or `setsid` survive. Later, gomux may recreate a layout and its commands after a restart, but never the processes themselves.
+
+## Which shells work?
+
+Any. gomux runs whatever shell you use and never depends on its syntax. sh, dash, bash, zsh, fish and nushell are tested as login shells in CI.
+
+## Why does a pane say TERM=xterm-256color?
+
+Because the pane's emulator implements xterm's features, not those of your terminal. Advertising your terminal's name would make programs use features the pane can't show. It's listed as a [known gap](../known-gaps/).
+
+## Windows?
+
+Not natively, and not planned. WSL counts as Linux and is supported.
+
+## Does it collect anything?
+
+No. There's no telemetry, no account and no network access, and the logs never contain what you type or what your programs print.
+
+## Why Go?
+
+One static binary with no runtime dependencies, easy cross-compiling for every platform it supports, and the concurrency a server like this needs, with the race detector to check it.

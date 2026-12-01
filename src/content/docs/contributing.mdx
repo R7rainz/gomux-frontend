@@ -1,0 +1,65 @@
+---
+title: Contributing
+description: How work on gomux is planned, written, tested and reviewed.
+group: The project
+order: 3
+---
+
+## Where decisions live
+
+[`CLAUDE.md`](https://github.com/R7rainz/gomux/blob/main/CLAUDE.md), in the repo's root, is the project plan and the source of truth for every decision: scope, architecture, roadmap, packaging, security and testing. When a decision changes, that file changes in the same commit. Where this site and that file disagree, the file wins.
+
+Per-feature detail lives in briefs, in [`docs/briefs/`](https://github.com/R7rainz/gomux/tree/main/docs/briefs).
+
+## Every change is a work item
+
+Each feature, fix or chore is a numbered work item, such as `006 — PTY and process lifecycle`, and goes through the same steps:
+
+1. **Brief.** Copied from `docs/briefs/TEMPLATE.md`. It explains what the change does for the user and what it deliberately doesn't, the concepts needed to follow it, every flow step by step, the design decisions and rejected alternatives, the security boundaries it touches, and the test plan.
+2. **Review and approval.** No code before the maintainer approves the brief.
+3. **Implementation,** on a branch named like `feat/006-pty-lifecycle`, one work item per pull request.
+4. **Verification:** the brief's test plan, `go test -race ./...`, and the security checks.
+5. **Close:** the brief's status set to Done, with any deviation recorded.
+
+```sh
+grep -H '^Status:' docs/briefs/*.md   # the status of every work item
+```
+
+## Commits
+
+Commits look like `type(scope): summary`: imperative, lowercase, no trailing period, around 60 characters. For example, `feat(layout): add n-ary split tree` or `fix(term): reap process on pane kill`. Types are `feat`, `fix`, `refactor`, `test`, `docs`, `build`, `ci` and `chore`. Every commit builds and passes its tests, and pull requests are merged with Rebase and merge, so history stays linear.
+
+## Checks
+
+These run in CI on Linux and macOS for every push, and should pass locally first:
+
+```sh
+gofmt -l .                       # must print nothing
+go vet ./...
+go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+go test -race ./...
+go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+```
+
+## Tests
+
+- Unit tests sit next to the code they test. End-to-end tests run the real binary, built with `-race`, from `cmd/gomux`.
+- A test is named after the behavior it proves, such as `TestKillSweepsGroupAfterMainDies`.
+- No fixed sleeps for synchronization: tests wait for a condition or a marker.
+- Every bug fix comes with a regression test that is shown to fail without the fix.
+- Concurrency code also runs with `-count=5`, and under CPU load, before its pull request.
+
+## Working on this site
+
+The site lives in `site/` and is built with [Astro](https://astro.build). It has its own Node toolchain and never touches the Go build.
+
+```sh
+cd site
+npm install
+npm run dev       # http://localhost:4321
+npm run build     # static files in site/dist/
+```
+
+- `src/data/project.ts` holds every status fact: features, phases, gaps, measurements and commands. When a work item merges, update it there and both the landing page and the docs follow.
+- `src/content/docs/` holds these pages, one MDX file each.
+- `src/components/landing/` holds the landing page, one component per section.
