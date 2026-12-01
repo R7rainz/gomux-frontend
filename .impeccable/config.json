@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "em-dash-overuse",
+        "value": "*",
+        "files": [
+          "src/content/docs/commands.mdx"
+        ],
+        "createdAt": "2026-12-01T12:48:39.774Z",
+        "reason": "Claude triage: the 9 matches are CLI flags such as --force inside code spans; the page has no em dashes"
+      }
+    ]
+  }
+}
