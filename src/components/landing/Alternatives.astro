@@ -1,0 +1,193 @@
+---
+/**
+ * gomux next to tmux, zellij, herdr and your terminal's own splits, as tabs.
+ * Without JavaScript every panel shows, one after another.
+ */
+import { alternatives } from "../../data/project";
+import { inline } from "../../lib/inline";
+import { href } from "../../lib/url";
+---
+
+<section class="section" id="alternatives" aria-labelledby="alt-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="alt-title">Why not tmux, zellij or herdr?</h2>
+      <p>
+        They're good tools, and often the right ones. Pick one to see when to use it, and where gomux differs. gomux's
+        side describes its design; most of it is still planned.
+      </p>
+    </div>
+
+    <div class="compare" data-tabs>
+      <div class="tabs" role="tablist" aria-label="Compare gomux with" hidden>
+        {
+          alternatives.map((alt, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${alt.id}`}
+              aria-controls={`panel-${alt.id}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+            >
+              {alt.name}
+            </button>
+          ))
+        }
+      </div>
+      {
+        alternatives.map((alt) => (
+          <div class="panel" role="tabpanel" id={`panel-${alt.id}`} aria-labelledby={`tab-${alt.id}`}>
+            <p class="what">
+              <strong>{alt.name}.</strong> {alt.what}
+            </p>
+            <div class="sides">
+              <div class="side">
+                <h3>Pick {alt.id === "splits" ? "them" : alt.name} when</h3>
+                <ul>
+                  {alt.pickIt.map((line) => (
+                    <li set:html={inline(line)} />
+                  ))}
+                </ul>
+              </div>
+              <div class="side paper">
+                <h3>Where gomux differs</h3>
+                <ul>
+                  {alt.gomux.map((line) => (
+                    <li set:html={inline(line)} />
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+    <p class="more"><a href={href("/docs/comparison/")}>The full comparison in the docs</a></p>
+  </div>
+</section>
+
+<style>
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .tabs[hidden] {
+    display: none;
+  }
+  [role="tab"] {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--ground-2);
+    color: var(--text-2);
+    font: 400 14px/1 var(--mono);
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      transform 0.2s var(--ease-out);
+  }
+  [role="tab"]:hover {
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+  [role="tab"][aria-selected="true"] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--ground);
+  }
+  .panel + .panel {
+    margin-top: 48px;
+  }
+  .compare[data-ready] .panel {
+    margin-top: 0;
+    animation: swap 0.35s var(--ease-out);
+  }
+  .compare[data-ready] .panel[hidden] {
+    display: none;
+  }
+  @keyframes swap {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .what {
+    max-width: 52rem;
+    font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+  .what strong {
+    color: var(--text);
+  }
+  .sides {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(20px, 3vw, 40px);
+    margin-top: 24px;
+    align-items: start;
+  }
+  .side {
+    padding: 22px 24px 24px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+  }
+  .side.paper {
+    border-color: transparent;
+    box-shadow: var(--shadow);
+  }
+  h3 {
+    font-size: 1.25rem;
+  }
+  ul {
+    margin: 10px 0 0;
+    padding-left: 1.1em;
+    color: var(--text-2);
+  }
+  li + li {
+    margin-top: 8px;
+  }
+  .more {
+    margin-top: 28px;
+    font-weight: 600;
+  }
+  @media (max-width: 860px) {
+    .sides {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  // Turn the stacked panels into tabs (WAI-ARIA tabs pattern, with arrow keys).
+  for (const root of document.querySelectorAll<HTMLElement>("[data-tabs]")) {
+    const tablist = root.querySelector<HTMLElement>("[role=tablist]")!;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    const panels = [...root.querySelectorAll<HTMLElement>("[role=tabpanel]")];
+    const show = (i: number, focus = false) => {
+      tabs.forEach((t, n) => {
+        t.setAttribute("aria-selected", String(n === i));
+        t.tabIndex = n === i ? 0 : -1;
+      });
+      panels.forEach((p, n) => (p.hidden = n !== i));
+      if (focus) tabs[i]!.focus();
+    };
+    tablist.hidden = false;
+    root.dataset.ready = "";
+    show(0);
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => show(i));
+      tab.addEventListener("keydown", (e) => {
+        const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (step) show((i + step + tabs.length) % tabs.length, true);
+        if (e.key === "Home") show(0, true);
+        if (e.key === "End") show(tabs.length - 1, true);
+      });
+    });
+  }
+</script>

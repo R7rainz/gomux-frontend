@@ -1,0 +1,120 @@
+---
+import Slip from "../Slip.astro";
+import Status from "../Status.astro";
+import { promises } from "../../data/project";
+import { inline } from "../../lib/inline";
+---
+
+<section class="section" id="why" aria-labelledby="why-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="why-title">Why another multiplexer?</h2>
+      <p>Because the machine you write code on works differently from the servers tmux was built for.</p>
+    </div>
+    <div class="why">
+      <div class="prose">
+        <p>
+          A terminal multiplexer runs your shells in a small background server instead of inside the terminal window.
+          Close the window and they keep running; open a new one and pick up where you left off.
+        </p>
+        <p>
+          tmux is the classic one. It's on every server, it's the default over SSH, and decades of configs and muscle
+          memory stand behind it. gomux doesn't try to replace it.
+        </p>
+        <p>
+          On your own laptop, work is shaped by projects. An API has its server, its tests and its editor. A frontend has
+          its dev server. You want those to keep running whether or not a terminal window is open, you want to get back to
+          each one by name, and you shouldn't have to write a config file before any of it works.
+        </p>
+        <p>
+          So that's the idea: sessions that outlive the window, projects that describe their own panes, and good defaults
+          from the first run. It stays small on purpose, and a pane behaves like your bare terminal.
+        </p>
+      </div>
+
+      <Slip class="order" tooth={9} print>
+        <div class="head"><span>ORDER · WHAT GOMUX IS FOR</span><span>{promises.length} ITEMS</span></div>
+        <ol>
+          {
+            promises.map((p) => (
+              <li id={p.id}>
+                <span class="qty">1×</span>
+                <div>
+                  <h3>{p.title}</h3>
+                  <p set:html={inline(p.body)} />
+                  <Status is={p.status} note={p.note} />
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </Slip>
+    </div>
+  </div>
+</section>
+
+<style>
+  .why {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: start;
+  }
+  .prose {
+    max-width: 38rem;
+    font-size: 1.125rem;
+    color: var(--text-2);
+  }
+  .prose p + p {
+    margin-top: 1em;
+  }
+  .prose p:first-child {
+    font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.6rem);
+    line-height: 1.35;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .order :global(.slip) {
+    padding: 26px clamp(18px, 3vw, 34px) 34px;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--print-2);
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 3ch minmax(0, 1fr);
+    gap: 0 1ch;
+    padding-block: 18px;
+  }
+  li + li {
+    border-top: 1px dashed color-mix(in srgb, var(--print) 35%, transparent);
+  }
+  .qty {
+    font-size: 15px;
+    padding-top: 3px;
+  }
+  h3 {
+    font-size: 1.35rem;
+  }
+  li p {
+    margin: 6px 0 10px;
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--print-2);
+  }
+  @media (max-width: 860px) {
+    .why {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
