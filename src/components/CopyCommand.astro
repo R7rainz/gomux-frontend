@@ -1,0 +1,72 @@
+---
+/** A shell command on a strip of paper, with a button that copies it. */
+interface Props {
+  command: string;
+}
+const { command } = Astro.props;
+---
+
+<div class="copy paper">
+  <code>{command}</code>
+  <button type="button" data-copy={command}>Copy</button>
+</div>
+
+<style>
+  .copy {
+    display: flex;
+    align-items: stretch;
+    max-width: 100%;
+    box-shadow: var(--shadow);
+  }
+  code {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 14px 12px;
+    background: none;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  code::before {
+    content: "$ ";
+    color: var(--print-2);
+  }
+  button {
+    flex: none;
+    min-width: 84px;
+    border: 0;
+    border-left: 1px dashed var(--paper-line);
+    background: none;
+    color: var(--print);
+    font: 600 0.9rem/1 var(--sans);
+    font-stretch: 85%;
+    cursor: pointer;
+  }
+  button:hover {
+    background: color-mix(in srgb, var(--print) 6%, transparent);
+  }
+  button[data-done] {
+    color: var(--red);
+  }
+</style>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-copy]")) {
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy!);
+        button.textContent = "Copied";
+      } catch {
+        // No clipboard access: select the command so the visitor can copy it.
+        getSelection()?.selectAllChildren(button.previousElementSibling!);
+        button.textContent = "Selected";
+      }
+      button.dataset.done = "";
+      setTimeout(() => {
+        button.textContent = "Copy";
+        delete button.dataset.done;
+      }, 1800);
+    });
+  }
+</script>

@@ -1,0 +1,116 @@
+---
+/**
+ * A strip of thermal paper with a serrated tear-off edge: the ticket, the
+ * order and the check are all one of these.
+ */
+interface Props {
+  as?: "div" | "li";
+  [attribute: string]: unknown;
+  class?: string;
+  /** Depth of the tear-off teeth, in px. */
+  tooth?: number;
+  /** Hung from a Rail: a steel bearing grips its top edge. */
+  hung?: boolean;
+  /** Print the slip, line by line, when it scrolls into view. */
+  print?: boolean;
+}
+// `rest` carries the parent's scope attribute, so the parent's styles reach this element.
+const { as: Tag = "div", class: className, tooth = 7, hung = false, print = false, ...rest } = Astro.props;
+---
+
+<Tag class:list={["slip-wrap", className, { hung }]} data-print={print ? "" : undefined} {...rest}>
+  <div class="slip paper" style={`--tooth: ${tooth}px`}>
+    <slot />
+  </div>
+</Tag>
+
+<style>
+  .slip-wrap {
+    position: relative;
+    filter: var(--paper-drop);
+  }
+  /* A hung slip sits in front of its rail, so the bearing shows where it grips the paper. */
+  .hung {
+    z-index: 3;
+  }
+  /* the steel ball in the rail's slot that holds the ticket */
+  .hung::before {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: -10px;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--rail-mid) 45%, var(--rail-lo) 85%);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+  /* the rail's shadow across the top of the paper */
+  .hung .slip {
+    background-image: linear-gradient(180deg, rgba(20, 24, 28, 0.16), transparent 12px);
+  }
+  .slip {
+    padding: 16px 14px calc(14px + var(--tooth));
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    -webkit-mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2)
+        var(--tooth) repeat-x;
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2)
+        var(--tooth) repeat-x;
+  }
+  /*
+   * Printing: the paper feeds out in steps, the way a ticket printer advances
+   * line by line. Visible by default; the script only hides a slip that is
+   * still below the fold, and prints it when it arrives.
+   */
+  [data-print="waiting"] .slip {
+    clip-path: inset(0 0 100% 0);
+  }
+  [data-print="printing"] .slip {
+    animation: print 1.3s steps(16, end) both;
+  }
+  @keyframes print {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  /* A dashed rule across the paper, as the printer draws it. */
+  .slip :global(hr) {
+    margin: 10px 0;
+    border: 0;
+    border-top: 1px dashed currentColor;
+    opacity: 0.45;
+  }
+</style>
+
+<script>
+  // Print each [data-print] slip as it scrolls into view, unless motion is reduced.
+  const slips = [...document.querySelectorAll<HTMLElement>("[data-print]")];
+  if (slips.length && !matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          (entry.target as HTMLElement).dataset.print = "printing";
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.15 },
+    );
+    for (const slip of slips) {
+      if (slip.getBoundingClientRect().top < innerHeight) continue; // already on screen: leave it be
+      slip.dataset.print = "waiting";
+      observer.observe(slip);
+    }
+  }
+</script>

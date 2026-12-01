@@ -1,0 +1,44 @@
+---
+/**
+ * A status mark, printed the way a kitchen printer prints a modifier:
+ * ** IN REVIEW · ITEM 012 **. Red only for what is happening now.
+ */
+import { statusLabel, type Status } from "../data/project";
+
+interface Props {
+  is: Status;
+  note?: string;
+}
+const { is, note } = Astro.props;
+---
+
+<span class:list={["mod", is]}>{statusLabel[is]}{note && ` · ${note}`}</span>
+
+<style>
+  .mod {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .mod::before {
+    content: "** ";
+  }
+  .mod::after {
+    content: " **";
+  }
+  .shipped {
+    color: var(--text);
+  }
+  .review,
+  .underway {
+    color: var(--red-on-ground);
+  }
+  .planned {
+    color: var(--text-2);
+  }
+</style>
