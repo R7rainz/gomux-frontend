@@ -1,5 +1,5 @@
 {
-  "name": "gomux-site",
+  "name": "gomux-frontend",
   "private": true,
   "type": "module",
   "description": "The gomux website: landing page and documentation",
