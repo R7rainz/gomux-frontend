@@ -1,0 +1,224 @@
+---
+import { blob } from "../../data/project";
+
+const notes = [
+  {
+    title: "The server runs the emulators",
+    text: "A reattaching client needs the current screen, and several clients must see the same thing. So each pane's emulator lives in the server, and clients receive whole styled screens.",
+    source: { label: "CLAUDE.md §6.7", url: `${blob}/CLAUDE.md#67-rendering-and-input` },
+  },
+  {
+    title: "Input travels as events",
+    text: "Your terminal encodes keys by its own modes, not the app's. gomux sends key events and lets the pane's emulator encode them the way vim, fish or htop asked for.",
+    source: { label: "Brief 002, the prototype spike", url: `${blob}/docs/briefs/002-prototype-single-pane.md` },
+  },
+  {
+    title: "A slow client never stalls a pane",
+    text: "One event loop owns the state and never blocks on I/O. A client that falls behind skips screens instead of queuing them, and an idle pane costs nothing: there is no ticker.",
+    source: { label: "CLAUDE.md §6.3", url: `${blob}/CLAUDE.md#63-concurrency` },
+  },
+];
+---
+
+<section class="section" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="how-title">How it works</h2>
+      <p>One binary, two roles. The server outlives every client and is the source of truth. Clients are thin, and come and go.</p>
+    </div>
+
+    <ol class="flow" aria-label="From your terminal to your shell">
+      <li class="station">
+        <span class="tag">your terminal</span>
+        <h3>Ghostty, iTerm2, kitty…</h3>
+        <p>Whatever you already use. gomux draws into it and restores it on exit.</p>
+      </li>
+      <li class="wire" aria-hidden="true"><span class="to">keys, paste, size</span><span class="from">styled screen</span></li>
+      <li class="station">
+        <span class="tag">gomux client</span>
+        <h3>Thin and disposable</h3>
+        <p>Bubble Tea v2. Turns input into events and composes the screens it receives. Never parses pane output.</p>
+      </li>
+      <li class="wire" aria-hidden="true">
+        <span class="to">input.key · input.paste</span><span class="from">pane.screen ≤ 60/s</span>
+      </li>
+      <li class="station paper">
+        <span class="tag">gomux server · private Unix socket</span>
+        <h3>Owns everything</h3>
+        <ul>
+          <li>One event loop for sessions and panes</li>
+          <li>Each pane: a PTY plus an <code>x/vt</code> emulator</li>
+          <li>Your login shell, as you</li>
+        </ul>
+      </li>
+    </ol>
+
+    <dl class="notes">
+      {
+        notes.map((n) => (
+          <div>
+            <dt>{n.title}</dt>
+            <dd>
+              <p>{n.text}</p>
+              <a class="src" href={n.source.url}>{n.source.label}</a>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1.2fr minmax(0, 1fr) 1.2fr minmax(0, 1.25fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .station {
+    padding: 18px 18px 20px;
+    background: var(--ground-2);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+  }
+  .station.paper {
+    background: var(--paper);
+    border-color: transparent;
+    box-shadow: var(--shadow);
+  }
+  .tag {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .station h3 {
+    margin-top: 6px;
+    font-size: 1.25rem;
+  }
+  .station p,
+  .station ul {
+    margin: 8px 0 0;
+    font-size: 0.93rem;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+  .station ul {
+    padding-left: 1.1em;
+  }
+  .wire {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 10px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--text-2);
+  }
+  .wire span {
+    position: relative;
+    padding-bottom: 7px;
+  }
+  /* the line, and its arrowhead */
+  .wire span::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: currentColor;
+  }
+  .wire span::before {
+    content: "";
+    position: absolute;
+    bottom: -3px;
+    width: 8px;
+    height: 8px;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+  }
+  .to::before {
+    right: 0;
+    transform: rotate(45deg);
+  }
+  .from {
+    text-align: right;
+    color: var(--red-on-ground);
+  }
+  .from::before {
+    left: 0;
+    transform: rotate(-135deg);
+  }
+
+  /* the reasons, as rows of a spec sheet: claim on the left, why on the right */
+  .notes {
+    margin: clamp(40px, 5vw, 64px) 0 0;
+    border-top: 2px solid var(--text);
+  }
+  .notes > div {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 8px clamp(20px, 4vw, 64px);
+    padding-block: 22px;
+    border-bottom: 1px dashed var(--line);
+  }
+  dt {
+    font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
+    font-stretch: 72%;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  dd {
+    margin: 0;
+  }
+  dd p {
+    max-width: 38rem;
+    color: var(--text-2);
+  }
+  .src {
+    display: inline-block;
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-2);
+  }
+
+  @media (max-width: 960px) {
+    .flow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* vertical wires between stacked stations */
+    .wire {
+      margin-left: 22px;
+      padding: 14px 0 14px 26px;
+      border-left: 2px solid var(--line);
+    }
+    .wire span {
+      padding-bottom: 0;
+    }
+    .wire span::after,
+    .wire span::before {
+      display: none;
+    }
+    .from {
+      text-align: left;
+    }
+    .to::after {
+      content: " ↓";
+      display: inline;
+      position: static;
+      background: none;
+    }
+    .from::after {
+      content: " ↑";
+      display: inline;
+      position: static;
+      background: none;
+    }
+    .notes > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

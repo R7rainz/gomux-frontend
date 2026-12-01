@@ -1,0 +1,121 @@
+---
+import Status from "../Status.astro";
+import { asOf, phases } from "../../data/project";
+import { inline } from "../../lib/inline";
+---
+
+<section class="section" id="status" aria-labelledby="status-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="status-title">Where it stands</h2>
+      <p>
+        Pre-alpha, as of {asOf}. Eleven work items are merged; the twelfth, <code>gomux new</code>, is in review. Release
+        v0.1.0 follows phase 4.
+      </p>
+    </div>
+    <ol class="phases">
+      {
+        phases.map((phase) => (
+          <li class:list={["phase", { now: phase.status === "underway", paper: phase.status === "underway" }]}>
+            <span class="n">{phase.n}</span>
+            <h3>{phase.title}</h3>
+            <p>
+              <span set:html={inline(phase.summary)} />
+              {phase.release && <span class="release">→ release {phase.release}</span>}
+            </p>
+            <span class="mark">
+              <Status is={phase.status} />
+            </span>
+            {phase.items && (
+              <ol class="items">
+                {phase.items.map((item) => (
+                  <li>
+                    <span>{item.id}</span>
+                    <span>{item.title}</span>
+                    <Status is={item.status} />
+                  </li>
+                ))}
+              </ol>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .phases {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--text);
+  }
+  .phase {
+    display: grid;
+    grid-template-columns: 7ch minmax(0, 1.1fr) minmax(0, 1.6fr) 16ch;
+    gap: 8px 24px;
+    align-items: baseline;
+    padding-block: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .n {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .phase p {
+    color: var(--text-2);
+    font-size: 0.98rem;
+  }
+  .mark {
+    justify-self: end;
+  }
+  .release {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--red-on-ground);
+  }
+  /* the phase on the pass right now is the one printed ticket */
+  .now {
+    margin-inline: calc(var(--gutter) * -0.5);
+    padding-inline: calc(var(--gutter) * 0.5);
+    border-bottom-color: transparent;
+    box-shadow: var(--shadow);
+  }
+  .items {
+    grid-column: 2 / -1;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .items li {
+    display: grid;
+    grid-template-columns: 4ch minmax(0, 1fr) auto;
+    gap: 1ch;
+  }
+  @media (max-width: 760px) {
+    .phase {
+      grid-template-columns: 5ch minmax(0, 1fr);
+    }
+    .phase p,
+    .mark,
+    .items {
+      grid-column: 2;
+    }
+    .mark {
+      justify-self: start;
+    }
+    .items li {
+      grid-template-columns: 4ch minmax(0, 1fr);
+    }
+    .items li > :global(:last-child) {
+      grid-column: 2;
+    }
+  }
+</style>

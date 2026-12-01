@@ -1,0 +1,102 @@
+---
+import { gaps } from "../../data/project";
+import { inline } from "../../lib/inline";
+
+const rules = [
+  {
+    term: "Not a sandbox",
+    text: "A pane runs your shell, as you, with your environment and your working directory. Nothing is isolated.",
+  },
+  {
+    term: "Still a layer",
+    text: "The server owns each pane's PTY and terminal emulator, and the client draws the screen. That's what lets work survive a closed window, and what will let panes split.",
+  },
+  {
+    term: "Every difference is a gap",
+    text: "Where a pane doesn't behave like the bare terminal, that's a bug to close, never a feature. The known ones are listed below, each with the work that closes it.",
+  },
+];
+---
+
+<section class="section" id="bare-terminal" aria-labelledby="bare-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="bare-title">A pane is your terminal.</h2>
+      <p>
+        The rule every design decision answers to. gomux is a layer, like tmux, and the aim is that you can't tell it's
+        there.
+      </p>
+    </div>
+    <dl class="rules">
+      {
+        rules.map((r) => (
+          <div>
+            <dt>{r.term}</dt>
+            <dd>{r.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <div class="gaps" id="gaps">
+      <h3>Known gaps</h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">Gap</th><th scope="col">What you'd notice</th><th scope="col">Closed by</th></tr>
+          </thead>
+          <tbody>
+            {
+              gaps.map((g) => (
+                <tr>
+                  <td class="gap">{g.gap}</td>
+                  <td set:html={inline(g.notice)} />
+                  <td data-label="Closed by">{g.closedBy}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .rules {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(28px, 4vw, 56px);
+    margin: 0;
+  }
+  .rules > div {
+    padding-top: 18px;
+    border-top: 3px solid var(--text);
+  }
+  dt {
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    font-stretch: 70%;
+    font-weight: 800;
+    line-height: 1.05;
+  }
+  dd {
+    margin: 12px 0 0;
+    color: var(--text-2);
+  }
+  .gaps {
+    margin-top: clamp(48px, 6vw, 80px);
+  }
+  h3 {
+    margin-bottom: 18px;
+    font-size: 1.5rem;
+  }
+  .gap {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  @media (max-width: 860px) {
+    .rules {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

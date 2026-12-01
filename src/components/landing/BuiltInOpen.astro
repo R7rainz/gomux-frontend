@@ -1,0 +1,96 @@
+---
+/** How the project is run, as four stubs hanging from a rail. */
+import Rail from "../Rail.astro";
+import Slip from "../Slip.astro";
+import { repo } from "../../data/project";
+import { href } from "../../lib/url";
+---
+
+<section class="section" id="open" aria-labelledby="open-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="open-title">Built in the open</h2>
+      <p>Every decision is written down with its reasons, in the repo, before the code.</p>
+    </div>
+    <div class="board">
+      <Rail />
+      <ul>
+        <Slip as="li" hung tooth={6}>
+          <span class="head">PROCESS</span>
+          <h3>A brief before any code</h3>
+          <p>
+            Each change is a numbered work item. Its brief covers the flows, the risks and the test plan, and is approved
+            first.{" "}<a href={`${repo}/tree/main/docs/briefs`}>Read the briefs</a>.
+          </p>
+        </Slip>
+        <Slip as="li" hung tooth={6}>
+          <span class="head">TESTS</span>
+          <h3>Race-tested on two systems</h3>
+          <p><code>go test -race</code>, vet, staticcheck and govulncheck run on Linux and macOS for every push.</p>
+        </Slip>
+        <Slip as="li" hung tooth={6}>
+          <span class="head">SECURITY</span>
+          <h3>Checked at fixed points</h3>
+          <p>
+            Every brief names the trust boundaries it touches, and they're checked on every PR and at the end of each
+            phase.{" "}<a href={href("/docs/security/")}>The security model</a>.
+          </p>
+        </Slip>
+        <Slip as="li" hung tooth={6}>
+          <span class="head">PRIVACY</span>
+          <h3>Nothing phones home</h3>
+          <p>No telemetry, no accounts, no network. Logs never hold pane input or output, or your environment.</p>
+        </Slip>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(14px, 2vw, 24px);
+    margin: -2px 0 0;
+    padding: 0 12px;
+    list-style: none;
+    align-items: start;
+  }
+  ul :global(.slip) {
+    padding: 18px 18px 26px;
+  }
+  .head {
+    font-size: 11px;
+    color: var(--print-2);
+  }
+  h3 {
+    margin-top: 6px;
+    font-size: 1.2rem;
+  }
+  ul p {
+    margin-top: 8px;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--print-2);
+  }
+  /* Too narrow for one row: the stubs come off the rail and stack. */
+  @media (max-width: 900px) {
+    .board > :global(.rail) {
+      display: none;
+    }
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: 0;
+      padding: 0;
+    }
+    ul > :global(.hung::before) {
+      display: none;
+    }
+  }
+  @media (max-width: 560px) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
