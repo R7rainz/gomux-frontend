@@ -1,0 +1,66 @@
+---
+title: Panes and your environment
+description: Which shell a pane runs, what it inherits, and what happens when it ends.
+group: Using gomux
+order: 3
+---
+
+import Status from "../../components/Status.astro";
+
+## Which shell
+
+A new pane runs, in order of preference:
+
+1. `general.shell` from the config file <Status is="planned" note="phase 6" />;
+2. `$SHELL`, taken from the client that created the session, if it's an absolute path to an executable file;
+3. `/bin/sh`, as tmux does.
+
+The shell starts as a **login shell**: its `argv[0]` is prefixed with a dash, as in `-zsh` or `-fish`, so your profile runs and your `PATH` is set. That matters on macOS. gomux never depends on which shell it is. sh, dash, bash, zsh, fish and nushell all run in CI on every push.
+
+## What a pane inherits
+
+A new session gets the environment of the **client that created it**, sent with the request. The server's own environment may be stale (an old `PATH`, a virtualenv long gone), so it isn't used.
+
+gomux then sets these variables:
+
+| Variable | Value |
+| --- | --- |
+| `TERM` | `xterm-256color`, because the emulator implements xterm's features |
+| `COLORTERM` | `truecolor` |
+| `TERM_PROGRAM` | `gomux` |
+| `SHELL` | the shell the pane actually runs |
+| `GOMUX` | the server's socket path |
+| `GOMUX_PANE` | the pane's ID |
+
+And removes variables that identify your outer terminal. Without that, programs would detect the outer terminal and use features the pane's emulator doesn't have. Today these are `TERM_PROGRAM_VERSION`, `TERMINFO` and Ghostty's `GHOSTTY_*`. Item 012 <Status is="review" /> adds those of iTerm2, Terminal.app, kitty, WezTerm, Alacritty, VTE, Konsole and Windows Terminal, plus tmux, screen and zellij.
+
+To tell whether a script runs inside gomux, check whether `GOMUX` is set.
+
+## Typing and pasting
+
+Keys travel to the server as events, not bytes, and the pane's emulator encodes them the way the program in the pane asked for. Ctrl+C, Ctrl+Z and Ctrl+\ go to that program, not to gomux.
+
+A paste is bracketed if the program turned bracketed paste on. ESC and C1 control characters are removed from pasted text first, so a paste can't end the bracket early and run the rest as typed input. Line breaks are sent as carriage returns, which is what Enter sends. A paste is delivered whole or refused, never cut short.
+
+## Resizing
+
+When your terminal changes size, the client tells the server. The server resizes the pane's PTY, which sends `SIGWINCH` to the program in front, and resizes the emulator at the same moment, so the program's redraw lands on a screen of the right size. With several clients on one session, the most recently active client's size will win <Status is="planned" note="phase 5" />.
+
+## When a pane ends
+
+When a pane's **main program** exits, the pane closes, and its session too if it was the last pane. gomux reads the program's last output for up to 200 ms, but doesn't wait for background jobs that still hold the terminal.
+
+Those jobs get whatever the shell does when it exits, exactly as when you close a terminal window: zsh and fish hang them up, and bash does only with `huponexit` set. Programs started with `nohup` or `setsid` keep running.
+
+## When the server stops
+
+`gomux kill-server`, `SIGTERM`, `SIGINT`, or the last session ending all shut the server down the same way:
+
+1. It stops accepting connections and removes its socket.
+2. Every pane's process group gets `SIGHUP`, as when you close a terminal window. Interactive shells pass it on to their jobs.
+3. After two seconds, anything left in the group gets `SIGKILL`.
+4. Each client gets up to one second to receive what's queued for it, then the server exits.
+
+No process in a live pane's process group survives. Not covered: programs started with `nohup` or `setsid`, jobs left behind by panes whose program had already exited, and jobs a shell moved to their own group that ignore the hang-up. If the server crashes, the kernel closes the terminals, with the same result.
+
+The server itself survives `SIGHUP`, so closing the terminal that started it doesn't stop it.

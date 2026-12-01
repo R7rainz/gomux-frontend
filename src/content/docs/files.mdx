@@ -1,0 +1,61 @@
+---
+title: Files, socket and logs
+description: Where gomux keeps its socket, its log and, later, its config, and how they're protected.
+group: Using gomux
+order: 4
+---
+
+import Status from "../../components/Status.astro";
+
+## The socket
+
+Clients reach the server through one Unix socket. Its path is the first of:
+
+1. `$GOMUX_SOCKET`, used as given;
+2. `$XDG_RUNTIME_DIR/gomux/default.sock`;
+3. `$TMPDIR/gomux-<uid>/default.sock`, with `$TMPDIR` falling back to `/tmp`. macOS has no `XDG_RUNTIME_DIR`, so this is the usual path there.
+
+A relative `XDG_RUNTIME_DIR` is ignored, as the XDG spec requires. A path too long for a Unix socket (103 usable bytes on macOS, 107 on Linux) is an error that suggests setting `GOMUX_SOCKET`.
+
+### How it's protected
+
+- **The directory.** gomux creates its own directory with mode `0700`. If it already exists, it must be a real directory (not a symlink), owned by you, with no access for group or others. Otherwise gomux refuses and tells you how to fix it, rather than repairing it. A directory you chose with `$GOMUX_SOCKET` isn't checked.
+- **The socket** is `0600`.
+- **Whatever is already at the path:** a live server means "already running"; a socket that refuses connections is stale and removed; anything that isn't a socket is refused.
+- **Both ends check each other.** The server rejects clients run by another user, and the client refuses a server run by another user. Both ask the kernel (`SO_PEERCRED` on Linux, `LOCAL_PEERCRED` on macOS), so neither side can lie about who it is.
+
+### The start-up lock
+
+<Status is="review" note="item 012" />
+
+When two commands start a server at the same moment, a lock file beside the socket, `<socket>.lock`, makes sure only one server comes up.
+
+## The server log
+
+The server logs to `$XDG_STATE_HOME/gomux/server.log`, which is usually `~/.local/state/gomux/server.log`. With `gomux server --foreground` it logs to stderr instead. The log is truncated at start-up when it's over 10 MB.
+
+It records server start and stop, clients connecting and disconnecting, panes starting (command and PID) and exiting (status), and PTY errors. It never records what you type, what a pane prints, or your environment's values.
+
+Set the level with `--log-level` or `GOMUX_LOG_LEVEL`: `debug`, `info` (the default), `warn` or `error`.
+
+## Config and data
+
+<Status is="planned" note="phase 6" />
+
+| What | Path |
+| --- | --- |
+| Config | `$XDG_CONFIG_HOME/gomux/config.toml`, usually `~/.config/gomux/config.toml` |
+| State: logs, recent projects, trusted workspaces | `$XDG_STATE_HOME/gomux`, usually `~/.local/state/gomux` |
+| Data: external plugins | `$XDG_DATA_HOME/gomux`, usually `~/.local/share/gomux` |
+
+On macOS too, the config lives in `~/.config`, not `~/Library/Application Support`, because that's where developers look. State files are `0600` in `0700` directories.
+
+## Environment variables
+
+| Variable | Read by | Meaning |
+| --- | --- | --- |
+| `GOMUX_SOCKET` | every command | Use this socket path. |
+| `GOMUX_LOG_LEVEL` | the server | The log level when `--log-level` isn't given. |
+| `XDG_RUNTIME_DIR`, `TMPDIR` | every command | Where the socket's directory goes. |
+| `XDG_STATE_HOME` | the server | Where the log goes. |
+| `GOMUX`, `GOMUX_PANE` | set inside panes | The socket path and the pane's ID. |

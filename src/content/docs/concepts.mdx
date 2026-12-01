@@ -1,0 +1,49 @@
+---
+title: Concepts
+description: Server, client, session, window, pane, and how long each one lives.
+group: Using gomux
+order: 1
+---
+
+import Status from "../../components/Status.astro";
+
+## Server
+
+The background process that owns everything: sessions, their panes, each pane's PTY and terminal emulator. There is one per user, reached through a private Unix socket. It's the same `gomux` binary, run as `gomux server`.
+
+The server starts on demand, when a command that creates a session needs it (`gomux new` today; `gomux` and `gomux open` later). Commands that only look, like `ls`, `attach` and `kill`, never start one: they print "no server running" instead. A server that has no session yet, such as one you just started, keeps running. It **exits when its last session ends**, as tmux does.
+
+## Client
+
+Any `gomux` command that connects to the server. Most ask one question and exit, like `gomux ls`. An attached client, such as the one `gomux new` runs, stays connected: it sends your keys, pastes and terminal size to the server, and draws the screens it gets back. Clients are thin and disposable. Killing one, even with `kill -9`, never affects a session.
+
+## Session
+
+A named group of work. Session names are unique per server and default to `0`, `1`, and so on. `gomux ls` shows each session's name, when it was created, and whether a client is attached. Today a session holds exactly one pane.
+
+## Window and pane
+
+<Status is="planned" note="phase 4" />
+
+A session will hold windows, and each window panes, laid out by splitting. A pane is one PTY running one program, usually your shell. A window's number is its position in the session, which is separate from its internal ID.
+
+## Attached and detached
+
+A session is **attached** while at least one client shows it, and **detached** when none does. Detached sessions keep running: their programs keep writing, and the server keeps each pane's screen up to date. Attaching again shows the screen as it is now. Several clients on one session is planned for phase 5.
+
+## The prefix key
+
+<Status is="planned" note="phase 3" />
+
+gomux shortcuts will start with a prefix key, then a second key: prefix then `d` detaches. Pressing the prefix twice sends it through to the program. The proposed default is `ctrl-space`, and it's still an open decision, because macOS uses that key to switch input sources.
+
+## How long things live
+
+| Thing | Starts | Ends |
+| --- | --- | --- |
+| Server | When a session-creating command needs one | When its last session ends, or `gomux kill-server` |
+| Session | `gomux new` | When its last pane ends, or `gomux kill` (planned) |
+| Pane | With its session | When its main program exits |
+| Client | When you run a command | When it's done, or when you detach or close the terminal |
+
+Processes don't survive the server itself: stopping it hangs up every program in its panes, as closing a terminal window does. See [Panes and your environment](../panes/#when-the-server-stops).

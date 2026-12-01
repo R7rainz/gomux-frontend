@@ -1,0 +1,71 @@
+---
+title: Commands
+description: Every gomux command, what it does, and whether it exists yet.
+group: Using gomux
+order: 2
+---
+
+import CommandTable from "../../components/docs/CommandTable.astro";
+import Status from "../../components/Status.astro";
+
+## All commands
+
+<CommandTable />
+
+## `gomux ls`
+
+Lists the sessions on the server: the name, when it was created, and `(attached)` if a client shows it.
+
+```console
+$ gomux ls
+api     created 2026-12-01 09:41   (attached)
+notes   created 2026-12-01 08:12
+```
+
+With no sessions it prints `no sessions`. With no server, it prints `gomux: no server running on <socket path>` and exits with status 1. Session names come from clients, so `ls` strips control characters from them before printing.
+
+## `gomux kill-server`
+
+Stops the server and every session, then returns once every pane's processes are gone. Each pane's process group gets `SIGHUP`, as when you close a terminal window, then `SIGKILL` after two seconds for anything still there.
+
+A server of another protocol version can't be asked over the socket. In that case `kill-server` sends it `SIGTERM`, which is its graceful shutdown, and prints `stopped the old gomux server (pid N)`. The PID comes from the kernel when the client connects, after the same-user check.
+
+## `gomux --version`
+
+```console
+$ gomux --version
+gomux dev (protocol 1)
+```
+
+The binary's version (`dev` for a build with no version information), then the protocol version it speaks. Two gomux binaries with the same protocol version can talk to each other.
+
+## `gomux server`
+
+Runs the server. It's left out of the usage text, because `gomux new` starts the server for you.
+
+| Flag | Meaning |
+| --- | --- |
+| `--foreground` | Log to stderr instead of the log file. |
+| `--log-level` | `debug`, `info`, `warn` or `error`. Defaults to `$GOMUX_LOG_LEVEL`, else `info`. |
+
+## `gomux new`
+
+<Status is="review" note="item 012" />
+
+```
+gomux new [name] [-c dir] [--force]
+```
+
+Starts the server if none is running, creates a session running your login shell, and attaches this terminal to it until the shell exits. [Quick start](../quick-start/#next-gomux-new) describes it in full.
+
+## Nesting
+
+`gomux new`, and later `gomux attach`, refuse to run inside a gomux pane (where `$GOMUX` is set) unless you pass `--force`, so nobody nests sessions by accident.
+
+## Exit status
+
+| Status | Meaning |
+| --- | --- |
+| 0 | Success. |
+| 1 | The command failed. The reason is printed to stderr, prefixed `gomux:`. |
+| 2 | Usage error: an unknown command or a bad flag. |

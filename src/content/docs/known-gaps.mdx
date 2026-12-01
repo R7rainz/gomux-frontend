@@ -1,0 +1,45 @@
+---
+title: Known gaps and caveats
+description: Every known way a pane differs from your bare terminal, and what to watch out for.
+group: Using gomux
+order: 5
+---
+
+import GapsTable from "../../components/docs/GapsTable.astro";
+
+## Gaps from the bare terminal
+
+A pane should behave exactly like your bare terminal. Each difference below is a gap to close, never a feature.
+
+<GapsTable />
+
+## Caveats
+
+### Stopping the server stops your programs
+
+`gomux kill-server`, or the last session ending, hangs up every program in the server's panes, as closing a terminal window does. Programs started with `nohup` or `setsid` survive. Keeping processes alive across a server exit is a non-goal; later, gomux may recreate a layout and its commands after a restart.
+
+### macOS 27: quitting the terminal app
+
+Quitting your terminal app with Cmd-Q on macOS 27 may kill the server and its sessions. tmux is affected too ([tmux#5465](https://github.com/tmux/tmux/issues/5465)). The reported workaround is to allow the terminal app under System Settings → General → Login Items & Extensions → Background app activity. This is being investigated; if it holds, starting the server through launchd becomes its own work item.
+
+### macOS: after logging out
+
+A server that survives a GUI logout loses DNS and user lookups, so programs in its panes may fail to resolve host names.
+
+### The Escape key
+
+Applies with `gomux new`. On terminals that speak the kitty keyboard protocol (Ghostty, kitty, WezTerm, iTerm2, foot and recent Alacritty), Escape reaches the pane with no delay. On others, such as Terminal.app, gomux waits 50 ms to tell Escape apart from Alt combinations. tmux's default is 500 ms.
+
+### Emoji and character widths
+
+Applies with `gomux new`. On terminals without grapheme-width mode 2027, a line holding emoji such as ❤️ can shift by a column, because your terminal and the pane's emulator disagree about its width. Ghostty supports the mode; tmux has the same limit.
+
+## Platforms
+
+| Platform | Support |
+| --- | --- |
+| Linux and macOS, amd64 and arm64 | Tested in CI on every push |
+| WSL | Counts as Linux |
+| FreeBSD | Doesn't build yet: it needs its own peer-credential code |
+| Native Windows | A non-goal |
