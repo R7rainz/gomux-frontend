@@ -1,0 +1,64 @@
+---
+title: Security model
+description: What gomux protects, where its trust boundaries are, and what it deliberately doesn't do.
+group: How it's built
+order: 2
+---
+
+import Status from "../../components/Status.astro";
+
+## Not a sandbox
+
+A pane runs your shell, as you, with your environment. gomux doesn't isolate programs from each other or from your files, and never claims to. What it protects is the line between you and other users of the machine, and the line between a program's output and your keyboard.
+
+## The socket
+
+The server's socket is private to your user:
+
+- it lives in a directory with mode `0700`, which gomux refuses to use if it's a symlink, owned by someone else, or open to group or others;
+- the socket itself is `0600`;
+- the server rejects clients run by another user, and the client refuses a server run by another user, using credentials the kernel reports.
+
+Malformed or oversized frames are refused by a size limit and a fuzzed decoder, and bad input never crashes the server. Pane sizes a client asks for are capped at 1000 columns by 500 rows before they reach an emulator. Each client's outbox is bounded, and a client that stops reading is disconnected. Text the server sends, such as session names, is stripped of control characters before the client prints it.
+
+## Pane output is untrusted
+
+Any program, or `cat` of a downloaded file, can print escape sequences. They must never be able to type into your shell.
+
+- The emulator answers only fixed or numeric queries, such as cursor position and device attributes. It has no title reports, clipboard reads or other replies that would echo attacker-chosen text back into the shell. A test pins this.
+- Clipboard writes through OSC 52 will be allowed, and clipboard reads never <Status is="planned" note="phase 5" />.
+- Control characters are stripped from anything gomux shows in its own interface, such as titles and the status bar.
+- One limit is still open: a single grapheme cluster can be as long as a 32 KB read, so a hostile stream can make a pane hold a lot of memory. It's bounded, and capping it is planned for phase 5.
+
+## Pasted text
+
+ESC and C1 control characters are removed from a paste before it reaches a pane, so pasted text can't close a bracketed paste early and run the rest as typed commands.
+
+## Project files from cloned repos
+
+<Status is="planned" note="phase 6" />
+
+A cloned repository must never run commands on its own. The first `gomux open` of a `.gomux.toml`, and any `open` after its contents change, lists the commands it would run and asks y/N. Approvals are stored as path plus SHA-256 in `~/.local/state/gomux/trusted.toml`, the same idea as `direnv allow`.
+
+## Running other programs
+
+<Status is="planned" note="phase 7" />
+
+Plugins run tools such as `git` and `docker` directly, with arguments, and never build a shell command out of outside data like branch or container names. Only workspace commands you approved go through a shell. External plugins (phase 8) get nothing by default, and run with memory and time limits.
+
+## Logs, environment and state
+
+- The environment a client sends to create a session is never logged and never sent anywhere else.
+- Logs never contain pane input or output, environment values or palette input.
+- State files are `0600` in `0700` directories.
+- gomux has no telemetry and makes no network connections.
+
+## When it's checked
+
+Security is checked at fixed points, not when someone remembers:
+
+- every work item's brief names the trust boundaries it touches;
+- every pull request runs `govulncheck`, and one that touches a boundary gets a security review;
+- every roadmap phase ends with a review, and long fuzzing of the protocol decoder and the config parsers;
+- every release re-checks dependencies and file permissions, and confirms the logs hold no pane content;
+- a weekly CI run catches newly published vulnerabilities in dependencies.

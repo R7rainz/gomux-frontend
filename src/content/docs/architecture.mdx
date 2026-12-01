@@ -1,0 +1,107 @@
+---
+title: How it works
+description: The server, the clients, the protocol between them, and why it's built this way.
+group: How it's built
+order: 1
+---
+
+import Status from "../../components/Status.astro";
+
+## One binary, two roles
+
+gomux is a single binary. `gomux server` is the server, and every other subcommand is a client. The server outlives its clients and is the source of truth for everything that runs.
+
+When a session-creating command finds no server <Status is="review" note="item 012" />, it removes a stale socket if there is one, then starts itself again as `gomux server` in a new session (`setsid`), with its input and output on `/dev/null`, and waits for the socket. Go can't `fork`, so re-executing itself is how gomux puts the server in the background.
+
+```
+your terminal
+   ▲ │    screens, drawn  ·  keys, paste, size
+   │ ▼
+gomux client         Bubble Tea v2, thin and disposable
+   ▲ │    pane.screen, at most 60/s
+   │ │    input.key · input.paste · client.resize
+   │ ▼
+gomux server         one event loop: sessions and panes
+     │
+     ▼
+each pane            a PTY and an x/vt emulator,
+                     running your shell
+```
+
+## Packages
+
+| Package | What it holds |
+| --- | --- |
+| `cmd/gomux` | The command line: subcommands and flags, no logic. |
+| `internal/proto` | The wire protocol: message types, framing, the protocol version. Pure, with no OS calls. |
+| `internal/sock` | The Unix socket: private directory checks, stale sockets, peer credentials. |
+| `internal/server` | The event loop, sessions and panes, and each client's connection. |
+| `internal/term` | A PTY and its process, and the terminal emulator for each pane, including key encoding. |
+| `internal/client` | Dialing the server and, with item 012, the Bubble Tea interface. |
+| `internal/config` | Paths today; defaults, TOML loading and validation later. |
+| `internal/testutil` | Helpers shared by tests only. |
+
+Dependencies point one way: the client never imports the server or the terminal engine, and a cycle means the design is wrong.
+
+## The server runs the emulators
+
+Each pane's output goes into a terminal emulator inside the server: [`charmbracelet/x/vt`](https://github.com/charmbracelet/x/tree/main/vt). Clients never parse pane output. A reattaching client needs the current screen, and several clients must see the same one, so the screen has to live where the program does.
+
+After each change, the server sends attached clients the **whole screen**: lines of styled text runs, plus the cursor. A pane sends at most about 60 screens a second. Changes in between collapse into one, so `cat bigfile` can't flood the socket, typing still echoes at once, and an idle pane costs nothing, because there's no timer. The client composes the screen with Bubble Tea and Lipgloss, and only the cells that changed are written to your terminal.
+
+## Input travels as events
+
+Your terminal encodes keys according to its own modes, not those of the program in the pane. Arrows in vim, paste markers and mouse coordinates would all need translating. So the client sends **events**: a key with its code, text and modifiers; pasted text; a new size. The server hands them to the pane's emulator, which encodes them according to the modes the program turned on, such as application cursor keys or bracketed paste.
+
+Keys are first reduced to what xterm would send. Combinations that a modern terminal reports distinctly, such as Shift+Tab or Ctrl+2, become the bytes programs expect. A test checks every common key with every combination of Shift, Ctrl and Alt.
+
+This was decided by the prototype spike (item 002), which also chose the emulator and the interface library. Sending raw bytes through was rejected.
+
+## One event loop
+
+A single goroutine in the server owns every session and pane. Connections and panes talk to it over channels, and it never blocks on I/O or on a client. That replaces a lock on every structure.
+
+- **Each pane** has a reader that always drains the PTY (a program blocks if nobody reads its output), a writer that queues input without ever blocking the caller, and a waiter that reaps the process.
+- **Each client** has a reader and a writer with a bounded outbox: at most one screen waiting, which the writer snapshots when it gets to it, plus 64 other messages. A slow client skips screens instead of falling behind. A client that stops reading entirely is disconnected, so it can never stall the loop or a pane.
+
+## The protocol
+
+Client and server exchange **frames**: a 4-byte big-endian length, then a JSON body of at most 16 MiB. Any read error closes the connection. The decoder is a trust boundary, so it's fuzzed.
+
+Every message is an envelope:
+
+```json
+{ "version": 1, "type": "session.new", "request_id": "7", "payload": { } }
+```
+
+- **Requests** have a `noun.verb` type and a `request_id`. The response repeats both and carries a `payload` or an `error` with a `code` and a `message`.
+- **Events** carry a type and no `request_id`, and get no reply.
+- **The handshake.** The first client frame must be `hello`. The server answers `hello`, or `error` with code `version_mismatch` and closes the connection.
+
+| Type | Kind | Direction |
+| --- | --- | --- |
+| `hello` | handshake | both ways |
+| `session.list` | request | client → server |
+| `session.new` | request; the connection is then attached | client → server |
+| `server.kill` | request | client → server |
+| `pane.screen` | event | server → attached client |
+| `session.closed` | event | server → attached client |
+| `input.key`, `input.paste`, `client.resize` | events | attached client → server |
+
+Error codes are `version_mismatch`, `unknown_type`, `bad_request` and `failed`.
+
+**Compatibility.** Unknown fields are ignored, so optional fields can be added within a version. Anything an older peer would misread bumps the protocol version. The frame format and the `hello` exchange never change: they are how any two gomux versions find out that they don't match.
+
+## Dependencies
+
+| Need | Choice |
+| --- | --- |
+| PTYs | `creack/pty` |
+| Terminal emulation | `charmbracelet/x/vt` |
+| Client interface | Bubble Tea v2 and Lipgloss v2 |
+| Peer credentials | `golang.org/x/sys` |
+| Config <Status is="planned" /> | `BurntSushi/toml` |
+| System stats <Status is="planned" /> | `shirou/gopsutil`, for the sysmon plugin only |
+| WASM plugins <Status is="planned" /> | `tetratelabs/wazero` |
+
+Everything else is the standard library. Every dependency is pure Go, so release binaries build with `CGO_ENABLED=0`. Each one has a row in CLAUDE.md saying why it's there.
