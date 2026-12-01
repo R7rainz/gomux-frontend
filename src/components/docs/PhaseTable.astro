@@ -1,0 +1,49 @@
+---
+/** The roadmap as a table, from src/data/project.ts. */
+import Status from "../Status.astro";
+import { phases } from "../../data/project";
+import { inline } from "../../lib/inline";
+---
+
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr><th scope="col">Phase</th><th scope="col">What it brings</th><th scope="col">Status</th></tr>
+    </thead>
+    <tbody>
+      {
+        phases.map((p) => (
+          <tr>
+            <td>
+              <strong>{p.n === "—" ? p.title : `${p.n}. ${p.title}`}</strong>
+            </td>
+            <td>
+              <span set:html={inline(p.summary)} />
+              {p.release && <strong> Then release {p.release}.</strong>}
+              {p.items && (
+                <ul>
+                  {p.items.map((item) => (
+                    <li>
+                      {item.id}: {item.title} <Status is={item.status} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </td>
+            <td>
+              <Status is={p.status} />
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  ul {
+    margin: 8px 0 0;
+    padding-left: 1.1em;
+    font-size: 0.92rem;
+  }
+</style>

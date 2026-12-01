@@ -1,0 +1,35 @@
+---
+/** Every gomux command and whether it exists yet, from src/data/project.ts. */
+import Status from "../Status.astro";
+import { commands } from "../../data/project";
+---
+
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr><th scope="col">Command</th><th scope="col">What it does</th><th scope="col">Status</th></tr>
+    </thead>
+    <tbody>
+      {
+        commands.map((c) => (
+          <tr>
+            <td><code>{c.usage}</code></td>
+            <td>{c.does}</td>
+            <td>
+              <Status is={c.status} />
+              {c.since && <div class="since">{/^\d/.test(c.since) ? `item ${c.since}` : c.since}</div>}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .since {
+    margin-top: 2px;
+    font-size: 0.85rem;
+    color: var(--text-2);
+  }
+</style>

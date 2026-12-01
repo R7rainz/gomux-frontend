@@ -1,0 +1,24 @@
+---
+/** Where a pane still differs from the bare terminal, from src/data/project.ts. */
+import { gaps } from "../../data/project";
+import { inline } from "../../lib/inline";
+---
+
+<div class="table-scroll">
+  <table>
+    <thead>
+      <tr><th scope="col">Gap</th><th scope="col">What you'd notice</th><th scope="col">Closed by</th></tr>
+    </thead>
+    <tbody>
+      {
+        gaps.map((g) => (
+          <tr>
+            <td><strong>{g.gap}</strong></td>
+            <td set:html={inline(g.notice)} />
+            <td data-label="Closed by">{g.closedBy}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

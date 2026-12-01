@@ -1,0 +1,348 @@
+---
+/**
+ * A docs page: the sidebar on the steel, the page itself printed on one long
+ * sheet of paper. The sidebar lists every page by group, and under the open
+ * page, its sections.
+ */
+import type { MarkdownHeading } from "astro";
+import BaseLayout from "./BaseLayout.astro";
+import Status from "../components/Status.astro";
+import { docGroups } from "../content.config";
+import { docHref, getDocs, type Doc } from "../lib/docs";
+import { asOf, blob } from "../data/project";
+
+interface Props {
+  doc: Doc;
+  headings: MarkdownHeading[];
+  prev?: Doc;
+  next?: Doc;
+}
+const { doc, headings, prev, next } = Astro.props;
+const docs = await getDocs();
+const sections = headings.filter((h) => h.depth === 2);
+const source = `${blob}/site/src/content/docs/${doc.id}.mdx`;
+---
+
+<BaseLayout title={`${doc.data.title} · gomux docs`} description={doc.data.description} current="docs">
+  <div class="wrap docs">
+    <nav class="sidebar" aria-label="Documentation">
+      <button class="toggle" type="button" aria-expanded="true" aria-controls="doc-pages">
+        <span>{doc.data.title}</span><span aria-hidden="true">Contents</span>
+      </button>
+      <div class="pages" id="doc-pages">
+        {
+          docGroups.map((group) => (
+            <>
+              <p>{group}</p>
+              <ul>
+                {docs
+                  .filter((d) => d.data.group === group)
+                  .map((d) => (
+                    <li>
+                      <a href={docHref(d)} aria-current={d.id === doc.id ? "page" : undefined}>
+                        {d.data.title}
+                      </a>
+                      {d.id === doc.id && sections.length > 0 && (
+                        <ul class="sections">
+                          {sections.map((h) => (
+                            <li>
+                              <a href={`#${h.slug}`}>{h.text}</a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+              </ul>
+            </>
+          ))
+        }
+      </div>
+    </nav>
+
+    <article class="sheet paper">
+      <h1>{doc.data.title}</h1>
+      <p class="lede">{doc.data.description}</p>
+      {
+        doc.data.status && (
+          <p class="notice">
+            <Status is={doc.data.status} note={doc.data.statusNote} />
+            {doc.data.status === "planned"
+              ? " Nothing on this page is built yet. It describes the agreed design, which may still change."
+              : " This is built on a branch and waiting to merge."}
+          </p>
+        )
+      }
+      <div class="content">
+        <slot />
+      </div>
+      <footer class="pager">
+        {prev ? <a href={docHref(prev)} rel="prev"><small>Previous</small>{prev.data.title}</a> : <span />}
+        {next && <a href={docHref(next)} rel="next"><small>Next</small>{next.data.title}</a>}
+      </footer>
+      <p class="edit">Status as of {asOf} · <a href={source}>See this page's source on GitHub</a></p>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .docs {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+    padding-block: clamp(32px, 4vw, 56px) 88px;
+  }
+
+  /* ---- sidebar ---- */
+  .sidebar {
+    position: sticky;
+    top: 84px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    font-size: 0.93rem;
+  }
+  .sidebar p {
+    margin: 24px 0 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-stretch: 85%;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+  .sidebar p:first-child {
+    margin-top: 0;
+  }
+  .sidebar ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .sidebar a {
+    display: block;
+    padding: 5px 10px;
+    border-left: 2px solid var(--line);
+    color: var(--text-2);
+    text-decoration: none;
+  }
+  .sidebar a:hover {
+    color: var(--text);
+    border-left-color: var(--text-2);
+  }
+  .sidebar a[aria-current="page"] {
+    color: var(--text);
+    font-weight: 650;
+    border-left-color: var(--red-on-ground);
+  }
+  .sections a {
+    padding-left: 22px;
+    font-size: 0.88rem;
+  }
+  .sections a[aria-current="true"] {
+    color: var(--text);
+    border-left-color: var(--text);
+  }
+  .toggle {
+    display: none;
+  }
+
+  /* ---- the sheet ---- */
+  .sheet {
+    min-width: 0;
+    padding: clamp(24px, 4vw, 56px) clamp(18px, 4.5vw, 64px) clamp(32px, 4vw, 56px);
+    box-shadow: var(--shadow);
+  }
+  h1 {
+    font-size: clamp(2.6rem, 1.8rem + 3vw, 4.25rem);
+  }
+  .lede {
+    max-width: 38rem;
+    margin-top: 16px;
+    font-size: 1.2rem;
+    line-height: 1.5;
+    color: var(--print-2);
+  }
+  .notice {
+    max-width: 38rem;
+    margin-top: 24px;
+    padding: 14px 18px;
+    border: 1px dashed color-mix(in srgb, var(--print) 45%, transparent);
+    border-radius: 3px;
+    font-size: 0.98rem;
+  }
+  .content {
+    margin-top: 40px;
+  }
+  /* Prose keeps a readable measure; tables and code may use the whole sheet. */
+  .content > :global(:not(.table-scroll, pre, .astro-code, table)) {
+    max-width: 38rem;
+  }
+
+  /* the Markdown inside the sheet */
+  .content :global(h2) {
+    margin: 56px 0 16px;
+    padding-top: 36px;
+    border-top: 1px solid var(--paper-line);
+    font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.5rem);
+  }
+  .content :global(h2:first-child) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .content :global(h3) {
+    margin: 32px 0 10px;
+    font-size: 1.3rem;
+  }
+  /* a status mark on its own line, under a heading */
+  .content > :global(.mod) {
+    display: block;
+    margin: -4px 0 12px;
+  }
+  .content :global(:is(p, ul, ol, dl, pre, .table-scroll, .astro-code)) {
+    margin: 0 0 16px;
+  }
+  .content :global(:is(ul, ol)) {
+    padding-left: 1.3em;
+  }
+  .content :global(li + li) {
+    margin-top: 6px;
+  }
+  .content :global(li > :is(ul, ol)) {
+    margin: 6px 0 0;
+  }
+  /* Wide tables scroll sideways instead of widening the page; on phones they stack (global.css). */
+  .content :global(table) {
+    display: block;
+    overflow-x: auto;
+    margin: 0 0 20px;
+    font-size: 0.95rem;
+    scrollbar-width: thin;
+  }
+  .content :global(td code) {
+    white-space: nowrap;
+  }
+  .content :global(blockquote) {
+    margin: 0 0 16px;
+    padding: 12px 18px;
+    border: 1px dashed color-mix(in srgb, var(--print) 45%, transparent);
+    border-radius: 3px;
+  }
+  .content :global(blockquote p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px dashed color-mix(in srgb, var(--print) 40%, transparent);
+  }
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-weight: 650;
+    font-stretch: 90%;
+    text-decoration: none;
+  }
+  .pager a:hover {
+    text-decoration: underline;
+  }
+  .pager a[rel="next"] {
+    margin-left: auto;
+    text-align: right;
+  }
+  .pager small {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--print-2);
+    text-transform: uppercase;
+  }
+  .edit {
+    margin-top: 24px;
+    font-size: 0.875rem;
+    color: var(--print-2);
+  }
+
+  @media (max-width: 900px) {
+    .docs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sidebar {
+      position: static;
+      max-height: none;
+      overflow: visible;
+    }
+    .toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 48px;
+      padding: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: var(--ground-2);
+      color: var(--text);
+      font: 600 1rem/1.2 var(--sans);
+      font-stretch: 88%;
+      text-align: left;
+      cursor: pointer;
+    }
+    .toggle span:last-child {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-2);
+    }
+    .pages {
+      padding-top: 12px;
+    }
+    .pages[data-collapsed] {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const sidebar = document.querySelector<HTMLElement>(".sidebar");
+  if (sidebar) {
+    // Fold the page list away on small screens; the button opens it.
+    const toggle = sidebar.querySelector<HTMLButtonElement>(".toggle")!;
+    const pages = sidebar.querySelector<HTMLElement>(".pages")!;
+    const small = matchMedia("(max-width: 900px)");
+    const fold = (closed: boolean) => {
+      pages.toggleAttribute("data-collapsed", closed);
+      toggle.setAttribute("aria-expanded", String(!closed));
+    };
+    fold(small.matches);
+    small.addEventListener("change", (e) => fold(e.matches));
+    toggle.addEventListener("click", () => fold(toggle.getAttribute("aria-expanded") === "true"));
+
+    // Mark the section being read.
+    const links = new Map(
+      [...sidebar.querySelectorAll<HTMLAnchorElement>(".sections a")].map((a) => [decodeURIComponent(a.hash.slice(1)), a]),
+    );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          links.forEach((a) => a.removeAttribute("aria-current"));
+          links.get(entry.target.id)?.setAttribute("aria-current", "true");
+        }
+      },
+      { rootMargin: "-15% 0px -75% 0px" },
+    );
+    for (const id of links.keys()) {
+      const heading = document.getElementById(id);
+      if (heading) observer.observe(heading);
+    }
+  }
+</script>
