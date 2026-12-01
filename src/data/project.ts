@@ -2,10 +2,14 @@
  * Every fact about gomux's status lives here, so the landing page and the docs
  * can never disagree. When a work item merges, update this file.
  *
- * Source of truth: CLAUDE.md in the repo root, and the briefs in docs/briefs/.
+ * Source of truth: CLAUDE.md in the gomux repo (R7rainz/gomux), and the briefs
+ * in its docs/briefs/.
  */
 
+/** gomux itself. */
 export const repo = "https://github.com/R7rainz/gomux";
+/** This website. */
+export const siteRepo = "https://github.com/R7rainz/gomux-frontend";
 export const blob = `${repo}/blob/main`;
 export const asOf = "1 December 2026";
 export const goVersion = "1.27.3";

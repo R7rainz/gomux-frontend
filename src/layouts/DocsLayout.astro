@@ -9,7 +9,7 @@ import BaseLayout from "./BaseLayout.astro";
 import Status from "../components/Status.astro";
 import { docGroups } from "../content.config";
 import { docHref, getDocs, type Doc } from "../lib/docs";
-import { asOf, blob } from "../data/project";
+import { asOf, siteRepo } from "../data/project";
 
 interface Props {
   doc: Doc;
@@ -20,7 +20,7 @@ interface Props {
 const { doc, headings, prev, next } = Astro.props;
 const docs = await getDocs();
 const sections = headings.filter((h) => h.depth === 2);
-const source = `${blob}/site/src/content/docs/${doc.id}.mdx`;
+const source = `${siteRepo}/blob/main/src/content/docs/${doc.id}.mdx`;
 ---
 
 <BaseLayout title={`${doc.data.title} · gomux docs`} description={doc.data.description} current="docs">
