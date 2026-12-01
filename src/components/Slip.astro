@@ -1,7 +1,9 @@
 ---
 /**
  * A strip of thermal paper with a serrated tear-off edge: the ticket, the
- * order and the check are all one of these.
+ * order and the check are all one of these. It behaves like paper: a hung slip
+ * swings from its bearing when the pointer brushes past, and a slip resting on
+ * the counter dips where the pointer presses it.
  */
 interface Props {
   as?: "div" | "li";
@@ -28,10 +30,27 @@ const { as: Tag = "div", class: className, tooth = 7, hung = false, print = fals
   .slip-wrap {
     position: relative;
     filter: var(--paper-drop);
+    transition:
+      filter 0.3s var(--ease-out),
+      transform 0.7s cubic-bezier(0.34, 1.5, 0.64, 1); /* springs back with a little overshoot */
   }
-  /* A hung slip sits in front of its rail, so the bearing shows where it grips the paper. */
+  /* Under the pointer, paper lifts toward you. */
+  .slip-wrap:hover {
+    filter: var(--paper-lift);
+  }
+  /* While the pointer presses a resting slip, follow it closely. */
+  .slip-wrap[data-pressed] {
+    transition:
+      filter 0.3s var(--ease-out),
+      transform 0.12s linear;
+  }
+  /*
+   * A hung slip sits in front of its rail, so the bearing shows where it grips
+   * the paper, and swings around that bearing (the script sets `rotate`).
+   */
   .hung {
     z-index: 3;
+    transform-origin: 50% 0;
   }
   /* the steel ball in the rail's slot that holds the ticket */
   .hung::before {
@@ -47,9 +66,20 @@ const { as: Tag = "div", class: className, tooth = 7, hung = false, print = fals
     background: radial-gradient(circle at 35% 30%, #fff, var(--rail-mid) 45%, var(--rail-lo) 85%);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   }
-  /* the rail's shadow across the top of the paper */
+  /*
+   * The rail's shadow across the top of the paper, and, while it swings, shade
+   * on the edge turning away from the light (--lean runs from -1 to 1).
+   */
   .hung .slip {
-    background-image: linear-gradient(180deg, rgba(20, 24, 28, 0.16), transparent 12px);
+    background-image:
+      linear-gradient(180deg, rgba(20, 24, 28, 0.16), transparent 12px),
+      linear-gradient(
+        90deg,
+        rgba(20, 24, 28, calc(max(var(--lean, 0), 0) * 0.14)),
+        transparent 40%,
+        transparent 60%,
+        rgba(20, 24, 28, calc(max(var(--lean, 0) * -1, 0) * 0.14))
+      );
   }
   .slip {
     padding: 16px 14px calc(14px + var(--tooth));
@@ -112,5 +142,90 @@ const { as: Tag = "div", class: className, tooth = 7, hung = false, print = fals
       slip.dataset.print = "waiting";
       observer.observe(slip);
     }
+  }
+
+  // Paper that behaves like paper. Nothing moves when motion is reduced.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (const el of document.querySelectorAll<HTMLElement>(".slip-wrap.hung")) swing(el);
+    for (const el of document.querySelectorAll<HTMLElement>(".slip-wrap:not(.hung)")) press(el);
+  }
+
+  /**
+   * A hung slip is a damped pendulum on its bearing. The pointer brushing across
+   * it pushes it the way the pointer moved; a tap knocks it from the side you
+   * tapped. It swings, slows, and comes to rest, and the loop stops when it does.
+   */
+  function swing(el: HTMLElement) {
+    const STIFFNESS = 55; // pull back toward hanging straight, per second squared
+    const DAMPING = 3.2; // air and the bearing's friction, per second
+    const MAX = 10; // degrees: it's paper on a rail, not a flag in a gale
+    let angle = 0;
+    let speed = 0; // degrees per second
+    let lastFrame = 0;
+    let moving = false;
+    let lastX = 0;
+    let lastTime = 0;
+
+    function frame(now: number) {
+      const dt = Math.min(0.032, (now - lastFrame) / 1000);
+      lastFrame = now;
+      speed += (-STIFFNESS * angle - DAMPING * speed) * dt;
+      angle += speed * dt;
+      if (Math.abs(angle) > MAX) {
+        angle = Math.sign(angle) * MAX;
+        speed *= -0.3;
+      }
+      if (Math.abs(angle) < 0.03 && Math.abs(speed) < 0.1) {
+        el.style.rotate = "";
+        el.style.removeProperty("--lean");
+        moving = false;
+        return;
+      }
+      el.style.rotate = `${angle.toFixed(2)}deg`;
+      el.style.setProperty("--lean", (angle / MAX).toFixed(3));
+      requestAnimationFrame(frame);
+    }
+
+    function push(degreesPerSecond: number) {
+      speed += degreesPerSecond;
+      if (moving) return;
+      moving = true;
+      lastFrame = performance.now();
+      requestAnimationFrame(frame);
+    }
+
+    // Rotating clockwise swings the bottom left, so a push to the right is negative.
+    el.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      if (lastTime) {
+        const dx = e.clientX - lastX;
+        const pxPerSecond = Math.abs(dx) / Math.max(0.001, (e.timeStamp - lastTime) / 1000);
+        push(-dx * 0.4 * Math.min(1, Math.max(0.15, pxPerSecond / 900)));
+      }
+      lastX = e.clientX;
+      lastTime = e.timeStamp;
+    });
+    el.addEventListener("pointerleave", () => (lastTime = 0));
+    el.addEventListener("pointerdown", (e) => {
+      const box = el.getBoundingClientRect();
+      push(e.clientX < box.left + box.width / 2 ? -70 : 70);
+    });
+  }
+
+  /** A slip resting on the counter dips where the pointer presses it, then springs back. */
+  function press(el: HTMLElement) {
+    const MAX = 3; // degrees
+    el.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const box = el.getBoundingClientRect();
+      const x = (e.clientX - box.left) / box.width - 0.5;
+      const y = (e.clientY - box.top) / box.height - 0.5;
+      el.dataset.pressed = "";
+      el.style.transform = `perspective(1200px) rotateX(${(y * -MAX).toFixed(2)}deg) rotateY(${(x * MAX).toFixed(2)}deg)`;
+    });
+    el.addEventListener("pointerleave", () => {
+      delete el.dataset.pressed;
+      el.style.transform = "";
+    });
   }
 </script>

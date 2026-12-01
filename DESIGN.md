@@ -225,6 +225,7 @@ Depth is physical and soft: paper casts a short, close shadow onto steel; steel 
 - **Rest** (`box-shadow: 0 1px 1px rgba(20,24,28,.08), 0 6px 14px -4px rgba(20,24,28,.22)`): paper on steel at rest (copy strip, docs sheet, masthead ticket, primary button, the current roadmap phase).
 - **Lift** (`box-shadow: 0 2px 2px rgba(20,24,28,.08), 0 14px 26px -8px rgba(20,24,28,.32)`): hovered buttons and the demo terminal.
 - **Paper Drop** (`filter: drop-shadow(0 1px 1px rgba(20,24,28,.12)) drop-shadow(0 9px 12px rgba(20,24,28,.2))`): serrated slips.
+- **Paper Lift** (`--paper-lift`: `drop-shadow(0 2px 2px rgba(20,24,28,.1)) drop-shadow(0 18px 22px rgba(20,24,28,.24))`): a slip under the pointer, lifted toward you. Dark: `0 2px 2px rgba(0,0,0,.45)`, `0 20px 26px rgba(0,0,0,.6)`.
 - **Rail Lip** (`box-shadow: 0 1px 0 rgba(0,0,0,.25), 0 6px 12px -8px rgba(0,0,0,.5)`): under the sticky top rail only.
 
 Dark versions of rest, lift and paper drop use black at 0.4–0.75 alpha.
@@ -247,7 +248,9 @@ Pressed into the counter, quick and solid.
 - **Demo control:** steel-text fill with ground-colored Departure Mono 14px, 44px tall, for the hero's detach and attach controls.
 
 ### Slip (signature)
-A strip of thermal paper with a serrated tear-off bottom. Tickets, orders and the check are all slips. Departure Mono 13px in print black, 16px/14px padding plus the tooth, paper-drop shadow, dashed `hr` at 45% opacity. Session tickets hang from the rail and settle with a short swing (1.4s, staggered 80ms); hovered, they tip by -0.6°. A `hung` slip sits in front of its rail with a steel bearing (a 14px radial-gradient ball) gripping its top edge, and the rail's shadow falls across the top 12px of the paper. A `print` slip feeds out in 16 steps over 1.3s when it scrolls into view, the way a ticket printer advances line by line; it is visible by default, and only a slip still below the fold is held back.
+A strip of thermal paper with a serrated tear-off bottom. Tickets, orders and the check are all slips. Departure Mono 13px in print black, 16px/14px padding plus the tooth, paper-drop shadow, dashed `hr` at 45% opacity. Session tickets hang from the rail and settle with a short swing (1.4s, staggered 80ms).
+
+Slips behave like paper. A hung slip is a damped pendulum on its bearing (stiffness 55/s², damping 3.2/s, at most 10°): a mouse brushing across pushes it the way the pointer moved, a tap knocks it from the side tapped, and it settles within about two seconds. While it swings, the edge turning away shades by up to 14%. The swing uses the `rotate` property, so it composes with the settle animation's `transform`. A slip resting on the counter dips up to 3° where the mouse presses it, then springs back over 0.7s with a slight overshoot. Any slip under the pointer lifts to the softer, farther `paper-lift` shadow. With reduced motion, none of this runs. A `hung` slip sits in front of its rail with a steel bearing (a 14px radial-gradient ball) gripping its top edge, and the rail's shadow falls across the top 12px of the paper. A `print` slip feeds out in 16 steps over 1.3s when it scrolls into view, the way a ticket printer advances line by line; it is visible by default, and only a slip still below the fold is held back.
 
 ### Rail
 `Rail.astro`: a 24px steel extrusion lit from above (rail-hi → rail-mid → rail-lo → rail-mid → rail-lo), with a dark slot along its underside where bearings run, 9px end caps, and an inset top highlight. Hung slips sit 2px below its top edge. Under 900px the "Built in the open" rail is removed and its stubs stack as plain slips.
