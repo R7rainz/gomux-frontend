@@ -1,0 +1,67 @@
+---
+/** The data plate: what gomux is, in six facts. */
+import { facts } from "../../data/project";
+---
+
+<dl class="plate paper" aria-label="gomux at a glance">
+  {
+    facts.map((f) => (
+      <div>
+        <dt>{f.label}</dt>
+        <dd>{f.value}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .plate {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin: 0;
+    box-shadow: var(--shadow);
+  }
+  .plate > div {
+    padding: 14px 16px 16px;
+  }
+  .plate > div + div {
+    border-left: 1px dashed color-mix(in srgb, var(--print) 30%, transparent);
+  }
+  dt {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--print-2);
+  }
+  dd {
+    margin: 4px 0 0;
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  @media (max-width: 1100px) {
+    .plate {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .plate > div:nth-child(4) {
+      border-left: 0;
+    }
+    .plate > div:nth-child(n + 4) {
+      border-top: 1px dashed color-mix(in srgb, var(--print) 30%, transparent);
+    }
+  }
+  @media (max-width: 560px) {
+    .plate {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .plate > div:nth-child(4) {
+      border-left: 1px dashed color-mix(in srgb, var(--print) 30%, transparent);
+    }
+    .plate > div:nth-child(odd) {
+      border-left: 0;
+    }
+    .plate > div:nth-child(n + 3) {
+      border-top: 1px dashed color-mix(in srgb, var(--print) 30%, transparent);
+    }
+  }
+</style>

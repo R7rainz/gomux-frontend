@@ -1,0 +1,127 @@
+---
+/** One session, printed as an order ticket and clipped to the rail. */
+import Slip from "../Slip.astro";
+
+export interface Session {
+  number: number;
+  name: string;
+  dir: string;
+  panes: string[];
+  /** Seconds the session has been running. */
+  uptime: number;
+  attached: boolean;
+}
+
+interface Props {
+  session: Session;
+}
+const { session } = Astro.props;
+
+const hhmmss = (s: number) =>
+  [s / 3600, (s / 60) % 60, s % 60].map((n) => String(Math.floor(n)).padStart(2, "0")).join(":");
+---
+
+<Slip as="li" class="ticket" hung>
+  <div class="head"><span>SESSION</span><span>#{session.number}</span></div>
+  <div class="name">{session.name}</div>
+  <div class="dir">{session.dir}</div>
+  <hr />
+  <ol>
+    {session.panes.map((pane) => <li><span>1</span><span>{pane}</span></li>)}
+  </ol>
+  <hr />
+  <div class="foot">
+    <span>UP <span data-uptime={session.uptime}>{hhmmss(session.uptime)}</span></span>
+    <span class="state" data-state={session.attached ? "attached" : "detached"}>
+      {session.attached ? "ATTACHED" : "DETACHED"}
+    </span>
+  </div>
+  {session.attached && <div class="missed" data-missed></div>}
+</Slip>
+
+<style>
+  .ticket {
+    flex: 1 1 0;
+    min-width: 0;
+    transform-origin: 50% 0;
+    animation: settle 1.4s var(--ease-out) both;
+    transition: transform 0.35s var(--ease-out);
+  }
+  .ticket:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .ticket:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .ticket:hover {
+    transform: translateY(3px) rotate(-0.6deg);
+  }
+  /* pushed along the rail, it swings and settles */
+  @keyframes settle {
+    0% {
+      transform: translateX(-28px) rotate(4deg);
+    }
+    45% {
+      transform: translateX(0) rotate(-1.6deg);
+    }
+    75% {
+      transform: rotate(0.6deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--print-2);
+  }
+  .name {
+    margin-top: 6px;
+    font-size: 26px;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  .dir {
+    color: var(--print-2);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  /* the panes listed on the ticket (not the ticket itself, which is an li too) */
+  ol li {
+    display: grid;
+    grid-template-columns: 1.4ch minmax(0, 1fr);
+    gap: 0.8ch;
+  }
+  ol li span {
+    overflow-wrap: anywhere;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 8px;
+    font-size: 12px;
+  }
+  .state {
+    color: var(--print-2);
+  }
+  .state[data-state="away"] {
+    color: var(--red);
+  }
+  .missed {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--red);
+  }
+  .missed:empty {
+    display: none;
+  }
+</style>

@@ -1,0 +1,289 @@
+---
+/**
+ * The hero demo. Three sessions hang on the rail; the terminal below shows one
+ * of them. "Close the terminal" folds the terminal away while the sessions keep
+ * running, and "gomux attach api" brings the screen back with what it missed.
+ * The sessions are made up, and the page says so.
+ */
+import Rail from "../Rail.astro";
+import SessionTicket, { type Session } from "./SessionTicket.astro";
+
+const sessions: Session[] = [
+  {
+    number: 1,
+    name: "api",
+    dir: "~/code/api",
+    panes: ["go run ./cmd/api", "gotestsum --watch", "nvim ."],
+    uptime: 8047,
+    attached: true,
+  },
+  { number: 2, name: "web", dir: "~/code/web", panes: ["npm run dev", "npx vitest"], uptime: 5321, attached: false },
+  { number: 3, name: "notes", dir: "~", panes: ["fish"], uptime: 20513, attached: false },
+];
+
+const firstLines = [
+  "$ go run ./cmd/api",
+  "09:41:02 listening on :8080",
+  "09:41:07 GET /healthz 200 0.4ms",
+  "09:41:11 GET /v1/projects 200 3.1ms",
+  "09:41:16 POST /v1/sessions 201 7.8ms",
+];
+---
+
+<div class="pass" data-demo>
+  <Rail />
+  <ol class="tickets" aria-label="Sessions on the server">
+    {sessions.map((session) => <SessionTicket session={session} />)}
+  </ol>
+
+  <div class="slot">
+    <p class="empty" aria-hidden="true">No terminal attached.<br />The sessions are still running.</p>
+    <div class="screen" data-screen>
+    <div class="bar" aria-hidden="true"><b>~/code/api</b><span>gomux · api</span></div>
+    <div class="log" role="img" aria-label="The screen of session api: a Go server logging requests" data-log>
+      {firstLines.map((line) => <span class="l">{line}</span>)}
+    </div>
+      <div class="status" aria-hidden="true"><span class="sess">[api] 0:server</span><span>3 sessions</span></div>
+    </div>
+  </div>
+
+  <div class="controls" data-controls hidden>
+    <button type="button" data-toggle>Close the terminal</button>
+    <p aria-live="polite" data-announce>The terminal shows session <code>api</code>.</p>
+  </div>
+  <p class="note">
+    An illustration of the v0.1 workflow, with made-up sessions. The server side is built; <code>gomux new</code> is in
+    review and <code>gomux attach</code> comes next.
+  </p>
+</div>
+
+<style>
+  .tickets {
+    display: flex;
+    gap: 14px;
+    margin: -2px 0 0;
+    padding: 0 6px;
+    list-style: none;
+    align-items: flex-start;
+  }
+
+  /* Where the terminal sits. When it folds away, an empty outline stays behind. */
+  .slot {
+    position: relative;
+    margin-top: 26px;
+  }
+  .empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    border: 1.5px dashed var(--line);
+    border-radius: 6px;
+    color: var(--text-2);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-out) 0.25s;
+  }
+  .slot:has([data-state="closed"]) .empty {
+    opacity: 1;
+  }
+
+  /* the terminal: it folds up into the rail when closed */
+  .screen {
+    position: relative;
+    border-radius: 6px;
+    background: var(--screen);
+    color: var(--screen-text);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    box-shadow: var(--shadow-lift);
+    clip-path: inset(0 0 0 0 round 6px);
+    transition:
+      clip-path 0.7s var(--ease-out),
+      opacity 0.5s var(--ease-out),
+      transform 0.7s var(--ease-out);
+  }
+  .screen[data-state="closed"] {
+    clip-path: inset(0 0 100% 0 round 6px);
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  .bar,
+  .status {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 14px;
+    font-size: 12px;
+    color: var(--screen-dim);
+  }
+  .bar {
+    border-bottom: 1px solid var(--screen-line);
+  }
+  .bar b {
+    color: var(--screen-text);
+    font-weight: 400;
+  }
+  .log {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    /* exactly visibleLines rows, so no line shows cut in half */
+    height: calc(9 * 1.5em + 22px);
+    padding: 10px 14px 12px;
+    overflow: hidden;
+    line-height: 1.5;
+  }
+  .log :global(.l) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .log :global(.away) {
+    color: var(--screen-warn);
+  }
+  .status {
+    padding-block: 7px;
+    background: var(--screen-bar);
+    border-radius: 0 0 6px 6px;
+  }
+  .sess {
+    color: var(--screen-text);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    margin-top: 18px;
+  }
+  .controls[hidden] {
+    display: none;
+  }
+  .controls button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 2px;
+    background: var(--text);
+    color: var(--ground);
+    font: 400 14px/1 var(--mono);
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s var(--ease-out);
+  }
+  .controls button:hover {
+    transform: translateY(-1px);
+  }
+  .controls p {
+    font-size: 0.95rem;
+    color: var(--text-2);
+  }
+  .controls :global(strong) {
+    color: var(--red-on-ground);
+    font-weight: 600;
+  }
+  .note {
+    margin-top: 14px;
+    font-size: 0.875rem;
+    color: var(--text-2);
+  }
+
+  @media (max-width: 560px) {
+    .tickets {
+      gap: 10px;
+      padding: 0 2px;
+    }
+    .tickets > :global(:nth-child(3)) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const demo = document.querySelector<HTMLElement>("[data-demo]");
+  if (demo) runDemo(demo);
+
+  function runDemo(demo: HTMLElement) {
+    const $ = <T extends HTMLElement>(selector: string) => demo.querySelector<T>(selector)!;
+    const screen = $("[data-screen]");
+    const log = $("[data-log]");
+    const toggle = $<HTMLButtonElement>("[data-toggle]");
+    const announce = $("[data-announce]");
+    const apiState = $("[data-state='attached']");
+    const missed = $("[data-missed]");
+    const uptimes = [...demo.querySelectorAll<HTMLElement>("[data-uptime]")].map((el) => ({
+      el,
+      seconds: Number(el.dataset.uptime),
+    }));
+    $("[data-controls]").hidden = false;
+
+    const requests = [
+      "GET /healthz 200 0.4ms",
+      "GET /v1/projects 200 2.9ms",
+      "GET /v1/projects/42 200 2.2ms",
+      "PATCH /v1/projects/42 204 5.6ms",
+      "GET /v1/me 200 1.4ms",
+      "POST /v1/sessions 201 7.1ms",
+    ];
+    const visibleLines = 9;
+    let clock = 9 * 3600 + 41 * 60 + 16; // the time of the last line already on screen
+    let next = 0;
+    let attached = true;
+    let away: HTMLElement[] = []; // lines the server kept while nobody was attached
+
+    const hhmmss = (s: number) =>
+      [s / 3600, (s / 60) % 60, s % 60].map((n) => String(Math.floor(n)).padStart(2, "0")).join(":");
+    const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+    function logLine(text: string, className = "l") {
+      const line = document.createElement("span");
+      line.className = className;
+      line.textContent = text;
+      return line;
+    }
+
+    function show(...lines: HTMLElement[]) {
+      log.append(...lines);
+      while (log.children.length > visibleLines) log.firstElementChild!.remove();
+    }
+
+    // The sessions keep running whatever the terminal does: one tick a second.
+    setInterval(() => {
+      if (document.hidden) return;
+      for (const u of uptimes) u.el.textContent = hhmmss(++u.seconds);
+      clock++;
+      if (clock % 3 !== 0) return;
+      const line = logLine(`${hhmmss(clock)} ${requests[next++ % requests.length]}`);
+      if (attached) {
+        show(line);
+      } else {
+        away.push(line);
+        missed.textContent = `${plural(away.length, "NEW LINE").toUpperCase()} WAITING`;
+      }
+    }, 1000);
+
+    toggle.addEventListener("click", () => {
+      attached = !attached;
+      if (!attached) {
+        screen.dataset.state = "closed";
+        apiState.textContent = "DETACHED";
+        apiState.dataset.state = "away";
+        toggle.textContent = "gomux attach api";
+        announce.innerHTML = "<strong>Terminal closed.</strong> All three sessions are still running.";
+        return;
+      }
+      if (away.length) show(logLine(`── ${plural(away.length, "line")} while you were away ──`, "l away"), ...away);
+      away = [];
+      missed.textContent = "";
+      delete screen.dataset.state;
+      apiState.textContent = "ATTACHED";
+      apiState.dataset.state = "attached";
+      toggle.textContent = "Close the terminal";
+      announce.innerHTML = "Back in <code>api</code>, screen intact.";
+    });
+  }
+</script>

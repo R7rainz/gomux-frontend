@@ -1,0 +1,85 @@
+---
+import CopyCommand from "../CopyCommand.astro";
+import GitHubIcon from "../GitHubIcon.astro";
+import SessionDemo from "./SessionDemo.astro";
+import Facts from "./Facts.astro";
+import { goVersion, repo } from "../../data/project";
+import { href } from "../../lib/url";
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div class="copy-col">
+      <h1 id="hero-title">Close the terminal. Keep&nbsp;the&nbsp;work.</h1>
+      <p class="lede">
+        gomux is a terminal multiplexer for <strong>the machine you write code on</strong>. A small server keeps your
+        shells and commands running. You attach and detach as you like, and each project brings up its own panes.
+      </p>
+      <div class="actions">
+        <a class="btn" href={repo}><GitHubIcon />Follow on GitHub</a>
+        <a class="btn ghost" href={href("/docs/introduction/")}>Read the docs</a>
+      </div>
+      <div class="install">
+        <CopyCommand command="go install github.com/R7rainz/gomux/cmd/gomux@latest" />
+      </div>
+      <p class="fine">
+        Needs Go {goVersion} or newer. gomux is pre-alpha: today the binary runs the server and lists sessions, and{" "}
+        <code>gomux new</code> is in review. There is no release yet.
+      </p>
+    </div>
+    <SessionDemo />
+  </div>
+  <div class="wrap facts">
+    <Facts />
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(40px, 7vw, 88px) clamp(56px, 8vw, 110px);
+    /* light catching the steel above the pass */
+    background: radial-gradient(ellipse 60% 55% at 78% 0%, var(--sheen), transparent 70%);
+  }
+  .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+  .copy-col {
+    padding-top: clamp(8px, 2vw, 28px);
+  }
+  .lede {
+    margin-top: 26px;
+    max-width: 34rem;
+    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+  .lede strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .actions {
+    margin-top: 32px;
+  }
+  .install {
+    margin-top: 26px;
+    max-width: 36rem;
+  }
+  .fine {
+    margin-top: 12px;
+    max-width: 34rem;
+    font-size: 0.9rem;
+    color: var(--text-2);
+  }
+  .facts {
+    display: block;
+    margin-top: clamp(40px, 6vw, 72px);
+  }
+  @media (max-width: 960px) {
+    .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
