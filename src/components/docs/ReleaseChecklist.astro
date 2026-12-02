@@ -1,0 +1,52 @@
+---
+/** The road to the first release: the README's checklist, from src/data/project.ts. */
+import { progressBar, release } from "../../data/project";
+import { inline } from "../../lib/inline";
+
+const done = release.features.filter((f) => f.done).length;
+const total = release.features.length;
+---
+
+<p class="tally">
+  <span aria-hidden="true">{progressBar(done, total, 20)}</span>
+  <span>{Math.round((done / total) * 100)}%, {done} of {total} features</span>
+</p>
+<ul class="checklist">
+  {
+    release.features.map((f) => (
+      <li class:list={{ done: f.done }}>
+        <span class="box" aria-label={f.done ? "Done" : "Not yet"}>
+          {f.done ? "[x]" : "[ ]"}
+        </span>
+        <span set:html={inline(f.title)} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .tally {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-family: var(--mono);
+    font-size: 14px;
+  }
+  .checklist {
+    list-style: none;
+    padding: 0 !important;
+  }
+  .checklist li {
+    display: grid;
+    grid-template-columns: 4ch minmax(0, 1fr);
+    gap: 1ch;
+    color: var(--text-2);
+  }
+  .checklist li.done {
+    color: var(--text);
+  }
+  .box {
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+</style>

@@ -26,9 +26,9 @@ A relative `XDG_RUNTIME_DIR` is ignored, as the XDG spec requires. A path too lo
 
 ### The start-up lock
 
-<Status is="review" note="item 012" />
+When two commands start a server at the same moment, a lock file beside the socket, `<socket>.lock`, makes sure only one server comes up and neither is left orphaned. A command waits for the lock for at most 10 seconds, and refuses a lock file owned by another user.
 
-When two commands start a server at the same moment, a lock file beside the socket, `<socket>.lock`, makes sure only one server comes up.
+A relative `$GOMUX_SOCKET` is made absolute first, so a server started from one directory is found from any other.
 
 ## The server log
 

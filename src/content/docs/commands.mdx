@@ -50,13 +50,11 @@ Runs the server. It's left out of the usage text, because `gomux new` starts the
 
 ## `gomux new`
 
-<Status is="review" note="item 012" />
-
 ```
 gomux new [name] [-c dir] [--force]
 ```
 
-Starts the server if none is running, creates a session running your login shell, and attaches this terminal to it until the shell exits. [Quick start](../quick-start/#next-gomux-new) describes it in full.
+Starts the server if none is running, creates a session running your login shell, and shows it in this terminal until the shell exits. `-c` sets the directory (the current one by default), `--force` skips the nesting guard, and flags may come after the name. [Quick start](../quick-start/#your-first-session) walks through it, with every error message it can print.
 
 ## Nesting
 

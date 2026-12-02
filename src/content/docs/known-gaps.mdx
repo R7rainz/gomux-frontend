@@ -29,11 +29,15 @@ A server that survives a GUI logout loses DNS and user lookups, so programs in i
 
 ### The Escape key
 
-Applies with `gomux new`. On terminals that speak the kitty keyboard protocol (Ghostty, kitty, WezTerm, iTerm2, foot and recent Alacritty), Escape reaches the pane with no delay. On others, such as Terminal.app, gomux waits 50 ms to tell Escape apart from Alt combinations. tmux's default is 500 ms.
+On terminals that speak the kitty keyboard protocol (Ghostty, kitty, WezTerm, iTerm2, foot and recent Alacritty), Escape reaches the pane with no delay. On others, such as Terminal.app, gomux waits 50 ms to tell Escape apart from Alt combinations. tmux's default was 500 ms until version 3.5 made it 10 ms.
+
+### Alt with an emoji
+
+Typed emoji, flags and other characters made of several code points (👍🏽, 🇮🇳, 👨‍👩‍👧, ❤️ from the emoji picker) reach the pane byte for byte since item 013. One case still fails: on a terminal without the kitty keyboard protocol, an ESC that arrives together with such a character is lost along with it. That's Alt+👍🏽, or pressing Escape just before an emoji. The terminal library's decoder drops the text when it marks a key as Alt, so it's an upstream limit. With the kitty protocol, Ghostty and others send Escape on its own, and nothing is lost.
 
 ### Emoji and character widths
 
-Applies with `gomux new`. On terminals without grapheme-width mode 2027, a line holding emoji such as ❤️ can shift by a column, because your terminal and the pane's emulator disagree about its width. Ghostty supports the mode; tmux has the same limit.
+On terminals without grapheme-width mode 2027, a line holding emoji such as ❤️ can shift by a column, because your terminal and the pane's emulator disagree about its width. Ghostty supports the mode; tmux has the same limit.
 
 ## Platforms
 

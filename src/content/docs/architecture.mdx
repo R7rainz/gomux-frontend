@@ -11,7 +11,7 @@ import Status from "../../components/Status.astro";
 
 gomux is a single binary. `gomux server` is the server, and every other subcommand is a client. The server outlives its clients and is the source of truth for everything that runs.
 
-When a session-creating command finds no server <Status is="review" note="item 012" />, it removes a stale socket if there is one, then starts itself again as `gomux server` in a new session (`setsid`), with its input and output on `/dev/null`, and waits for the socket. Go can't `fork`, so re-executing itself is how gomux puts the server in the background.
+When a session-creating command finds no server, it takes the start-up lock, removes a stale socket if there is one, then starts itself again as `gomux server` in a new session (`setsid`), with its input and output on `/dev/null`, and waits for the socket. Go can't `fork`, so re-executing itself is how gomux puts the server in the background.
 
 ```
 your terminal
@@ -37,7 +37,7 @@ each pane            a PTY and an x/vt emulator,
 | `internal/sock` | The Unix socket: private directory checks, stale sockets, peer credentials. |
 | `internal/server` | The event loop, sessions and panes, and each client's connection. |
 | `internal/term` | A PTY and its process, and the terminal emulator for each pane, including key encoding. |
-| `internal/client` | Dialing the server and, with item 012, the Bubble Tea interface. |
+| `internal/client` | Dialing the server, starting it when needed, and the Bubble Tea interface that draws the pane. |
 | `internal/config` | Paths today; defaults, TOML loading and validation later. |
 | `internal/testutil` | Helpers shared by tests only. |
 

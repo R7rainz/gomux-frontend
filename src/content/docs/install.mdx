@@ -20,17 +20,14 @@ At runtime gomux needs nothing else. Release binaries are static (`CGO_ENABLED=0
 ```sh
 git clone https://github.com/R7rainz/gomux
 cd gomux
-go build -o bin/gomux ./cmd/gomux
-bin/gomux --version
+go install ./cmd/gomux
+gomux --version
+gomux new
 ```
 
-Or install it into `$(go env GOPATH)/bin` in one step:
+`go install` puts `gomux` in `$(go env GOPATH)/bin`. Without a clone, `go install github.com/R7rainz/gomux/cmd/gomux@latest` does the same from the latest commit.
 
-```sh
-go install github.com/R7rainz/gomux/cmd/gomux@latest
-```
-
-`--version` prints the binary's version and the protocol version it speaks, for example `gomux v0.0.0-… (protocol 1)`. A build that carries no version information prints `gomux dev (protocol 1)`.
+`--version` prints the binary's version and the protocol version it speaks, for example `gomux v0.0.0-20261202130424-4f21b8611f81 (protocol 1)` for a build of an untagged commit. A build that carries no version information prints `gomux dev (protocol 1)`. Then [the quick start](../quick-start/) runs your first session.
 
 ## Packages
 

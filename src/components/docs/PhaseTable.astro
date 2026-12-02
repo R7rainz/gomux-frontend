@@ -1,7 +1,7 @@
 ---
 /** The roadmap as a table, from src/data/project.ts. */
 import Status from "../Status.astro";
-import { phases } from "../../data/project";
+import { phases, progressBar } from "../../data/project";
 import { inline } from "../../lib/inline";
 ---
 
@@ -32,6 +32,11 @@ import { inline } from "../../lib/inline";
             </td>
             <td>
               <Status is={p.status} />
+              {p.progress && (
+                <div class="bar">
+                  {progressBar(p.progress.done, p.progress.total)} {p.progress.done}/{p.progress.total}
+                </div>
+              )}
             </td>
           </tr>
         ))
@@ -41,6 +46,13 @@ import { inline } from "../../lib/inline";
 </div>
 
 <style>
+  .bar {
+    margin-top: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
   ul {
     margin: 8px 0 0;
     padding-left: 1.1em;

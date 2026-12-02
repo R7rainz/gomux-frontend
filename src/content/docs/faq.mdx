@@ -2,7 +2,7 @@
 title: FAQ
 description: Short answers to the questions people ask first.
 group: The project
-order: 2
+order: 3
 ---
 
 ## Why not just use tmux?
@@ -11,7 +11,7 @@ Use tmux wherever it fits: on servers, over SSH, and anywhere your config and mu
 
 ## Can I use it today?
 
-Not as a daily tool yet. gomux is pre-alpha: on `main`, the server, its sessions and the protocol work, and `gomux new`, the first command that draws a session, is in review. Release v0.1.0 comes after windows and panes. The [roadmap](../roadmap/) has the details.
+You can try it: from a clone, `go install ./cmd/gomux`, then `gomux new` gives you a session running your shell. It isn't a daily tool yet, though. There's no way back into a session after you close its terminal until `attach` lands, and no windows or splits until phase 4. Release v0.1.0 comes after windows and panes. The [quick start](../quick-start/) and the [roadmap](../roadmap/) have the details.
 
 ## Does it work over SSH?
 

@@ -32,7 +32,9 @@ gomux then sets these variables:
 | `GOMUX` | the server's socket path |
 | `GOMUX_PANE` | the pane's ID |
 
-And removes variables that identify your outer terminal. Without that, programs would detect the outer terminal and use features the pane's emulator doesn't have. Today these are `TERM_PROGRAM_VERSION`, `TERMINFO` and Ghostty's `GHOSTTY_*`. Item 012 <Status is="review" /> adds those of iTerm2, Terminal.app, kitty, WezTerm, Alacritty, VTE, Konsole and Windows Terminal, plus tmux, screen and zellij.
+And removes variables that identify your outer terminal. Without that, programs would detect the outer terminal and use features the pane's emulator doesn't have. These are `TERM_PROGRAM_VERSION` and `TERMINFO`, and those set by Ghostty, iTerm2, Terminal.app, kitty, WezTerm, Alacritty, VTE, Konsole and Windows Terminal, plus tmux, screen and zellij.
+
+A pane also tells programs it supports synchronized output (mode 2026), and holds each synchronized frame until it's complete, so a client never shows half of an nvim redraw.
 
 To tell whether a script runs inside gomux, check whether `GOMUX` is set.
 
