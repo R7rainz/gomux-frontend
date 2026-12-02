@@ -1,0 +1,45 @@
+---
+title: Tested by hand
+description: What was checked by hand with gomux new on 2 December 2026, what passed, and what's still waiting.
+group: The project
+order: 2
+---
+
+Automated tests run on Linux and macOS for every push. Before a work item closes, gomux is also used by hand. This is the pass made on **2 December 2026**, with `gomux new` from `main` at item 013, run inside a private tmux as the outer terminal.
+
+## What was checked
+
+| Check | Result |
+| --- | --- |
+| `gomux new` starts the server and draws the shell, with zsh and fish as login shells | Passed |
+| The pane's environment: `TERM=xterm-256color`, `COLORTERM=truecolor`, `TERM_PROGRAM=gomux`, `GOMUX`, `GOMUX_PANE`; `TMUX` removed | Passed |
+| Typing, Ctrl+C (exit code 130), Ctrl+Z (job suspended) | Passed |
+| Ctrl+Left, Ctrl+Right, Shift+Up, Alt+Left, F5, Shift+Tab | Passed, byte for byte what xterm sends: `^[[1;5D`, `^[[1;2A`, `^[[1;3D`, `^[[15~`, `^[[Z` |
+| Resizing, and pasting several lines with `$HOME` and backticks intact | Passed |
+| vim (Escape, `:wq`), nvim (draws, edits, saves), btop, lazygit | Passed |
+| CJK, 👍, colors, bold, underline, reverse video | Passed. Truecolor came out as 256 colors, because the outer tmux doesn't advertise truecolor. |
+| Typing 👍🏽, 🇮🇳, 👨‍👩‍👧 and ❤️ | Failed at first: they arrived as nothing. Fixed in item 013. |
+| Leaving: `[exited]`, the main screen back, the cursor shown, modes off, the server stopped with its last session | Passed |
+| The nesting guard inside a pane | Passed: it refuses, saying sessions should be nested with care |
+| Two sessions, then `gomux kill-server` | Passed: both print `[server exited]`, with no processes left behind and no zombies |
+| 1 million lines (45 MB) of output | Passed: 0.88 s through gomux, 0.89 s in bare tmux |
+| The server's CPU while idle | Passed: none over 10 seconds |
+| What the server log holds | Passed: no keys and no environment values |
+
+## Memory
+
+Measured as physical footprint and resident size, with a normal build:
+
+| Process | Memory |
+| --- | --- |
+| The server, with one pane | 13–20 MB |
+| The client, idle | 13.6 MB |
+| The client, showing btop | 16.5 MB |
+| The client, after a flood of output | about 11 MB footprint |
+
+The client spends about 50 ms of CPU every 10 seconds while idle, because its interface library redraws on a 60-frames-a-second timer. A proposed lighter client (brief 014, awaiting approval) would remove that and roughly halve its memory.
+
+## Still to check
+
+- **Inside Ghostty,** rather than tmux: fish, nvim, btop and lazygit, resizing, pasting, Escape in vim, and Ctrl+arrows. That exercises the kitty keyboard path, which the tmux pass didn't.
+- **Quitting the terminal app with Cmd-Q on macOS 27,** to see whether the server survives. If it doesn't, the server gets a launchd workaround before the sessions item. See [Known gaps and caveats](../known-gaps/).
