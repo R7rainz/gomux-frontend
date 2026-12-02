@@ -31,7 +31,6 @@ type Sheet = {
   slip: HTMLElement;
   cloth: Cloth;
   mesh: Mesh<PlaneGeometry, MeshBasicMaterial>;
-  shadow: Mesh<PlaneGeometry, MeshBasicMaterial>;
   face: HTMLCanvasElement;
   texture: CanvasTexture;
   x: number; // the sheet's top-left corner, in canvas pixels
@@ -68,11 +67,10 @@ export async function hangTickets(pass: HTMLElement): Promise<void> {
   /** Size the canvas around the tickets and build one sheet per ticket. */
   function build() {
     for (const s of sheets) {
-      scene.remove(s.mesh, s.shadow);
+      scene.remove(s.mesh);
       s.mesh.geometry.dispose();
       s.mesh.material.dispose();
       s.texture.dispose();
-      s.shadow.geometry.dispose();
     }
     const box = list!.getBoundingClientRect();
     const host = pass.getBoundingClientRect();
@@ -105,17 +103,12 @@ export async function hangTickets(pass: HTMLElement): Promise<void> {
         geometry,
         new MeshBasicMaterial({ map: texture, vertexColors: true, side: DoubleSide, alphaTest: 0.5, alphaToCoverage: true }),
       );
-      const shadow = new Mesh(
-        new PlaneGeometry(r.width + 48, r.height + 48),
-        new MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false }),
-      );
-      scene.add(shadow, mesh);
+      scene.add(mesh);
       return {
         ticket,
         slip,
         cloth,
         mesh,
-        shadow,
         face,
         texture,
         x: r.left - origin.left,
@@ -217,12 +210,6 @@ export async function hangTickets(pass: HTMLElement): Promise<void> {
       colors.setXYZ(i, light, light, light);
     }
     colors.needsUpdate = true;
-    // The shadow follows the bottom of the sheet, and spreads as the paper lifts off the steel.
-    const bottom = ((s.cloth.rows - 1) * s.cloth.cols + (s.cloth.cols >> 1)) * 3;
-    const lift = Math.max(0, p[bottom + 2]!);
-    s.shadow.position.set(s.x + s.width / 2 + (p[bottom]! - s.width / 2) * 0.5, -(s.y + s.height / 2 + 10), -6);
-    s.shadow.scale.setScalar(1 + lift / 400);
-    s.shadow.material.opacity = Math.max(0.35, 1 - lift / 120);
   }
 
   // Render only while something moves or changes; an idle hero costs nothing.
@@ -308,17 +295,3 @@ export async function hangTickets(pass: HTMLElement): Promise<void> {
   // The ResizeObserver's first call builds the sheets.
 }
 
-/** A soft dark blur, drawn once and laid under every sheet. */
-const shadowTexture = (() => {
-  const c = document.createElement("canvas");
-  c.width = 256;
-  c.height = 256;
-  const ctx = c.getContext("2d")!;
-  ctx.shadowColor = "rgba(10, 12, 14, 0.45)";
-  ctx.shadowBlur = 28;
-  ctx.shadowOffsetX = 1000; // draw the shape off-canvas and keep only its shadow
-  ctx.fillRect(48 - 1000, 40, 160, 176);
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  return t;
-})();
