@@ -1,11 +1,12 @@
 /**
- * The hero's session tickets as real paper: WebGL sheets that bend and flutter
- * when the pointer brushes past. The HTML tickets stay where they are, see-through,
- * so screen readers still read them; each sheet is printed from its ticket and
- * reprinted whenever the ticket changes (the uptime ticks, a session detaches).
+ * Hung paper slips as real paper: WebGL sheets that stir in a gentle draft and
+ * bend and flutter when the pointer brushes past. The HTML slips stay where they
+ * are, see-through, so screen readers and links still work; each sheet is
+ * printed from its slip and reprinted whenever the slip changes (the hero's
+ * uptime ticks, a session detaches).
  *
  * Loaded only on desktop with motion allowed. Without WebGL it does nothing,
- * and the HTML tickets stay as they are.
+ * and the HTML slips stay as they are.
  */
 import {
   BufferAttribute,
@@ -23,12 +24,14 @@ import {
 import { Cloth } from "./cloth";
 
 const FOV = 20; // degrees: a long lens, so a flat sheet looks almost flat
-const MARGIN = { side: 48, top: 24, bottom: 140 }; // room around the tickets for them to move into
+const MARGIN = { side: 48, top: 24, bottom: 140 }; // room around the slips for them to move into
 const LIGHT = new Vector3(-0.35, 0.55, 1).normalize(); // from the top left, in front
+const BREEZE = 650; // px/s²: the draft through the pass, enough to see the paper breathe
+const STEP = 1 / 120; // seconds of simulation per physics step
 
 type Sheet = {
-  ticket: HTMLElement;
-  slip: HTMLElement;
+  wrap: HTMLElement; // the .slip-wrap: holds the bearing
+  slip: HTMLElement; // the paper itself
   cloth: Cloth;
   mesh: Mesh<PlaneGeometry, MeshBasicMaterial>;
   face: HTMLCanvasElement;
@@ -37,34 +40,37 @@ type Sheet = {
   y: number;
   width: number;
   height: number;
-  stale: boolean; // the ticket changed since the face was printed
+  phase: number; // so the sheets don't stir in step with each other
+  stale: boolean; // the slip changed since the face was printed
 };
 
-export async function hangTickets(pass: HTMLElement): Promise<void> {
-  const list = pass.querySelector<HTMLElement>(".tickets");
-  if (!list) return;
+/** Hang every `.slip-wrap` directly inside `list` as WebGL paper, drawn on a canvas inside `host`. */
+export async function hangPaper(host: HTMLElement, list: HTMLElement): Promise<void> {
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ alpha: true, antialias: true });
   } catch {
-    return; // no WebGL: the HTML tickets stay as they are
+    return; // no WebGL: the HTML slips stay as they are
   }
   await document.fonts.ready;
 
   renderer.setClearColor(0x000000, 0);
   const canvas = renderer.domElement;
-  canvas.className = "paper3d";
   canvas.setAttribute("aria-hidden", "true");
+  // Over the slips, under their bearings, and never in the pointer's way.
+  Object.assign(canvas.style, { position: "absolute", zIndex: "2", pointerEvents: "none" });
+  if (getComputedStyle(host).position === "static") host.style.position = "relative";
   list.before(canvas);
-  pass.dataset.paper = "3d";
+  host.dataset.paper = "3d"; // Slip.astro's 2D swing stands down here
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(FOV, 1, 1, 20000);
+  const seed = Math.random() * 100;
   let sheets: Sheet[] = [];
   let hung = false; // the sheets have been built once
   let origin = { left: 0, top: 0 }; // the canvas's corner in the viewport
 
-  /** Size the canvas around the tickets and build one sheet per ticket. */
+  /** Size the canvas around the slips and build one sheet per slip. */
   function build() {
     for (const s of sheets) {
       scene.remove(s.mesh);
@@ -72,13 +78,19 @@ export async function hangTickets(pass: HTMLElement): Promise<void> {
       s.mesh.material.dispose();
       s.texture.dispose();
     }
-    const box = list!.getBoundingClientRect();
-    const host = pass.getBoundingClientRect();
+    const wraps = [...list.children].filter((el): el is HTMLElement => el.classList.contains("slip-wrap"));
+    for (const wrap of wraps) {
+      // The canvas draws the paper now; the HTML stays for readers, links and the bearing.
+      Object.assign(wrap.style, { animation: "none", filter: "none" });
+      wrap.querySelector<HTMLElement>(".slip")!.style.opacity = "0";
+    }
+    const box = list.getBoundingClientRect();
+    const hostBox = host.getBoundingClientRect();
     const width = box.width + MARGIN.side * 2;
     const height = box.height + MARGIN.top + MARGIN.bottom;
     Object.assign(canvas.style, {
-      left: `${box.left - host.left - MARGIN.side}px`,
-      top: `${box.top - host.top - MARGIN.top}px`,
+      left: `${box.left - hostBox.left - MARGIN.side}px`,
+      top: `${box.top - hostBox.top - MARGIN.top}px`,
     });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(width, height);
@@ -89,8 +101,8 @@ export async function hangTickets(pass: HTMLElement): Promise<void> {
     camera.updateProjectionMatrix();
     origin = { left: box.left - MARGIN.side, top: box.top - MARGIN.top };
 
-    sheets = [...list!.querySelectorAll<HTMLElement>(":scope > .ticket")].map((ticket) => {
-      const slip = ticket.querySelector<HTMLElement>(".slip")!;
+    sheets = wraps.map((wrap, i) => {
+      const slip = wrap.querySelector<HTMLElement>(".slip")!;
       const r = slip.getBoundingClientRect();
       const cloth = new Cloth(r.width, r.height);
       const face = document.createElement("canvas");
@@ -105,7 +117,7 @@ export async function hangTickets(pass: HTMLElement): Promise<void> {
       );
       scene.add(mesh);
       return {
-        ticket,
+        wrap,
         slip,
         cloth,
         mesh,
@@ -115,16 +127,17 @@ export async function hangTickets(pass: HTMLElement): Promise<void> {
         y: r.top - origin.top,
         width: r.width,
         height: r.height,
+        phase: seed + i * 2.3,
         stale: true,
       };
     });
     // The first time, hang them with a little sway, as if just slid onto the rail.
     if (!hung) sheets.forEach((s, i) => s.cloth.push(s.width / 2, s.height, s.height, 4 - i * 3, 0, -10));
     hung = true;
-    wake(true);
+    wake();
   }
 
-  /** Print a ticket onto its sheet: the paper, its rules and every character, where the page lays them out. */
+  /** Print a slip onto its sheet: the paper, its rules, backgrounds and every character, where the page lays them out. */
   function print(s: Sheet) {
     const scale = 2;
     const r = s.slip.getBoundingClientRect();
@@ -155,6 +168,14 @@ export async function hangTickets(pass: HTMLElement): Promise<void> {
     ctx.fillStyle = railShadow;
     ctx.fillRect(0, 0, r.width, 12);
 
+    // Tinted backgrounds inside the slip, such as inline code.
+    for (const el of s.slip.querySelectorAll<HTMLElement>("*")) {
+      const bg = getComputedStyle(el).backgroundColor;
+      if (bg === "rgba(0, 0, 0, 0)" || bg === "transparent") continue;
+      ctx.fillStyle = bg;
+      for (const b of el.getClientRects()) ctx.fillRect(b.left - r.left, b.top - r.top, b.width, b.height);
+    }
+
     // Dashed rules.
     ctx.setLineDash([3, 3]);
     for (const hr of s.slip.querySelectorAll("hr")) {
@@ -167,6 +188,7 @@ export async function hangTickets(pass: HTMLElement): Promise<void> {
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
+    ctx.setLineDash([]);
 
     // Every character, at the spot the browser put it.
     ctx.textBaseline = "middle";
@@ -177,14 +199,28 @@ export async function hangTickets(pass: HTMLElement): Promise<void> {
       if (!text.trim()) continue;
       const css = getComputedStyle(node.parentElement!);
       ctx.font = `${css.fontStyle} ${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+      ctx.fontStretch = stretchKeyword(css.fontStretch);
       ctx.fillStyle = css.color;
+      const condensed = css.fontStretch !== "100%";
+      const link = node.parentElement!.closest("a") !== null;
       for (let i = 0; i < text.length; i++) {
-        if (!text[i]!.trim()) continue;
+        const ch = text[i]!;
         range.setStart(node, i);
         range.setEnd(node, i + 1);
         const c = range.getBoundingClientRect();
         if (!c.width) continue;
-        ctx.fillText(text[i]!, c.left - r.left, c.top - r.top + c.height / 2);
+        const x = c.left - r.left;
+        const y = c.top - r.top;
+        if (ch.trim()) {
+          // Canvas only knows a few widths of a variable font, so fit condensed glyphs to the width the page gave them.
+          const fit = condensed ? Math.min(1.4, Math.max(0.6, c.width / (ctx.measureText(ch).width || c.width))) : 1;
+          ctx.save();
+          ctx.translate(x, y + c.height / 2);
+          ctx.scale(fit, 1);
+          ctx.fillText(ch, 0, 0);
+          ctx.restore();
+        }
+        if (link) ctx.fillRect(x, y + c.height - 2, c.width, 1);
       }
     }
     ctx.restore();
@@ -212,31 +248,29 @@ export async function hangTickets(pass: HTMLElement): Promise<void> {
     colors.needsUpdate = true;
   }
 
-  // Render only while something moves or changes; an idle hero costs nothing.
+  // The paper always stirs, so it renders every frame, but only while it's on screen.
   let running = false;
   let visible = true;
   let last = 0;
-  let still = 0;
   function frame(now: number) {
+    if (!visible) {
+      running = false;
+      return;
+    }
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    let fastest = 0;
     for (const s of sheets) {
-      for (let t = 0; t < dt; t += 1 / 120) fastest = Math.max(fastest, s.cloth.step(1 / 120));
+      for (let t = 0; t < dt; t += STEP) {
+        s.cloth.breeze(now / 1000 + t + s.phase, BREEZE, STEP);
+        s.cloth.step(STEP);
+      }
       if (s.stale) print(s);
       pose(s);
     }
     renderer.render(scene, camera);
-    still = fastest < 0.01 ? still + 1 : 0;
-    if (still > 20 || !visible) {
-      running = false;
-      return;
-    }
     requestAnimationFrame(frame);
   }
-  /** Render again. `moved` means the paper was pushed: keep going until it settles. A reprint alone draws one frame. */
-  function wake(moved = false) {
-    if (moved) still = 0;
+  function wake() {
     if (running || !visible) return;
     running = true;
     last = performance.now();
@@ -247,7 +281,7 @@ export async function hangTickets(pass: HTMLElement): Promise<void> {
   let px = 0;
   let py = 0;
   let pt = 0;
-  pass.addEventListener("pointermove", (e) => {
+  host.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
     const x = e.clientX - origin.left;
     const y = e.clientY - origin.top;
@@ -259,39 +293,54 @@ export async function hangTickets(pass: HTMLElement): Promise<void> {
         if (x < s.x - 20 || x > s.x + s.width + 20 || y < s.y || y > s.y + s.height + 20) continue;
         const speed = Math.min(1600, Math.hypot(vx, vy));
         s.cloth.push(x - s.x, y - s.y, 110, vx / 900, vy / 1800, -speed / 700);
-        wake(true);
       }
     }
     px = x;
     py = y;
     pt = e.timeStamp;
   });
-  pass.addEventListener("pointerleave", () => (pt = 0));
+  host.addEventListener("pointerleave", () => (pt = 0));
 
-  // Reprint a sheet when its ticket changes, and rebuild when the layout does.
-  const changes = new MutationObserver((records) => {
-    for (const s of sheets) if (records.some((r) => s.ticket.contains(r.target))) s.stale = true;
-    wake();
-  });
-  changes.observe(list, { subtree: true, childList: true, characterData: true, attributes: true });
+  // Reprint a sheet when its slip's content changes, and rebuild when the layout does.
+  new MutationObserver((records) => {
+    for (const s of sheets) if (records.some((r) => s.slip.contains(r.target))) s.stale = true;
+  }).observe(list, { subtree: true, childList: true, characterData: true, attributes: true });
   new ResizeObserver(() => build()).observe(list);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
     for (const s of sheets) s.stale = true;
-    wake();
   });
   new IntersectionObserver(([entry]) => {
     visible = entry!.isIntersecting;
     if (visible) {
-      origin = { left: canvas.getBoundingClientRect().left, top: canvas.getBoundingClientRect().top };
+      const c = canvas.getBoundingClientRect();
+      origin = { left: c.left, top: c.top };
       wake();
     }
   }).observe(canvas);
   // The canvas scrolls with the page; keep the pointer mapping right.
-  addEventListener("scroll", () => {
-    const c = canvas.getBoundingClientRect();
-    origin = { left: c.left, top: c.top };
-  }, { passive: true });
+  addEventListener(
+    "scroll",
+    () => {
+      const c = canvas.getBoundingClientRect();
+      origin = { left: c.left, top: c.top };
+    },
+    { passive: true },
+  );
 
   // The ResizeObserver's first call builds the sheets.
 }
 
+/** The nearest CSS keyword to a font-stretch percentage, which is all canvas accepts. */
+function stretchKeyword(stretch: string): CanvasFontStretch {
+  const pct = parseFloat(stretch) || 100;
+  const steps: [number, CanvasFontStretch][] = [
+    [56.25, "ultra-condensed"],
+    [68.75, "extra-condensed"],
+    [81.25, "condensed"],
+    [93.75, "semi-condensed"],
+    [106.25, "normal"],
+    [118.75, "semi-expanded"],
+    [137.5, "expanded"],
+  ];
+  return steps.find(([limit]) => pct <= limit)?.[1] ?? "extra-expanded";
+}

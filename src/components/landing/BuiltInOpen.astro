@@ -94,3 +94,17 @@ import { href } from "../../lib/url";
     }
   }
 </style>
+
+<script>
+  // The stubs hang as real 3D paper too: on desktop with motion allowed, while they're on the rail.
+  // shortcut: a window narrowed below 901px after loading keeps the 3D stubs without their rail; a reload fixes it.
+  const board = document.querySelector<HTMLElement>("#open .board");
+  const paperFits = matchMedia(
+    "(pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 901px)",
+  ).matches;
+  if (board && paperFits) {
+    import("../../lib/paper3d")
+      .then(({ hangPaper }) => hangPaper(board, board.querySelector<HTMLElement>("ul")!))
+      .catch(() => {}); // the HTML stubs are already there
+  }
+</script>

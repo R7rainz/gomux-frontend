@@ -58,27 +58,6 @@ const firstLines = [
 </div>
 
 <style>
-  .pass {
-    position: relative;
-  }
-  /* The WebGL paper sits over the HTML tickets; it never takes the pointer. */
-  .pass :global(canvas.paper3d) {
-    position: absolute;
-    z-index: 2;
-    pointer-events: none;
-  }
-  /*
-   * With the WebGL paper hung, the HTML tickets stay for screen readers and
-   * keep showing their bearings, but their paper is drawn by the canvas.
-   */
-  .pass[data-paper="3d"] .tickets > :global(.ticket),
-  .pass[data-paper="3d"] .tickets > :global(.ticket:hover) {
-    animation: none;
-    filter: none;
-  }
-  .pass[data-paper="3d"] .tickets :global(.slip) {
-    opacity: 0;
-  }
   .tickets {
     display: flex;
     gap: 14px;
@@ -232,7 +211,7 @@ const firstLines = [
   const paperFits = matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches;
   if (demo && paperFits) {
     import("../../lib/paper3d")
-      .then(({ hangTickets }) => hangTickets(demo))
+      .then(({ hangPaper }) => hangPaper(demo, demo.querySelector<HTMLElement>(".tickets")!))
       .catch(() => {}); // the HTML tickets are already there
   }
 

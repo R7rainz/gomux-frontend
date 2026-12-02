@@ -69,6 +69,25 @@ export class Cloth {
     }
   }
 
+  /**
+   * A draft through the pass: a gentle, shifting push toward and away from the
+   * viewer, strongest at the free bottom edge, barely anything at the top.
+   * `strength` is in px/s²; call it before each `step` with the same `dt`.
+   */
+  breeze(time: number, strength: number, dt: number): void {
+    const width = this.rest[(this.cols - 1) * 3]!;
+    const height = this.rest[this.rest.length - 2]!;
+    for (let i = this.cols * 3; i < this.pos.length; i += 3) {
+      const x = this.rest[i]! / width;
+      const y = this.rest[i + 1]! / height;
+      const reach = y * y;
+      const az = strength * reach * (0.65 * Math.sin(time * 1.3 + x * 2.2) + 0.35 * Math.sin(time * 2.9 + y * 3.1 + x));
+      const ax = strength * 0.3 * reach * Math.sin(time * 0.8 + 1.7);
+      this.pos[i] += ax * dt * dt;
+      this.pos[i + 2] += az * dt * dt;
+    }
+  }
+
   /** Advance by `dt` seconds. Returns how far the fastest particle moved. */
   step(dt: number): number {
     const SPRING = 45; // per second squared: how hard the paper springs back flat
