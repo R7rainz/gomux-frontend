@@ -191,7 +191,7 @@ Cool brushed-steel greys, one warm paper white, near-black print, and a single p
 
 **Display Font:** Archivo variable (weight 100–900, width 62–125%), with system-ui fallback
 **Body Font:** Archivo at normal width
-**Label/Mono Font:** Departure Mono for ticket print, status marks and commands; the system monospace stack for code blocks and inline code
+**Label/Mono Font:** Departure Mono for ticket print, status marks and commands; OpenMono, the maintainer's terminal font, for text on a terminal screen (the hero demo, the shell, code blocks), through `--term`; the system monospace stack for inline code
 
 **Character:** A heavy, narrow grotesque shouting the order across the pass, over a pixel-cut printer mono that reads like it came out of the ticket machine. The width axis does the work a second display face would.
 

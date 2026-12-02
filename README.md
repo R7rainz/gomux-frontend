@@ -59,4 +59,4 @@ Every internal link goes through `href()` in `src/lib/url.ts`, so it follows `SI
 
 ## Design
 
-The site is styled as a kitchen pass: sessions are order tickets on a steel rail, which stay up while the cook steps away. Steel for the ground and rails, thermal paper for tickets and the docs sheet, black print, and one red for what is happening now. Headings and text are set in Archivo, and ticket print in Departure Mono, both self-hosted under the SIL Open Font License. `DESIGN.md` records the system.
+The site is styled as a kitchen pass: sessions are order tickets on a steel rail, which stay up while the cook steps away. Steel for the ground and rails, thermal paper for tickets and the docs sheet, black print, and one red for what is happening now. Headings and text are set in Archivo, ticket print in Departure Mono, and terminal screens in OpenMono (built on Iosevka), all self-hosted under the SIL Open Font License. `DESIGN.md` records the system.

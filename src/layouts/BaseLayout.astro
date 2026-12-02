@@ -3,6 +3,7 @@
 import "../styles/global.css";
 import archivo from "../assets/fonts/archivo.woff2?url";
 import departureMono from "../assets/fonts/departure-mono.woff2?url";
+import openMono from "../assets/fonts/openmono-regular.woff2?url";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import CommandPalette from "../components/CommandPalette.astro";
@@ -28,6 +29,7 @@ const { title, description, current } = Astro.props;
     <link rel="icon" href={href("/favicon.svg")} type="image/svg+xml" />
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={departureMono} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={openMono} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

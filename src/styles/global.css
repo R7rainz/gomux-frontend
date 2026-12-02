@@ -28,6 +28,12 @@
   src: url("../assets/fonts/departure-mono.woff2") format("woff2");
   font-display: swap;
 }
+/* OpenMono, the maintainer's terminal font (built on Iosevka), subset to what the site prints. */
+@font-face {
+  font-family: "OpenMono";
+  src: url("../assets/fonts/openmono-regular.woff2") format("woff2");
+  font-display: swap;
+}
 
 /* ---------- tokens ---------- */
 
@@ -74,6 +80,8 @@
   --sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Departure Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --code: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  /* text on a terminal screen: the hero demo, the shell, code blocks */
+  --term: "OpenMono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --wrap: 1240px;
   --gutter: clamp(16px, 4vw, 40px);
@@ -210,7 +218,7 @@ pre {
   border-radius: 3px;
   background: var(--screen) !important; /* over Shiki's inline theme color */
   color: var(--screen-text);
-  font-family: var(--code);
+  font-family: var(--term);
   font-size: 0.9rem;
   line-height: 1.55;
   scrollbar-width: thin;
