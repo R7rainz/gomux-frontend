@@ -13,6 +13,7 @@ const home = href("/");
 ---
 
 <header class="top">
+  <span class="progress" aria-hidden="true"><span class="ball"></span></span>
   <div class="wrap">
     <a class="mark" href={home} aria-label="gomux home"><Logo /><small>PRE-ALPHA</small></a>
     <nav aria-label="Main">
@@ -129,6 +130,54 @@ const home = href("/");
   @media (max-width: 720px) {
     .wide {
       display: none;
+    }
+  }
+
+  /* How far down the page you are: a bearing rolling along the rail's lip. */
+  .progress {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .progress {
+        display: block;
+        position: absolute;
+        inset: auto 0 -6px;
+        height: 12px;
+        pointer-events: none;
+      }
+      .ball {
+        position: absolute;
+        top: 0;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #fff, var(--rail-mid) 45%, var(--rail-lo) 85%);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+        animation: roll linear both;
+        animation-timeline: scroll(root block);
+      }
+      /* a mark on the ball, so you can see it roll */
+      .ball::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 5px;
+        width: 2px;
+        height: 3px;
+        border-radius: 1px;
+        background: rgba(0, 0, 0, 0.4);
+      }
+      @keyframes roll {
+        from {
+          left: 0;
+          rotate: 0deg;
+        }
+        to {
+          left: calc(100% - 12px);
+          rotate: 4320deg;
+        }
+      }
     }
   }
 </style>

@@ -33,14 +33,18 @@ const notes = [
         <h3>Ghostty, iTerm2, kitty…</h3>
         <p>Whatever you already use. gomux draws into it and restores it on exit.</p>
       </li>
-      <li class="wire" aria-hidden="true"><span class="to">keys, paste, size</span><span class="from">styled screen</span></li>
+      <li class="wire" aria-hidden="true">
+        <span class="to">keys, paste, size<i class="packet"></i></span><span class="from">styled screen<i class="packet"></i></span>
+      </li>
       <li class="station">
         <span class="tag">gomux client</span>
         <h3>Thin and disposable</h3>
         <p>Bubble Tea v2. Turns input into events and composes the screens it receives. Never parses pane output.</p>
       </li>
       <li class="wire" aria-hidden="true">
-        <span class="to">input.key · input.paste</span><span class="from">pane.screen ≤ 60/s</span>
+        <span class="to">input.key · input.paste<i class="packet"></i></span><span class="from"
+          >pane.screen ≤ 60/s<i class="packet"></i></span
+        >
       </li>
       <li class="station paper">
         <span class="tag">gomux server · private Unix socket</span>
@@ -153,6 +157,62 @@ const notes = [
   }
 
   /* the reasons, as rows of a spec sheet: claim on the left, why on the right */
+  /* As the line scrolls by, a packet travels each wire: keys to the server, screens back. */
+  .packet {
+    display: none;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-width: 961px) {
+      .packet {
+        display: block;
+        position: absolute;
+        bottom: -3px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        animation: travel linear both;
+        animation-timeline: view();
+        animation-range: entry 100% cover 70%;
+      }
+      .from .packet {
+        animation-name: travel-back;
+      }
+    }
+  }
+  @keyframes travel {
+    from {
+      left: 0;
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    to {
+      left: calc(100% - 14px);
+      opacity: 0;
+    }
+  }
+  @keyframes travel-back {
+    from {
+      left: calc(100% - 8px);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    to {
+      left: 6px;
+      opacity: 0;
+    }
+  }
+
   .notes {
     margin: clamp(40px, 5vw, 64px) 0 0;
     border-top: 2px solid var(--text);

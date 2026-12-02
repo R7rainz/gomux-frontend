@@ -282,6 +282,14 @@ Blocks sit on the screen color with screen text, 3px corners, 16px/18px padding,
 ### Tables
 Full-width, tabular numerals, 1px steel rules between rows and a 2px heavy rule under uppercase label headers.
 
+
+### Scroll motion
+Scrolling moves things along the world's own lines, never a generic fade on every section. All of it is CSS scroll-driven animation (`animation-timeline`), with nothing to load; browsers without it, and reduced motion, show the finished state.
+- **Progress:** a 12px steel bearing rolls along the top rail's lip as the page scrolls, turning as it goes.
+- **Pane split** (`PaneSplits.astro`, in "A pane is your terminal"): one window splits into an editor, a server and its tests as it scrolls through the view. The newest pane takes focus the moment it opens, outlined in red, and the status bar follows. Labeled planned, phase 4.
+- **Wires** ("How it works"): a packet travels each wire, keys toward the server and screens back.
+- **Roadmap:** each phase slides in along the rail; the phase under way prints out in 12 steps.
+
 ## Do's and Don'ts
 
 ### Do:
