@@ -1,5 +1,5 @@
 ---
-/** The top rail: a steel bar across the page that carries the navigation. */
+/** The top line: the mark, the main links, search and GitHub. It holds still while pages change. */
 import GitHubIcon from "./GitHubIcon.astro";
 import Logo from "./Logo.astro";
 import { repo } from "../data/project";
@@ -13,19 +13,18 @@ const home = href("/");
 ---
 
 <header class="top">
-  <span class="progress" aria-hidden="true"><span class="ball"></span></span>
   <div class="wrap">
-    <a class="mark" href={home} aria-label="gomux home"><Logo /><small>PRE-ALPHA</small></a>
+    <a class="mark" href={home} aria-label="gomux home"><Logo /></a>
     <nav aria-label="Main">
-      <a class="wide" href={`${home}#why`}>Why</a>
+      <a class="wide" href={`${home}#why`}>Why gomux</a>
       <a class="wide" href={`${home}#how`}>How it works</a>
-      <a class="wide" href={`${home}#status`}>Status</a>
+      <a class="wide" href={`${home}#status`}>Roadmap</a>
       <a href={href("/docs/introduction/")} aria-current={current === "docs" ? "page" : undefined}>Docs</a>
-      <a class="gh" href={repo} aria-label="gomux on GitHub"><GitHubIcon /><span class="wide">GitHub</span></a>
+      <a class="gh" href={repo} aria-label="gomux on GitHub"><GitHubIcon /></a>
       <button class="search" type="button" data-palette-open aria-label="Search the site">
-        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-          <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
-          <path d="M12.5 12.5l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+          <path d="M12.5 12.5l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
         </svg>
         <span class="wide">Search</span>
         <kbd data-palette-key>Ctrl K</kbd>
@@ -35,149 +34,100 @@ const home = href("/");
 </header>
 
 <style>
+  /* Clear over the page's top; a blurred sheet with a hairline once the page scrolls under it. */
   .top {
     position: sticky;
     top: 0;
     z-index: 20;
-    /* a steel channel: bright bevel on top, a lip underneath */
-    background: linear-gradient(
-      180deg,
-      var(--rail-hi) 0,
-      var(--rail-mid) 7px,
-      var(--rail-mid) calc(100% - 5px),
-      var(--rail-lo) 100%
-    );
-    box-shadow:
-      0 1px 0 rgba(0, 0, 0, 0.25),
-      0 6px 12px -8px rgba(0, 0, 0, 0.5);
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color var(--mid) var(--ease),
+      border-color var(--mid) var(--ease);
+    view-transition-name: site-header;
+  }
+  .top[data-scrolled] {
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    border-bottom-color: var(--line);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
   }
   .wrap {
     display: flex;
     align-items: center;
     gap: 24px;
-    min-height: 60px;
+    min-height: 64px;
   }
   .mark {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 12px 6px 8px;
-    background: var(--paper);
-    color: var(--print);
-    font-family: var(--mono);
-    font-size: 22px;
-    line-height: 1;
+    color: var(--text);
     text-decoration: none;
-    box-shadow: var(--shadow);
-    /* the ticket hangs a little below the rail */
-    transform: translateY(7px);
-  }
-  .mark small {
-    font-size: 11px;
-    color: var(--red);
-    letter-spacing: 0.04em;
   }
   nav {
     display: flex;
     align-items: center;
-    gap: clamp(14px, 2.2vw, 30px);
+    gap: clamp(16px, 2.2vw, 28px);
     margin-left: auto;
-    font-size: 0.95rem;
-    font-weight: 600;
-    font-stretch: 88%;
+    font-size: 0.875rem;
+    font-weight: 500;
   }
   nav a {
-    color: var(--rail-text);
+    color: var(--text-2);
     text-decoration: none;
-    padding-block: 4px;
-    border-bottom: 2px solid transparent;
+    transition: color var(--fast) var(--ease);
   }
   nav a:hover,
   nav a[aria-current="page"] {
-    border-bottom-color: currentColor;
+    color: var(--text);
   }
   .gh {
     display: inline-flex;
-    align-items: center;
-    gap: 7px;
   }
   .search {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 36px;
-    padding: 0 10px;
-    border: 1px solid color-mix(in srgb, var(--rail-text) 35%, transparent);
-    border-radius: 3px;
-    background: color-mix(in srgb, var(--rail-text) 8%, transparent);
-    color: var(--rail-text);
-    font: 600 0.9rem/1 var(--sans);
-    font-stretch: 88%;
+    min-height: 34px;
+    padding: 0 6px 0 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--text) 3%, transparent);
+    color: var(--text-2);
+    font: 500 0.8125rem/1 var(--sans);
     cursor: pointer;
+    transition:
+      color var(--fast) var(--ease),
+      border-color var(--fast) var(--ease);
   }
   .search:hover {
-    background: color-mix(in srgb, var(--rail-text) 14%, transparent);
+    color: var(--text);
+    border-color: color-mix(in srgb, var(--text) 28%, transparent);
+  }
+  .search .wide {
+    margin-right: 18px;
   }
   .search kbd {
-    font-family: var(--mono);
-    font-size: 11px;
+    padding: 3px 6px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    font: 500 0.6875rem/1 var(--sans);
+    color: var(--text-3);
   }
-  @media (max-width: 520px) {
+  @media (max-width: 760px) {
+    .wide,
     .search kbd {
       display: none;
     }
-  }
-  @media (max-width: 720px) {
-    .wide {
-      display: none;
-    }
-  }
-
-  /* How far down the page you are: a bearing rolling along the rail's lip. */
-  .progress {
-    display: none;
-  }
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .progress {
-        display: block;
-        position: absolute;
-        inset: auto 0 -6px;
-        height: 12px;
-        pointer-events: none;
-      }
-      .ball {
-        position: absolute;
-        top: 0;
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background: radial-gradient(circle at 35% 30%, #fff, var(--rail-mid) 45%, var(--rail-lo) 85%);
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-        animation: roll linear both;
-        animation-timeline: scroll(root block);
-      }
-      /* a mark on the ball, so you can see it roll */
-      .ball::after {
-        content: "";
-        position: absolute;
-        top: 2px;
-        left: 5px;
-        width: 2px;
-        height: 3px;
-        border-radius: 1px;
-        background: rgba(0, 0, 0, 0.4);
-      }
-      @keyframes roll {
-        from {
-          left: 0;
-          rotate: 0deg;
-        }
-        to {
-          left: calc(100% - 12px);
-          rotate: 4320deg;
-        }
-      }
+    .search {
+      padding: 0 10px;
     }
   }
 </style>
+
+<script>
+  const header = document.querySelector<HTMLElement>(".top");
+  if (header) {
+    const mark = () => header.toggleAttribute("data-scrolled", scrollY > 8);
+    mark();
+    addEventListener("scroll", mark, { passive: true });
+  }
+</script>

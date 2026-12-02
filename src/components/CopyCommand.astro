@@ -1,53 +1,73 @@
 ---
-/** A shell command on a strip of paper, with a button that copies it. */
+/** A shell command in a quiet pill, with a button that copies it. */
 interface Props {
   command: string;
 }
 const { command } = Astro.props;
 ---
 
-<div class="copy paper">
+<div class="copy">
+  <span class="prompt" aria-hidden="true">$</span>
   <code>{command}</code>
   <button type="button" data-copy={command}>Copy</button>
 </div>
 
 <style>
   .copy {
-    display: flex;
-    align-items: stretch;
+    display: inline-flex;
+    align-items: center;
     max-width: 100%;
-    box-shadow: var(--shadow);
+    min-height: 46px;
+    padding: 0 6px 0 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--text) 2.5%, transparent);
+    gap: 10px;
+  }
+  .prompt {
+    color: var(--text-2);
+    font-family: var(--term);
+    font-size: 14px;
   }
   code {
-    flex: 1;
     min-width: 0;
-    padding: 13px 14px 12px;
+    padding: 0;
     background: none;
-    font-family: var(--mono);
-    font-size: 14px;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-  }
-  code::before {
-    content: "$ ";
-    color: var(--print-2);
+    color: var(--text);
+    font-family: var(--term);
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
   button {
     flex: none;
-    min-width: 84px;
+    min-height: 36px;
+    padding: 0 14px;
     border: 0;
-    border-left: 1px dashed var(--paper-line);
-    background: none;
-    color: var(--print);
-    font: 600 0.9rem/1 var(--sans);
-    font-stretch: 85%;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    color: var(--text);
+    font: 600 0.85rem/1 var(--sans);
     cursor: pointer;
+    transition: background-color var(--fast) var(--ease);
   }
   button:hover {
-    background: color-mix(in srgb, var(--print) 6%, transparent);
+    background: color-mix(in srgb, var(--text) 14%, transparent);
   }
   button[data-done] {
-    color: var(--red);
+    color: var(--accent);
+  }
+  /* On phones the command wraps, so all of it shows. */
+  @media (max-width: 560px) {
+    .copy {
+      padding-block: 8px;
+      border-radius: 12px;
+    }
+    code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 </style>
 

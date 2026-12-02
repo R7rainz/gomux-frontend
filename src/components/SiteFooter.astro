@@ -1,38 +1,75 @@
 ---
 import Logo from "./Logo.astro";
-import { asOf, repo } from "../data/project";
+import { asOf, repo, siteRepo } from "../data/project";
+import { href } from "../lib/url";
 ---
 
 <footer>
   <div class="wrap">
-    <span class="brand"><Logo size={22} word={false} /> gomux · <a href={`${repo}/blob/main/LICENSE`}>MIT license</a> · status as of {asOf}</span>
-    <span>
-      Set in <a href="https://github.com/Omnibus-Type/Archivo">Archivo</a>,{" "}
-      <a href="https://departuremono.com">Departure Mono</a> and OpenMono (built on{" "}
-      <a href="https://github.com/be5invis/Iosevka">Iosevka</a>), all under the SIL Open Font License.
-    </span>
+    <div class="brand">
+      <Logo />
+      <p>A terminal multiplexer for your own machine. MIT licensed. Status as of {asOf}.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href={href("/docs/introduction/")}>Docs</a>
+      <a href={href("/docs/roadmap/")}>Roadmap</a>
+      <a href={repo}>GitHub</a>
+      <a href={siteRepo}>This site's source</a>
+    </nav>
+    <p class="credits">
+      Set in <a href="https://github.com/rsms/inter">Inter</a> and{" "}
+      <a href="https://github.com/productiontype/Newsreader">Newsreader</a>, with OpenMono (built on{" "}
+      <a href="https://github.com/be5invis/Iosevka">Iosevka</a>) for code, all under the SIL Open Font License.
+    </p>
   </div>
 </footer>
 
 <style>
   footer {
-    padding-block: 32px 40px;
+    padding-block: 56px 48px;
     border-top: 1px solid var(--line);
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     color: var(--text-2);
   }
   .wrap {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 12px 32px;
-  }
-  a {
-    color: var(--text);
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 28px 48px;
   }
   .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+    color: var(--text);
+  }
+  .brand p {
+    margin-top: 14px;
+    max-width: 30rem;
+    color: var(--text-2);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    justify-content: flex-end;
+    align-content: start;
+  }
+  nav a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  nav a:hover {
+    text-decoration: underline;
+  }
+  .credits {
+    grid-column: 1 / -1;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 0.85rem;
+  }
+  @media (max-width: 700px) {
+    .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    nav {
+      justify-content: flex-start;
+    }
   }
 </style>
