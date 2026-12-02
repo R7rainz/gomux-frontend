@@ -1,21 +1,24 @@
 ---
 import Slip from "../Slip.astro";
-import { blob, measurements } from "../../data/project";
+import { asOf, blob, measurements } from "../../data/project";
 ---
 
 <section class="section" id="measured" aria-labelledby="measured-title">
   <div class="wrap measured">
     <div class="intro">
       <h2 id="measured-title">Measured, not assumed</h2>
-      <p>Every work item ends with numbers from real hardware, written into its brief. Here are a few from the last four.</p>
       <p>
-        Typing should feel no slower than in the bare terminal, and an idle server should use no CPU. Those are targets,
-        and they get measured too.
+        Every work item ends with numbers from real hardware, written into its brief, and each release candidate is
+        tried by hand. Here are a few.
+      </p>
+      <p>
+        Typing should feel no slower than in the bare terminal. That one is judged by hand, in vim, nvim, btop and
+        lazygit, every time.
       </p>
     </div>
     <Slip class="check" tooth={9} print>
       <div class="title">CHECK</div>
-      <div class="sub">from briefs 008 to 011</div>
+      <div class="sub">from the briefs, and by hand on {asOf}</div>
       <hr />
       <dl>
         {

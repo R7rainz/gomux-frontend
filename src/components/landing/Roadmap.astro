@@ -1,7 +1,9 @@
 ---
 import Status from "../Status.astro";
-import { asOf, phases } from "../../data/project";
+import { asOf, phases, progressBar, release } from "../../data/project";
 import { inline } from "../../lib/inline";
+
+const done = release.features.filter((f) => f.done).length;
 ---
 
 <section class="section" id="status" aria-labelledby="status-title">
@@ -9,10 +11,16 @@ import { inline } from "../../lib/inline";
     <div class="section-head">
       <h2 id="status-title">Where it stands</h2>
       <p>
-        Pre-alpha, as of {asOf}. Eleven work items are merged; the twelfth, <code>gomux new</code>, is in review. Release
-        v0.1.0 follows phase 4.
+        Pre-alpha, as of {asOf}: thirteen work items are merged, and a single pane works with <code>gomux new</code>.
+        Release {release.version} follows phase 4.
       </p>
     </div>
+    <p class="tally" aria-label={`Progress to ${release.version}: ${done} of ${release.features.length} features`}>
+      <span>{release.version}</span>
+      <span class="bar" aria-hidden="true">{progressBar(done, release.features.length, 20)}</span>
+      <span>{Math.round((done / release.features.length) * 100)}%</span>
+      <span class="of">{done} of {release.features.length} features</span>
+    </p>
     <ol class="phases">
       {
         phases.map((phase) => (
@@ -25,6 +33,11 @@ import { inline } from "../../lib/inline";
             </p>
             <span class="mark">
               <Status is={phase.status} />
+              {phase.progress && (
+                <span class="phase-bar" aria-label={`${phase.progress.done} of ${phase.progress.total}`}>
+                  {progressBar(phase.progress.done, phase.progress.total)}
+                </span>
+              )}
             </span>
             {phase.items && (
               <ol class="items">
@@ -45,6 +58,31 @@ import { inline } from "../../lib/inline";
 </section>
 
 <style>
+  /* The README's progress line, printed */
+  .tally {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+    margin: 0 0 28px;
+    font-family: var(--mono);
+    font-size: 14px;
+  }
+  .bar {
+    letter-spacing: -0.05em;
+  }
+  .of {
+    color: var(--text-2);
+  }
+  .phase-bar {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: -0.05em;
+    color: var(--text-2);
+    text-align: right;
+  }
   .phases {
     list-style: none;
     margin: 0;
