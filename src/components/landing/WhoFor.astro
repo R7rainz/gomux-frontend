@@ -1,26 +1,23 @@
 ---
-/** Who should use gomux, and who should pick something else: two tickets. */
-import Slip from "../Slip.astro";
+/** Who should use gomux, and who should pick something else. */
 import { audience } from "../../data/project";
 ---
 
 <section class="section" id="who" aria-labelledby="who-title">
   <div class="wrap">
-    <div class="section-head">
+    <div class="section-head" data-reveal>
       <h2 id="who-title">Who it's for</h2>
       <p>gomux is a narrow tool on purpose. Here's who it's built for, and when you're better off with something else.</p>
     </div>
     <div class="pair">
-      <Slip tooth={8}>
-        <div class="head"><span>ORDER</span><span>FOR YOU IF</span></div>
+      <div class="col" data-reveal>
         <h3>Reach for gomux if</h3>
         <ul>{audience.for.map((line) => <li>{line}</li>)}</ul>
-      </Slip>
-      <Slip tooth={8} class="elsewhere">
-        <div class="head"><span>86'D</span><span>NOT FOR YOU IF</span></div>
+      </div>
+      <div class="col other" data-reveal style="--i: 1">
         <h3>Pick something else if</h3>
         <ul>{audience.elsewhere.map((line) => <li>{line}</li>)}</ul>
-      </Slip>
+      </div>
     </div>
   </div>
 </section>
@@ -29,61 +26,46 @@ import { audience } from "../../data/project";
   .pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(20px, 3vw, 40px);
-    align-items: start;
-  }
-  .pair :global(.slip) {
-    padding: 22px clamp(18px, 3vw, 30px) 30px;
-  }
-  /* the second ticket sits a little lower on the counter */
-  .pair > :global(.elsewhere) {
-    translate: 0 14px;
-  }
-  .head {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: var(--print-2);
-  }
-  .elsewhere .head span:first-child {
-    color: var(--red);
-  }
-  h3 {
-    margin: 12px 0 6px;
-    font-size: clamp(1.5rem, 1.25rem + 0.8vw, 1.9rem);
-    font-stretch: 72%;
-    font-weight: 800;
+    gap: clamp(28px, 5vw, 80px);
   }
   ul {
-    margin: 0;
+    margin: 18px 0 0;
     padding: 0;
     list-style: none;
-    font-family: var(--sans);
-    font-size: 1rem;
+    border-top: 1px solid var(--line);
   }
   li {
-    display: grid;
-    grid-template-columns: 2.2ch minmax(0, 1fr);
-    padding-block: 10px;
-    line-height: 1.5;
+    position: relative;
+    padding: 15px 0 15px 28px;
+    border-bottom: 1px solid var(--line);
+    line-height: 1.55;
   }
-  li + li {
-    border-top: 1px dashed color-mix(in srgb, var(--print) 30%, transparent);
-  }
+  /* a check for yes, a dash for not this */
   li::before {
-    content: "+";
-    font-family: var(--mono);
-    color: var(--print-2);
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 1.3em;
+    width: 5px;
+    height: 9px;
+    border: solid var(--accent);
+    border-width: 0 1.5px 1.5px 0;
+    rotate: 45deg;
   }
-  .elsewhere li::before {
-    content: "–";
+  .other li {
+    color: var(--text-2);
+  }
+  .other li::before {
+    top: 1.62em;
+    width: 10px;
+    height: 0;
+    border-width: 1.5px 0 0;
+    border-color: var(--text-3);
+    rotate: none;
   }
   @media (max-width: 860px) {
     .pair {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .pair > :global(.elsewhere) {
-      translate: none;
     }
   }
 </style>

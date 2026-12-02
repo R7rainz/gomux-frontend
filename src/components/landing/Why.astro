@@ -1,5 +1,5 @@
 ---
-import Slip from "../Slip.astro";
+import Facts from "./Facts.astro";
 import Status from "../Status.astro";
 import { promises } from "../../data/project";
 import { inline } from "../../lib/inline";
@@ -7,14 +7,15 @@ import { inline } from "../../lib/inline";
 
 <section class="section" id="why" aria-labelledby="why-title">
   <div class="wrap">
-    <div class="section-head">
+    <Facts />
+    <div class="section-head" data-reveal>
       <h2 id="why-title">Why another multiplexer?</h2>
       <p>Because the machine you write code on works differently from the servers tmux was built for.</p>
     </div>
     <div class="why">
-      <div class="prose">
-        <p>
-          A terminal multiplexer runs your shells in a small background server instead of inside the terminal window.
+      <div class="prose" data-reveal>
+        <p class="lead">
+          A terminal multiplexer runs your shells in a small background server instead of inside a terminal window.
           Close the window and they keep running; open a new one and pick up where you left off.
         </p>
         <p>
@@ -22,95 +23,65 @@ import { inline } from "../../lib/inline";
           memory stand behind it. gomux doesn't try to replace it.
         </p>
         <p>
-          On your own laptop, work is shaped by projects. An API has its server, its tests and its editor. A frontend has
-          its dev server. You want those to keep running whether or not a terminal window is open, you want to get back to
-          each one by name, and you shouldn't have to write a config file before any of it works.
-        </p>
-        <p>
-          So that's the idea: sessions that outlive the window, projects that describe their own panes, and good defaults
-          from the first run. It stays small on purpose, and a pane behaves like your bare terminal.
+          On your own laptop, work is shaped by projects. An API has its server, its tests and its editor; a frontend has
+          its dev server. You want those running whether or not a window is open, you want to get back to each one by
+          name, and you shouldn't need a config file before any of it works.
         </p>
       </div>
-
-      <Slip class="order" tooth={9} print>
-        <div class="head"><span>ORDER · WHAT GOMUX IS FOR</span><span>{promises.length} ITEMS</span></div>
-        <ol>
-          {
-            promises.map((p) => (
-              <li id={p.id}>
-                <span class="qty">1×</span>
-                <div>
-                  <h3>{p.title}</h3>
-                  <p set:html={inline(p.body)} />
-                  <Status is={p.status} note={p.note} />
-                </div>
-              </li>
-            ))
-          }
-        </ol>
-      </Slip>
+      <ul class="promises">
+        {
+          promises.map((p, i) => (
+            <li id={p.id} data-reveal style={`--i: ${i}`}>
+              <h3>{p.title}</h3>
+              <p set:html={inline(p.body)} />
+              <Status is={p.status} note={p.note} />
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </div>
 </section>
 
 <style>
+  .section-head {
+    margin-top: clamp(64px, 8vw, 104px);
+  }
   .why {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: clamp(32px, 5vw, 80px);
+    gap: clamp(36px, 6vw, 96px);
     align-items: start;
   }
   .prose {
-    max-width: 38rem;
-    font-size: 1.125rem;
+    max-width: 34rem;
     color: var(--text-2);
+    font-size: 1.03rem;
   }
   .prose p + p {
-    margin-top: 1em;
+    margin-top: 1.1em;
   }
-  .prose p:first-child {
-    font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.6rem);
+  .lead {
+    font-family: var(--serif);
+    font-size: clamp(1.4rem, 1.2rem + 0.7vw, 1.75rem);
     line-height: 1.35;
-    font-weight: 500;
+    letter-spacing: -0.012em;
     color: var(--text);
   }
-  .order :global(.slip) {
-    padding: 26px clamp(18px, 3vw, 34px) 34px;
-  }
-  .head {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    font-size: 12px;
-    color: var(--print-2);
-  }
-  ol {
-    list-style: none;
+  .promises {
     margin: 0;
     padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
   }
-  li {
+  .promises li {
     display: grid;
-    grid-template-columns: 3ch minmax(0, 1fr);
-    gap: 0 1ch;
-    padding-block: 18px;
+    gap: 8px;
+    padding-block: 24px;
+    border-bottom: 1px solid var(--line);
   }
-  li + li {
-    border-top: 1px dashed color-mix(in srgb, var(--print) 35%, transparent);
-  }
-  .qty {
-    font-size: 15px;
-    padding-top: 3px;
-  }
-  h3 {
-    font-size: 1.35rem;
-  }
-  li p {
-    margin: 6px 0 10px;
-    font-family: var(--sans);
-    font-size: 1rem;
-    line-height: 1.55;
-    color: var(--print-2);
+  .promises p {
+    color: var(--text-2);
   }
   @media (max-width: 860px) {
     .why {
