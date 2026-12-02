@@ -11,7 +11,7 @@ export const repo = "https://github.com/R7rainz/gomux";
 /** This website. */
 export const siteRepo = "https://github.com/R7rainz/gomux-frontend";
 export const blob = `${repo}/blob/main`;
-export const asOf = "1 December 2026";
+export const asOf = "2 December 2026";
 export const goVersion = "1.27.3";
 
 /**
@@ -42,8 +42,8 @@ export const promises: {
     id: "sessions",
     title: "Sessions that outlive the terminal",
     body: "A server owns your shells. Close the window and they keep running, and `gomux ls` still lists them. Getting back in with `gomux attach` comes with the sessions item.",
-    status: "review",
-    note: "gomux new, item 012",
+    status: "shipped",
+    note: "items 009 and 012",
   },
   {
     id: "projects",
@@ -93,6 +93,11 @@ export const gaps: { gap: string; notice: string; closedBy: string }[] = [
     closedBy: "Upstream in x/vt, later",
   },
   {
+    gap: "Alt with an emoji",
+    notice: "Without the kitty keyboard protocol, ESC followed at once by a character of several code points (Alt+👍🏽, or Escape just before an emoji) loses both.",
+    closedBy: "Upstream, in ultraviolet's decoder",
+  },
+  {
     gap: "Scrollback and search",
     notice: "None yet. gomux will have its own.",
     closedBy: "Phase 5",
@@ -109,8 +114,18 @@ export const gaps: { gap: string; notice: string; closedBy: string }[] = [
   },
 ];
 
-/** Numbers measured in the briefs. */
+/** Numbers measured in the briefs, and by hand on 2 December 2026 (the engine repo's handoff, §5). */
 export const measurements: { what: string; value: string; detail: string; source?: { label: string; path: string } }[] = [
+  {
+    what: "1M lines (45 MB) of output through gomux",
+    value: "0.88 s",
+    detail: "bare tmux: 0.89 s · tested by hand",
+  },
+  {
+    what: "Server CPU while idle, over 10 s",
+    value: "0",
+    detail: "no timers fire when nothing changes · tested by hand",
+  },
   {
     what: "100 MB of scrolling output through a pane",
     value: "3.5 s",
@@ -148,6 +163,8 @@ export type Phase = {
   summary: string;
   status: Status;
   release?: string;
+  /** Features done out of the phase's total, as the README counts them. */
+  progress?: { done: number; total: number };
   items?: { id: string; title: string; status: Status }[];
 };
 
@@ -170,21 +187,36 @@ export const phases: Phase[] = [
     n: "2",
     title: "Terminal engine",
     summary: "PTYs, server-side screens, sessions, and the first client that draws a pane.",
-    status: "underway",
+    status: "shipped",
+    progress: { done: 6, total: 6 },
     items: [
       { id: "006", title: "PTY and process lifecycle", status: "shipped" },
       { id: "008", title: "Screen state on the server, shell matrix", status: "shipped" },
       { id: "009", title: "Sessions in the server", status: "shipped" },
       { id: "010", title: "Snapshots 8× cheaper", status: "shipped" },
       { id: "011", title: "x/vt v0.1.1, 4× faster output", status: "shipped" },
-      { id: "012", title: "gomux new, autostart, the client", status: "review" },
+      { id: "012", title: "gomux new, autostart, the client", status: "shipped" },
+      { id: "013", title: "Typing characters made of several code points", status: "shipped" },
     ],
   },
   {
     n: "3",
     title: "Sessions",
-    summary: "`attach`, `detach`, `kill`, `rename`, and plain `gomux`.",
-    status: "planned",
+    summary: "`gomux new` and `ls` work; `attach`, `detach`, `kill`, `rename` and the detach key are next.",
+    status: "underway",
+    progress: { done: 5, total: 10 },
+    items: [
+      { id: "012", title: "gomux new, which starts the server", status: "shipped" },
+      { id: "009", title: "gomux ls", status: "shipped" },
+      { id: "009", title: "Several sessions at once", status: "shipped" },
+      { id: "009", title: "GOMUX and GOMUX_PANE inside panes", status: "shipped" },
+      { id: "012", title: "The guard against nesting sessions", status: "shipped" },
+      { id: "—", title: "gomux attach", status: "planned" },
+      { id: "—", title: "gomux detach", status: "planned" },
+      { id: "—", title: "The detach key: prefix, then d", status: "planned" },
+      { id: "—", title: "gomux kill", status: "planned" },
+      { id: "—", title: "gomux rename", status: "planned" },
+    ],
   },
   {
     n: "4",
@@ -216,8 +248,8 @@ export const phases: Phase[] = [
 
 /** The CLI surface, CLAUDE.md §5. */
 export const commands: { usage: string; does: string; status: Status; since?: string }[] = [
-  { usage: "gomux", does: "Attach to the default session, creating it if missing.", status: "planned", since: "sessions item" },
-  { usage: "gomux new [name] [-c dir] [--force]", does: "Create a session running your login shell and attach to it. Starts the server if none is running.", status: "review", since: "012" },
+  { usage: "gomux", does: "Attach to the default session, creating it if missing. Today it prints the usage.", status: "planned", since: "sessions item" },
+  { usage: "gomux new [name] [-c dir] [--force]", does: "Create a session running your login shell and show it in this terminal. Starts the server if none is running.", status: "shipped", since: "012" },
   { usage: "gomux ls", does: "List sessions: name, creation time, and whether a client shows it.", status: "shipped", since: "004, 009" },
   { usage: "gomux attach <name>", does: "Show a running session in this terminal.", status: "planned", since: "sessions item" },
   { usage: "gomux detach", does: "Inside a pane: detach the clients of that pane's session. Prefix then d is the usual way.", status: "planned", since: "sessions item" },
@@ -228,7 +260,7 @@ export const commands: { usage: string; does: string; status: Status; since?: st
   { usage: "gomux config check", does: "Validate the config without starting anything.", status: "planned", since: "phase 6" },
   { usage: "gomux config default", does: "Print the default config.", status: "planned", since: "phase 6" },
   { usage: "gomux kill-server", does: "Stop the server and every session. Returns once every pane's processes are gone.", status: "shipped", since: "004" },
-  { usage: "gomux server", does: "Hidden: run the server. You won't need it once autostart lands.", status: "shipped", since: "004" },
+  { usage: "gomux server", does: "Hidden: run the server. Users never need it: `gomux new` starts it.", status: "shipped", since: "004" },
   { usage: "gomux --version", does: "Print the binary and protocol versions.", status: "shipped", since: "004" },
 ];
 
@@ -335,3 +367,33 @@ export const alternatives: Alternative[] = [
     ],
   },
 ];
+
+/** The road to v0.1.0, the first release for daily use: the README's checklist, item for item. */
+export const release: { version: string; features: { title: string; done: boolean }[] } = {
+  version: "v0.1.0",
+  features: [
+    { title: "Server: starts on demand, private socket, versioned handshake, graceful shutdown", done: true },
+    { title: "`gomux new`: a session running your shell, shown in your terminal", done: true },
+    { title: "`gomux ls` and `gomux kill-server`", done: true },
+    { title: "Sessions keep running when you close the terminal", done: true },
+    { title: "`gomux attach` and detaching (prefix, then `d`)", done: false },
+    { title: "`gomux kill` and `gomux rename`", done: false },
+    { title: "Terminal emulation: 256 colors and truecolor, alternate screen, cursor, wide characters", done: true },
+    { title: "Any shell: sh, dash, bash, zsh, fish and nushell, tested in CI", done: true },
+    { title: "Full-screen apps: vim, nvim, htop, lazygit and btop (a check by hand in a real terminal is pending)", done: false },
+    { title: "Your terminal comes back as it was when gomux exits or its server goes away", done: true },
+    { title: "Windows: create, close, switch, rename", done: false },
+    { title: "Panes: split, close, move between, resize, zoom", done: false },
+    { title: "Scrollback, with keyboard and mouse scrolling", done: false },
+    { title: "Mouse: click to focus, wheel to scroll, passed through to apps that use it", done: false },
+    { title: "Status bar with the session name and window list", done: false },
+    { title: "Prefix keybindings", done: false },
+    { title: "A TOML config file, validated", done: false },
+  ],
+};
+
+/** A printed progress bar, as the README draws it: ████████░░░░ */
+export function progressBar(done: number, total: number, width = 10): string {
+  const filled = Math.round((done / total) * width);
+  return "█".repeat(filled) + "░".repeat(width - filled);
+}
