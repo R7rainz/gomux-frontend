@@ -1,8 +1,7 @@
 ---
 /**
- * A docs page: the sidebar on the steel, the page itself printed on one long
- * sheet of paper. The sidebar lists every page by group, and under the open
- * page, its sections.
+ * A docs page: the pages in a quiet sidebar, the open one marked with its
+ * sections under it, and a single column set for long, comfortable reading.
  */
 import type { MarkdownHeading } from "astro";
 import BaseLayout from "./BaseLayout.astro";
@@ -32,13 +31,13 @@ const source = `${siteRepo}/blob/main/src/content/docs/${doc.id}.mdx`;
       <div class="pages" id="doc-pages">
         {
           docGroups.map((group) => (
-            <>
+            <div class="group">
               <p>{group}</p>
-              <ul>
+              <ol>
                 {docs
                   .filter((d) => d.data.group === group)
                   .map((d) => (
-                    <li>
+                    <li class:list={{ here: d.id === doc.id }}>
                       <a href={docHref(d)} aria-current={d.id === doc.id ? "page" : undefined}>
                         {d.data.title}
                       </a>
@@ -53,23 +52,26 @@ const source = `${siteRepo}/blob/main/src/content/docs/${doc.id}.mdx`;
                       )}
                     </li>
                   ))}
-              </ul>
-            </>
+              </ol>
+            </div>
           ))
         }
       </div>
     </nav>
 
-    <article class="sheet paper">
+    <article>
+      <p class="eyebrow">{doc.data.group}</p>
       <h1>{doc.data.title}</h1>
       <p class="lede">{doc.data.description}</p>
       {
         doc.data.status && (
           <p class="notice">
             <Status is={doc.data.status} note={doc.data.statusNote} />
-            {doc.data.status === "planned"
-              ? " Nothing on this page is built yet. It describes the agreed design, which may still change."
-              : " This is built on a branch and waiting to merge."}
+            <span>
+              {doc.data.status === "planned"
+                ? "Nothing on this page is built yet. It describes the agreed design, which may still change."
+                : "This is built on a branch and waiting to merge."}
+            </span>
           </p>
         )
       }
@@ -77,8 +79,24 @@ const source = `${siteRepo}/blob/main/src/content/docs/${doc.id}.mdx`;
         <slot />
       </div>
       <footer class="pager">
-        {prev ? <a href={docHref(prev)} rel="prev"><small>Previous</small>{prev.data.title}</a> : <span />}
-        {next && <a href={docHref(next)} rel="next"><small>Next</small>{next.data.title}</a>}
+        {
+          prev ? (
+            <a href={docHref(prev)} rel="prev">
+              <small>Previous</small>
+              {prev.data.title}
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next && (
+            <a href={docHref(next)} rel="next">
+              <small>Next</small>
+              {next.data.title}
+            </a>
+          )
+        }
       </footer>
       <p class="edit">Status as of {asOf} · <a href={source}>See this page's source on GitHub</a></p>
     </article>
@@ -88,127 +106,154 @@ const source = `${siteRepo}/blob/main/src/content/docs/${doc.id}.mdx`;
 <style>
   .docs {
     display: grid;
-    grid-template-columns: 248px minmax(0, 1fr);
-    gap: clamp(24px, 4vw, 56px);
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 96px);
     align-items: start;
-    padding-block: clamp(32px, 4vw, 56px) 88px;
+    padding-block: clamp(36px, 5vw, 64px) 112px;
   }
 
-  /* ---- sidebar ---- */
+  /* ---- the sidebar ---- */
   .sidebar {
     position: sticky;
-    top: 84px;
-    max-height: calc(100vh - 100px);
+    top: 96px;
+    max-height: calc(100vh - 116px);
     overflow-y: auto;
-    scrollbar-width: thin;
-    font-size: 0.93rem;
+    scrollbar-width: none;
+    font-size: 0.875rem;
+    view-transition-name: docs-sidebar;
   }
-  .sidebar p {
-    margin: 24px 0 6px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    font-stretch: 85%;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--text-2);
+  .group + .group {
+    margin-top: 28px;
   }
-  .sidebar p:first-child {
-    margin-top: 0;
+  .group > p {
+    margin: 0 0 10px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--text-3);
   }
-  .sidebar ul {
-    list-style: none;
+  .group ol {
     margin: 0;
     padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--line);
   }
-  .sidebar a {
+  .group li {
+    position: relative;
+  }
+  .group > ol > li > a {
     display: block;
-    padding: 5px 10px;
-    border-left: 2px solid var(--line);
+    margin-left: -1px;
+    padding: 5px 12px 5px 15px;
+    border-left: 1px solid transparent;
     color: var(--text-2);
     text-decoration: none;
+    transition:
+      color var(--fast) var(--ease),
+      border-color var(--fast) var(--ease);
   }
-  .sidebar a:hover {
+  .group > ol > li > a:hover {
     color: var(--text);
-    border-left-color: var(--text-2);
+    border-left-color: var(--line-strong);
   }
-  .sidebar a[aria-current="page"] {
+  .group > ol > li > a[aria-current="page"] {
     color: var(--text);
-    font-weight: 650;
-    border-left-color: var(--red-on-ground);
+    font-weight: 500;
+    border-left-color: var(--text);
+  }
+  .sections {
+    margin: 2px 0 8px;
+    padding: 0 0 0 15px;
+    list-style: none;
   }
   .sections a {
-    padding-left: 22px;
-    font-size: 0.88rem;
+    display: block;
+    padding: 3px 0 3px 12px;
+    font-size: 0.8125rem;
+    color: var(--text-3);
+    text-decoration: none;
+    transition: color var(--fast) var(--ease);
   }
+  .sections a:hover,
   .sections a[aria-current="true"] {
     color: var(--text);
-    border-left-color: var(--text);
+  }
+  .sections a[aria-current="true"] {
+    box-shadow: -1px 0 0 var(--accent);
   }
   .toggle {
     display: none;
   }
 
-  /* ---- the sheet ---- */
-  .sheet {
+  /* ---- the page ---- */
+  article {
     min-width: 0;
-    padding: clamp(24px, 4vw, 56px) clamp(18px, 4.5vw, 64px) clamp(32px, 4vw, 56px);
-    box-shadow: var(--shadow);
+    max-width: 40rem;
+  }
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-2);
   }
   h1 {
-    font-size: clamp(2.6rem, 1.8rem + 3vw, 4.25rem);
+    margin-top: 14px;
+    font-size: clamp(2.5rem, 1.9rem + 2.3vw, 3.6rem);
+    line-height: 1.04;
+    letter-spacing: -0.028em;
   }
   .lede {
-    max-width: 38rem;
-    margin-top: 16px;
-    font-size: 1.2rem;
-    line-height: 1.5;
-    color: var(--print-2);
+    margin-top: 18px;
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    color: var(--text-2);
   }
   .notice {
-    max-width: 38rem;
-    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    align-items: baseline;
+    margin-top: 28px;
     padding: 14px 18px;
-    border: 1px dashed color-mix(in srgb, var(--print) 45%, transparent);
-    border-radius: 3px;
-    font-size: 0.98rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-2);
+    font-size: 0.9375rem;
+    color: var(--text-2);
   }
   .content {
-    margin-top: 40px;
-  }
-  /* Prose keeps a readable measure; tables and code may use the whole sheet. */
-  .content > :global(:not(.table-scroll, pre, .astro-code, table)) {
-    max-width: 38rem;
+    margin-top: 48px;
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+    font-size: 1.0625rem;
+    line-height: 1.75;
   }
 
-  /* the Markdown inside the sheet */
+  /* the Markdown inside the page */
   .content :global(h2) {
-    margin: 56px 0 16px;
-    padding-top: 36px;
-    border-top: 1px solid var(--paper-line);
-    font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.5rem);
+    margin: 64px 0 14px;
+    font-size: clamp(1.75rem, 1.45rem + 1vw, 2.2rem);
+    line-height: 1.12;
+    scroll-margin-top: 96px;
   }
   .content :global(h2:first-child) {
     margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
   }
   .content :global(h3) {
-    margin: 32px 0 10px;
-    font-size: 1.3rem;
+    margin: 36px 0 8px;
+    font-size: 1.0625rem;
+    scroll-margin-top: 96px;
   }
-  /* a status mark on its own line, under a heading */
-  .content > :global(.mod) {
-    display: block;
-    margin: -4px 0 12px;
-  }
-  .content :global(:is(p, ul, ol, dl, pre, .table-scroll, .astro-code)) {
-    margin: 0 0 16px;
+  .content :global(:is(p, ul, ol, dl, pre, .table-scroll, .astro-code, table, blockquote)) {
+    margin: 0 0 18px;
   }
   .content :global(:is(ul, ol)) {
     padding-left: 1.3em;
   }
   .content :global(li + li) {
     margin-top: 6px;
+  }
+  .content :global(li::marker) {
+    color: var(--text-3);
   }
   .content :global(li > :is(ul, ol)) {
     margin: 6px 0 0;
@@ -217,60 +262,76 @@ const source = `${siteRepo}/blob/main/src/content/docs/${doc.id}.mdx`;
   .content :global(table) {
     display: block;
     overflow-x: auto;
-    margin: 0 0 20px;
-    font-size: 0.95rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
     scrollbar-width: thin;
   }
   .content :global(td code) {
     white-space: nowrap;
   }
   .content :global(blockquote) {
-    margin: 0 0 16px;
-    padding: 12px 18px;
-    border: 1px dashed color-mix(in srgb, var(--print) 45%, transparent);
-    border-radius: 3px;
+    padding: 14px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-2);
   }
   .content :global(blockquote p:last-child) {
     margin-bottom: 0;
   }
+  /* a status mark on its own line, under a heading */
+  .content > :global(.status) {
+    display: flex;
+    margin: -4px 0 14px;
+  }
+  .content :global(a) {
+    color: var(--text);
+    text-decoration-color: color-mix(in srgb, var(--text) 30%, transparent);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--fast) var(--ease);
+  }
+  .content :global(a:hover) {
+    text-decoration-color: var(--accent);
+  }
 
   .pager {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 16px;
-    margin-top: 56px;
-    padding-top: 24px;
-    border-top: 1px dashed color-mix(in srgb, var(--print) 40%, transparent);
+    margin-top: 80px;
   }
   .pager a {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    font-weight: 650;
-    font-stretch: 90%;
+    gap: 4px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-weight: 500;
     text-decoration: none;
+    transition: border-color var(--fast) var(--ease);
   }
   .pager a:hover {
-    text-decoration: underline;
+    border-color: var(--line-strong);
   }
   .pager a[rel="next"] {
-    margin-left: auto;
+    grid-column: 2;
     text-align: right;
   }
   .pager small {
-    font-family: var(--mono);
-    font-size: 11px;
+    font-size: 0.8125rem;
     font-weight: 400;
-    color: var(--print-2);
-    text-transform: uppercase;
+    color: var(--text-3);
   }
   .edit {
-    margin-top: 24px;
-    font-size: 0.875rem;
-    color: var(--print-2);
+    margin-top: 28px;
+    font-size: 0.8125rem;
+    color: var(--text-3);
+  }
+  .edit a {
+    color: var(--text-2);
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .docs {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -278,6 +339,7 @@ const source = `${siteRepo}/blob/main/src/content/docs/${doc.id}.mdx`;
       position: static;
       max-height: none;
       overflow: visible;
+      view-transition-name: none;
     }
     .toggle {
       display: flex;
@@ -288,25 +350,30 @@ const source = `${siteRepo}/blob/main/src/content/docs/${doc.id}.mdx`;
       min-height: 48px;
       padding: 0 16px;
       border: 1px solid var(--line);
-      border-radius: 3px;
-      background: var(--ground-2);
+      border-radius: var(--radius);
+      background: var(--bg-2);
       color: var(--text);
-      font: 600 1rem/1.2 var(--sans);
-      font-stretch: 88%;
+      font: 500 0.9375rem/1.2 var(--sans);
       text-align: left;
       cursor: pointer;
     }
     .toggle span:last-child {
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 400;
-      color: var(--text-2);
+      font-size: 0.8125rem;
+      color: var(--text-3);
     }
     .pages {
-      padding-top: 12px;
+      padding-top: 20px;
     }
     .pages[data-collapsed] {
       display: none;
+    }
+  }
+  @media (max-width: 560px) {
+    .pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pager a[rel="next"] {
+      grid-column: 1;
     }
   }
 </style>
@@ -317,7 +384,7 @@ const source = `${siteRepo}/blob/main/src/content/docs/${doc.id}.mdx`;
     // Fold the page list away on small screens; the button opens it.
     const toggle = sidebar.querySelector<HTMLButtonElement>(".toggle")!;
     const pages = sidebar.querySelector<HTMLElement>(".pages")!;
-    const small = matchMedia("(max-width: 900px)");
+    const small = matchMedia("(max-width: 960px)");
     const fold = (closed: boolean) => {
       pages.toggleAttribute("data-collapsed", closed);
       toggle.setAttribute("aria-expanded", String(!closed));
