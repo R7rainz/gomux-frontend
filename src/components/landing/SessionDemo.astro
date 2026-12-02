@@ -13,7 +13,7 @@ const sessions: Session[] = [
     number: 1,
     name: "api",
     dir: "~/code/api",
-    panes: ["go run ./cmd/api", "gotestsum --watch", "nvim ."],
+    panes: ["go run ./cmd/api", "go test ./...", "nvim ."],
     uptime: 8047,
     attached: true,
   },
