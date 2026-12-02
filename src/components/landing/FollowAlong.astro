@@ -1,41 +1,149 @@
 ---
+/**
+ * The close: where to go next, over a night valley that a train with its
+ * windows lit crosses slowly.
+ */
 import GitHubIcon from "../GitHubIcon.astro";
 import { repo } from "../../data/project";
 import { href } from "../../lib/url";
+
+// One carriage of lit windows, repeated along the train.
+const carriages = [0, 1, 2, 3, 4];
+
+// A ridge across the valley, 1440 units wide: slow swells plus small ones, so it reads as land, not a drawn curve.
+const height = (base: number, amp: number, phase: number) => (x: number) => {
+  const u = x / 1440;
+  const wave = (k: number, p: number) => Math.sin(2 * Math.PI * (u * k + phase * p));
+  return base - amp * (0.6 * wave(1.3, 1) + 0.3 * wave(3.1, 2) + 0.1 * wave(9.7, 3));
+};
+const ridge = (y: (x: number) => number) => {
+  const points = Array.from({ length: 121 }, (_, i) => `${i * 12} ${y(i * 12).toFixed(1)}`);
+  return `M${points.join(" L")} V300 H0Z`;
+};
+const far = height(128, 30, 0.2);
+const near = height(182, 18, 0.55);
+const lights = [236, 612, 626, 1130, 1146].map((x) => ({ x, y: near(x) + 5 }));
 ---
 
 <section class="follow" aria-labelledby="follow-title">
-  <div class="wrap">
+  <div class="wrap words" data-reveal>
     <h2 id="follow-title">Follow along.</h2>
     <p>
-      gomux is MIT licensed and pre-alpha. Watch the repo to hear when <code>gomux attach</code> lands, or read how it's put
-      together.
+      gomux is MIT licensed and pre-alpha. Watch the repo to hear when <code>gomux attach</code> lands, or read how
+      it's put together.
     </p>
     <div class="actions">
       <a class="btn" href={repo}><GitHubIcon />Follow on GitHub</a>
-      <a class="btn ghost" href={href("/docs/introduction/")}>Read the docs</a>
+      <a class="btn quiet" href={href("/docs/introduction/")}>Read the docs</a>
+    </div>
+  </div>
+
+  <div class="valley" aria-hidden="true">
+    <svg viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice">
+      <path d={ridge(far)} fill="#141519"></path>
+      <path d={ridge(near)} fill="#111215"></path>
+      <g fill="var(--lamp)" opacity="0.6">
+        {lights.map((l) => <circle cx={l.x} cy={l.y.toFixed(1)} r="1.6" />)}
+      </g>
+      <path d="M0 236 C240 222 520 230 760 224 S1180 216 1440 222" fill="none" stroke="#08090a" stroke-width="2"></path>
+      <path d="M0 240 C240 226 520 234 760 228 S1180 220 1440 226 V300 H0Z" fill="#0e0f11"></path>
+    </svg>
+    <div class="train">
+      {
+        carriages.map(() => (
+          <span class="car">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+        ))
+      }
     </div>
   </div>
 </section>
 
 <style>
   .follow {
-    padding-block: clamp(72px, 10vw, 140px);
-    background: radial-gradient(ellipse 50% 70% at 50% 0%, var(--sheen), transparent 75%);
+    --lamp: #ecd9a6;
+    position: relative;
+    padding-top: clamp(110px, 14vw, 190px);
     border-top: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .follow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(45% 60% at 50% 70%, rgba(255, 255, 255, 0.05), transparent 70%);
+    pointer-events: none;
+  }
+  .words {
+    position: relative;
     text-align: center;
   }
   h2 {
-    font-size: clamp(2.4rem, 1.6rem + 3.4vw, 4.5rem);
+    font-size: clamp(2.6rem, 1.8rem + 3.2vw, 4.4rem);
+    letter-spacing: -0.028em;
   }
   p {
-    max-width: 36rem;
-    margin: 20px auto 0;
+    max-width: 32rem;
+    margin: 22px auto 0;
     color: var(--text-2);
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
   }
   .actions {
     justify-content: center;
-    margin-top: 32px;
+    margin-top: 36px;
+  }
+  .valley {
+    position: relative;
+    height: clamp(180px, 22vw, 300px);
+    margin-top: clamp(16px, 3vw, 40px);
+  }
+  .valley svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* The train sits on the track line, about three quarters down the valley. */
+  .train {
+    position: absolute;
+    left: 0;
+    bottom: 22%;
+    display: flex;
+    gap: 4px;
+    animation: cross 70s linear infinite;
+  }
+  .car {
+    display: flex;
+    gap: 5px;
+    padding: 4px 7px 5px;
+    border-radius: 4px 4px 2px 2px;
+    background: #08090b;
+  }
+  .car i {
+    width: 7px;
+    height: 5px;
+    border-radius: 1px;
+    background: var(--lamp);
+    opacity: 0.85;
+  }
+  .car i:nth-child(3n) {
+    opacity: 0.35;
+  }
+  @keyframes cross {
+    from {
+      translate: -320px 0;
+    }
+    to {
+      translate: 100vw 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .train {
+      left: 58%;
+    }
   }
 </style>
