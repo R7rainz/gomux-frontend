@@ -1,33 +1,14 @@
 /*
- * gomux site: a kitchen pass.
- * Steel ground and rails, thermal-paper tickets, black impact-printer ink,
- * and one ribbon red, kept for whatever needs attention.
+ * gomux site: quiet, precise, easy to read.
+ * Headings are set in Newsreader, everything else in Inter, and terminal
+ * screens in OpenMono. One neutral palette in two themes: dark for the landing
+ * page, and light for the docs, which follow the system into dark mode.
+ * Green appears only on what is live.
  *
- * This file holds the design tokens and the few primitives every page shares.
- * Everything else is styled inside its own component.
+ * This file holds the fonts, the tokens and the few primitives every page
+ * shares. Everything else is styled in its component.
  */
 
-@font-face {
-  font-family: "Archivo";
-  src: url("../assets/fonts/archivo.woff2") format("woff2");
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Archivo";
-  src: url("../assets/fonts/archivo-italic.woff2") format("woff2");
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Departure Mono";
-  src: url("../assets/fonts/departure-mono.woff2") format("woff2");
-  font-display: swap;
-}
 /* OpenMono, the maintainer's terminal font (built on Iosevka), subset to what the site prints. */
 @font-face {
   font-family: "OpenMono";
@@ -35,80 +16,91 @@
   font-display: swap;
 }
 
-/* ---------- tokens ---------- */
-
 :root {
-  color-scheme: light dark;
-
-  /* steel: the counter, the rails, everything that isn't paper */
-  --ground: #e9ecee;
-  --ground-2: #dde1e4;
-  --line: #b9c0c5;
-  --text: #15181b;
-  --text-2: #444b52;
-  --rail-hi: #fbfcfc;
-  --rail-mid: #b8bfc5;
-  --rail-lo: #858d94;
-  --rail-text: #121518;
-
-  /* paper: tickets, receipts, the docs sheet */
-  --paper: #fdfdfb;
-  --paper-line: #d9dcdf;
-  --print: #141414;
-  --print-2: #4d535a;
-
-  /* ink with a job */
-  --red: #be1622;
-  --red-hover: #a5121d;
-  --red-on-ground: #b3141f;
-  --sheen: rgba(255, 255, 255, 0.6);
-
-  /* the terminal client in the demo, and code blocks */
-  --screen: #101315;
-  --screen-line: #23292e;
-  --screen-bar: #1b2024;
-  --screen-text: #d7dde1;
-  --screen-dim: #8b959d;
-  --screen-warn: #ffb14d;
-
-  --shadow: 0 1px 1px rgba(20, 24, 28, 0.08), 0 6px 14px -4px rgba(20, 24, 28, 0.22);
-  --shadow-lift: 0 2px 2px rgba(20, 24, 28, 0.08), 0 14px 26px -8px rgba(20, 24, 28, 0.32);
-  --paper-drop: drop-shadow(0 1px 1px rgba(20, 24, 28, 0.12)) drop-shadow(0 9px 12px rgba(20, 24, 28, 0.2));
-  /* the same paper, lifted toward you: a softer, farther shadow */
-  --paper-lift: drop-shadow(0 2px 2px rgba(20, 24, 28, 0.1)) drop-shadow(0 18px 22px rgba(20, 24, 28, 0.24));
-
-  --sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "Departure Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --code: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  /* text on a terminal screen: the hero demo, the shell, code blocks */
+  --serif: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
+  --sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --term: "OpenMono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --code: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
-  --wrap: 1240px;
-  --gutter: clamp(16px, 4vw, 40px);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* The terminal theme every screen on the site uses: muted, like a well-set terminal. */
+  --t-fg: #d9dbe0;
+  --t-dim: #6c707a;
+  --t-blue: #8db4ea;
+  --t-green: #95cc9f;
+  --t-yellow: #e3c88e;
+  --t-red: #ec9c92;
+  --t-magenta: #c6a5ea;
+  --t-cyan: #8ccfd6;
+
+  --wrap: 1140px;
+  --gutter: clamp(20px, 5vw, 40px);
+  --radius: 12px;
+  /* One curve and three durations for every movement on the site. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fast: 180ms;
+  --mid: 380ms;
+  --slow: 900ms;
 }
 
+/* Dark: the landing page, and the docs when the system is dark. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c0d0f;
+  --bg-2: #111215;
+  --panel: #16171a;
+  --panel-2: #1d1e22;
+  --line: rgba(255, 255, 255, 0.075);
+  --line-strong: rgba(255, 255, 255, 0.15);
+  --text: #ededef;
+  --text-2: #a0a1a8;
+  --text-3: #74757c;
+  --accent: #8fcf9b;
+  --on-accent: #0c0d0f;
+  --code-bg: rgba(255, 255, 255, 0.07);
+  --screen: #0b0c0f;
+  --screen-text: var(--t-fg);
+  --screen-dim: var(--t-dim);
+  --screen-line: rgba(255, 255, 255, 0.08);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 30px 80px -30px rgba(0, 0, 0, 0.7);
+}
+
+/* Light: the docs. */
+[data-theme="auto"] {
+  color-scheme: light dark;
+  --bg: #fcfcfb;
+  --bg-2: #f6f6f4;
+  --panel: #ffffff;
+  --panel-2: #f3f3f1;
+  --line: #e9e9e6;
+  --line-strong: #d4d4d0;
+  --text: #17181b;
+  --text-2: #55575e;
+  --text-3: #85878d;
+  --accent: #2e7a46;
+  --on-accent: #ffffff;
+  --code-bg: #f1f1ef;
+  --screen: #111215;
+  --screen-text: var(--t-fg);
+  --screen-dim: var(--t-dim);
+  --screen-line: rgba(255, 255, 255, 0.08);
+  --shadow: 0 1px 2px rgba(20, 20, 24, 0.04), 0 18px 40px -24px rgba(20, 20, 24, 0.18);
+}
 @media (prefers-color-scheme: dark) {
-  :root {
-    /* the same pass after close: the steel goes dark, the paper stays bright */
-    --ground: #16191c;
-    --ground-2: #1e2226;
-    --line: #353c43;
-    --text: #e8ebed;
-    --text-2: #a9b2b9;
-    --rail-hi: #59626a;
-    --rail-mid: #3d444a;
-    --rail-lo: #24292d;
-    --rail-text: #eef1f3;
-    --paper: #f3f2ec;
-    --paper-line: #d3d3cc;
-    --red-on-ground: #ff7a7d;
-    --sheen: rgba(170, 186, 200, 0.08);
-    --screen: #0b0d0f;
-    --shadow: 0 1px 1px rgba(0, 0, 0, 0.4), 0 8px 18px -4px rgba(0, 0, 0, 0.6);
-    --shadow-lift: 0 2px 2px rgba(0, 0, 0, 0.4), 0 16px 30px -8px rgba(0, 0, 0, 0.75);
-    --paper-drop: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5)) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.55));
-    --paper-lift: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45)) drop-shadow(0 20px 26px rgba(0, 0, 0, 0.6));
+  [data-theme="auto"] {
+    --bg: #0c0d0f;
+    --bg-2: #111215;
+    --panel: #16171a;
+    --panel-2: #1d1e22;
+    --line: rgba(255, 255, 255, 0.075);
+    --line-strong: rgba(255, 255, 255, 0.15);
+    --text: #ededef;
+    --text-2: #a0a1a8;
+    --text-3: #74757c;
+    --accent: #8fcf9b;
+    --on-accent: #0c0d0f;
+    --code-bg: rgba(255, 255, 255, 0.07);
+    --screen: #0a0b0d;
+    --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 30px 80px -30px rgba(0, 0, 0, 0.7);
   }
 }
 
@@ -123,35 +115,40 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 88px;
+  background: var(--bg);
 }
 
 body {
   margin: 0;
-  background: var(--ground) url("../assets/textures/brushed.svg");
+  background: var(--bg);
   color: var(--text);
-  font: 400 1.0625rem/1.6 var(--sans);
+  font: 400 1rem/1.65 var(--sans);
+  font-feature-settings: "cv11", "ss03"; /* Inter: single-storey a, rounder quotes */
+  letter-spacing: -0.006em;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
 ::selection {
-  background: var(--red);
-  color: #fff;
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--text);
 }
 
 :focus-visible {
-  outline: 2px solid var(--red-on-ground);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 a {
   color: inherit;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 0.24em;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  transition: text-decoration-color var(--fast) var(--ease), color var(--fast) var(--ease);
 }
 a:hover {
   text-decoration-color: currentColor;
@@ -163,91 +160,89 @@ svg {
   max-width: 100%;
 }
 
+/* Headings: Newsreader at display sizes, set close. */
 h1,
-h2,
-h3 {
+h2 {
   margin: 0;
-  font-family: var(--sans);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-optical-sizing: auto;
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(2.9rem, 1.7rem + 4.8vw, 5.75rem);
-  font-stretch: 62%;
-  font-weight: 800;
-  line-height: 0.92;
-  letter-spacing: -0.015em;
+  font-size: clamp(2.9rem, 1.9rem + 4.2vw, 5.4rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 h2 {
-  font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.5rem);
-  font-stretch: 66%;
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.01em;
+  font-size: clamp(2.1rem, 1.6rem + 1.9vw, 3.2rem);
+  line-height: 1.06;
+  letter-spacing: -0.022em;
 }
 h3 {
-  font-size: 1.3rem;
-  font-stretch: 82%;
-  font-weight: 750;
-  line-height: 1.25;
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
 }
 
+p {
+  margin: 0;
+}
 p,
 li {
   text-wrap: pretty;
-}
-p {
-  margin: 0;
 }
 
 code,
 kbd {
   font-family: var(--code);
-  font-size: 0.9em;
+  font-size: 0.86em;
 }
 :not(pre) > code {
-  padding: 0.08em 0.32em;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--text) 8%, transparent);
+  padding: 0.1em 0.32em;
+  border-radius: 5px;
+  background: var(--code-bg);
   overflow-wrap: anywhere;
 }
 
 pre {
   margin: 0;
-  padding: 16px 18px;
+  padding: 18px 20px;
   overflow-x: auto;
-  border-radius: 3px;
-  background: var(--screen) !important; /* over Shiki's inline theme color */
+  border: 1px solid var(--screen-line);
+  border-radius: var(--radius);
+  background: var(--screen) !important; /* over Shiki's inline theme colour */
   color: var(--screen-text);
   font-family: var(--term);
-  font-size: 0.9rem;
-  line-height: 1.55;
+  font-size: 0.875rem;
+  line-height: 1.65;
   scrollbar-width: thin;
 }
 pre code {
+  font-family: inherit;
   font-size: inherit;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.98rem;
+  font-size: 0.94rem;
   font-variant-numeric: tabular-nums;
 }
 th,
 td {
-  padding: 12px 16px 12px 0;
+  padding: 12px 18px 12px 0;
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid var(--line);
 }
 th {
-  font-size: 0.8rem;
-  font-weight: 700;
-  font-stretch: 85%;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--text-2);
-  border-bottom: 2px solid var(--text);
 }
 td:last-child,
 th:last-child {
@@ -285,6 +280,29 @@ th:last-child {
   }
 }
 
+/* Colours for text on a terminal screen; scripts use them too, so they're global. */
+.t-dim {
+  color: var(--t-dim);
+}
+.t-blue {
+  color: var(--t-blue);
+}
+.t-green {
+  color: var(--t-green);
+}
+.t-yellow {
+  color: var(--t-yellow);
+}
+.t-red {
+  color: var(--t-red);
+}
+.t-magenta {
+  color: var(--t-magenta);
+}
+.t-cyan {
+  color: var(--t-cyan);
+}
+
 /* ---------- shared primitives ---------- */
 
 .wrap {
@@ -292,16 +310,6 @@ th:last-child {
   max-width: var(--wrap);
   margin-inline: auto;
   padding-inline: var(--gutter);
-}
-
-/* Paper redefines the text tokens, so anything set on it prints in ink. */
-.paper {
-  --text: var(--print);
-  --text-2: var(--print-2);
-  --line: var(--paper-line);
-  --red-on-ground: var(--red);
-  background: var(--paper);
-  color: var(--print);
 }
 
 .table-scroll {
@@ -312,74 +320,117 @@ th:last-child {
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 0 22px;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 20px;
   border: 0;
-  border-radius: 2px;
-  background: var(--red);
-  color: #fff;
-  font: 700 1.0625rem/1 var(--sans);
-  font-stretch: 85%;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--bg);
+  font: 500 0.9375rem/1 var(--sans);
+  letter-spacing: -0.01em;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: var(--shadow);
   transition:
-    transform 0.2s var(--ease-out),
-    box-shadow 0.2s var(--ease-out),
-    background-color 0.2s;
+    background-color var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease),
+    color var(--fast) var(--ease);
 }
 .btn:hover {
-  background: var(--red-hover);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-lift);
-}
-.btn:active {
-  transform: translateY(1px);
-  box-shadow: none;
+  background: color-mix(in srgb, var(--text) 86%, var(--bg));
 }
 .btn svg {
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
 }
-.btn.ghost {
+.btn.quiet {
   background: transparent;
   color: var(--text);
-  box-shadow: inset 0 0 0 1.5px var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
-.btn.ghost:hover {
-  background: color-mix(in srgb, var(--text) 7%, transparent);
+.btn.quiet:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 10px;
 }
 
-/* A section of the landing page: heading on the left, its point on the right. */
+/* A landing section: a hairline above, the heading and its point, then the body. */
 .section {
-  padding-block: clamp(64px, 9vw, 128px);
-}
-.section + .section {
+  padding-block: clamp(88px, 11vw, 150px);
   border-top: 1px solid var(--line);
 }
 .section-head {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: clamp(20px, 4vw, 64px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px clamp(24px, 5vw, 80px);
   align-items: end;
-  margin-bottom: clamp(36px, 5vw, 64px);
+  margin-bottom: clamp(44px, 5.5vw, 72px);
 }
 .section-head p {
-  max-width: 38rem;
+  max-width: 32rem;
   color: var(--text-2);
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
 }
 @media (max-width: 860px) {
   .section-head {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
+  }
+}
+
+/* A small label above a block, in the text's own voice. */
+.label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-3);
+  letter-spacing: 0;
+}
+
+/* ---------- motion ---------- */
+
+/*
+ * Blocks marked data-reveal rise into place once as they come into view
+ * (src/layouts/BaseLayout.astro adds .in). Without scripts, or for anyone who
+ * prefers less motion, they are simply there.
+ */
+.js [data-reveal] {
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity var(--slow) var(--ease),
+    translate var(--slow) var(--ease);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.js [data-reveal].in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Moving between pages: the old page fades away, the new one settles in. The header stays put. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: var(--fast) var(--ease) both leave;
+}
+::view-transition-new(root) {
+  animation: var(--mid) var(--ease) both arrive;
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 6px;
   }
 }
 
@@ -391,4 +442,25 @@ th:last-child {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+  .js [data-reveal] {
+    opacity: 1;
+    translate: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Lenis, the landing page's smooth scrolling: the rules it needs (from lenis/dist/lenis.css, which the package doesn't export). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }

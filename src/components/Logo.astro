@@ -1,26 +1,21 @@
 ---
 /**
- * The gomux mark: an order ticket hung from a rail by its bearing, split into
- * panes, with the active pane printed red. The wordmark is set in Departure Mono.
+ * The gomux mark: a window split into three panes, the one you're in lit
+ * green. The wordmark is set lowercase.
  */
 interface Props {
   /** Show the wordmark next to the mark. */
   word?: boolean;
   size?: number;
 }
-const { word = true, size = 26 } = Astro.props;
+const { word = true, size = 22 } = Astro.props;
 ---
 
 <span class="logo">
-  <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
-    <rect class="rail" x="2" y="3" width="28" height="4.5" rx="2"></rect>
-    <path
-      class="ticket"
-      d="M7 7.5h18v18.5l-2.25 1.9-2.25-1.9-2.25 1.9-2.25-1.9-2.25 1.9-2.25-1.9-2.25 1.9L7 26z"></path>
-    <rect class="pane p-left" x="9.5" y="11" width="5.5" height="12.5"></rect>
-    <rect class="pane p-top" x="17" y="11" width="5.5" height="5.25"></rect>
-    <rect class="pane p-bottom" x="17" y="18.25" width="5.5" height="5.25"></rect>
-    <circle class="bearing" cx="16" cy="7.25" r="2.25"></circle>
+  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+    <rect class="frame" x="2.75" y="3.75" width="18.5" height="16.5" rx="3.5"></rect>
+    <path class="split" d="M12.5 3.75v16.5M12.5 12h8.75"></path>
+    <rect class="lit" x="14" y="5.25" width="5.75" height="5.25" rx="1.4"></rect>
   </svg>
   {word && <span class="word">gomux</span>}
 </span>
@@ -33,77 +28,17 @@ const { word = true, size = 26 } = Astro.props;
     line-height: 1;
   }
   .word {
-    font-family: var(--mono);
-    font-size: 22px;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
   }
-  .rail {
-    fill: #858d94;
+  .frame,
+  .split {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
   }
-  .ticket {
-    fill: var(--paper);
-    stroke: var(--print);
-    stroke-width: 1.5;
-    stroke-linejoin: round;
-  }
-  .pane {
-    fill: transparent;
-    stroke: var(--print);
-    stroke-width: 1.25;
-  }
-  .bearing {
-    fill: #b8bfc5;
-    stroke: var(--print);
-    stroke-width: 1;
-  }
-  /* The active pane is red; hovering moves focus around the panes. */
-  .p-top {
-    fill: var(--red);
-    stroke: var(--red);
-  }
-  :global(a:hover) > .logo .p-top,
-  :global(a:focus-visible) > .logo .p-top {
-    animation: focus-top 1.8s steps(1) infinite;
-  }
-  :global(a:hover) > .logo .p-bottom,
-  :global(a:focus-visible) > .logo .p-bottom {
-    animation: focus-bottom 1.8s steps(1) infinite;
-  }
-  :global(a:hover) > .logo .p-left,
-  :global(a:focus-visible) > .logo .p-left {
-    animation: focus-left 1.8s steps(1) infinite;
-  }
-  /* focus walks left, top-right, bottom-right, as prefix + arrow keys would move it */
-  @keyframes focus-left {
-    0% {
-      fill: var(--red);
-      stroke: var(--red);
-    }
-    33% {
-      fill: transparent;
-      stroke: var(--print);
-    }
-  }
-  @keyframes focus-top {
-    0% {
-      fill: transparent;
-      stroke: var(--print);
-    }
-    33% {
-      fill: var(--red);
-      stroke: var(--red);
-    }
-    66% {
-      fill: transparent;
-      stroke: var(--print);
-    }
-  }
-  @keyframes focus-bottom {
-    0% {
-      fill: transparent;
-    }
-    66% {
-      fill: var(--red);
-      stroke: var(--red);
-    }
+  .lit {
+    fill: var(--accent);
   }
 </style>

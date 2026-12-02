@@ -1,8 +1,12 @@
 ---
-/** The page shell shared by the landing page and the docs. */
+/**
+ * The page shell shared by the landing page and the docs. `theme` is "dark"
+ * for the landing page and "auto" for the docs (light, or dark when the system
+ * is). `smooth` turns on eased scrolling, used on the landing page only.
+ */
+import "@fontsource-variable/inter/opsz.css";
+import "@fontsource-variable/newsreader/opsz.css";
 import "../styles/global.css";
-import archivo from "../assets/fonts/archivo.woff2?url";
-import departureMono from "../assets/fonts/departure-mono.woff2?url";
 import openMono from "../assets/fonts/openmono-regular.woff2?url";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
@@ -12,24 +16,25 @@ import { href } from "../lib/url";
 interface Props {
   title: string;
   description: string;
+  theme: "dark" | "auto";
   current?: "home" | "docs";
+  smooth?: boolean;
 }
-const { title, description, current } = Astro.props;
+const { title, description, theme, current, smooth = false } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme={theme} data-smooth={smooth ? "" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#e9ecee" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#16191c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0c0d0f" media={theme === "dark" ? undefined : "(prefers-color-scheme: dark)"} />
+    {theme === "auto" && <meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)" />}
     <link rel="icon" href={href("/favicon.svg")} type="image/svg+xml" />
-    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={departureMono} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={openMono} as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.add("js");</script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -48,12 +53,35 @@ const { title, description, current } = Astro.props;
     left: 12px;
     top: -60px;
     z-index: 50;
-    padding: 8px 14px;
-    background: var(--paper);
-    color: var(--print);
-    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--text);
+    color: var(--bg);
+    font-weight: 500;
   }
   .skip:focus {
     top: 12px;
   }
 </style>
+
+<script>
+  // Blocks marked data-reveal rise into place the first time they come into view.
+  const reveal = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("in");
+        reveal.unobserve(entry.target);
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px" },
+  );
+  document.querySelectorAll("[data-reveal]").forEach((el) => reveal.observe(el));
+
+  // Eased scrolling on the landing page, unless the visitor prefers less motion.
+  if (document.documentElement.hasAttribute("data-smooth") && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    import("lenis").then(({ default: Lenis }) => {
+      new Lenis({ autoRaf: true, anchors: { offset: -80 }, lerp: 0.11 });
+    });
+  }
+</script>

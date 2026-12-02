@@ -23,7 +23,7 @@ const sections = headings.filter((h) => h.depth === 2);
 const source = `${siteRepo}/blob/main/src/content/docs/${doc.id}.mdx`;
 ---
 
-<BaseLayout title={`${doc.data.title} · gomux docs`} description={doc.data.description} current="docs">
+<BaseLayout title={`${doc.data.title} · gomux docs`} description={doc.data.description} theme="auto" current="docs">
   <div class="wrap docs">
     <nav class="sidebar" aria-label="Documentation">
       <button class="toggle" type="button" aria-expanded="true" aria-controls="doc-pages">
