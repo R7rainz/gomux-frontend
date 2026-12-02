@@ -195,8 +195,10 @@ const { as: Tag = "div", class: className, tooth = 7, hung = false, print = fals
     }
 
     // Rotating clockwise swings the bottom left, so a push to the right is negative.
+    // Where the WebGL paper hangs (the hero), the cloth moves instead.
+    const drawnIn3D = () => el.closest("[data-paper='3d']") !== null;
     el.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse") return;
+      if (e.pointerType !== "mouse" || drawnIn3D()) return;
       if (lastTime) {
         const dx = e.clientX - lastX;
         const pxPerSecond = Math.abs(dx) / Math.max(0.001, (e.timeStamp - lastTime) / 1000);
@@ -207,6 +209,7 @@ const { as: Tag = "div", class: className, tooth = 7, hung = false, print = fals
     });
     el.addEventListener("pointerleave", () => (lastTime = 0));
     el.addEventListener("pointerdown", (e) => {
+      if (drawnIn3D()) return;
       const box = el.getBoundingClientRect();
       push(e.clientX < box.left + box.width / 2 ? -70 : 70);
     });

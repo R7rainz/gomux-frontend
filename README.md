@@ -14,6 +14,7 @@ npm run dev       # http://localhost:4321, reloads as you edit
 npm run build     # static site in dist/
 npm run preview   # serve the built site
 npm run check     # type-check .astro, .ts and content
+npm test          # unit tests (the paper simulation), with Node's own runner
 ```
 
 Astro 7 runs `npm run dev` in the background; stop it with `npx astro dev stop`.

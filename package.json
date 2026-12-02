@@ -7,15 +7,18 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "node --test src/lib/"
   },
   "dependencies": {
     "@astrojs/mdx": "8.1.6",
-    "astro": "7.4.13"
+    "astro": "7.4.13",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@types/node": "26.6.11",
+    "@types/three": "0.187.0",
     "typescript": "6.0.3"
   }
 }
