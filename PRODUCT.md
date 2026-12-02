@@ -46,11 +46,12 @@ The five workflows the design must serve (CLAUDE.md §1):
 
 ## Capabilities and Constraints
 
-- **Merged on `main` (items 001 to 011):** the wire protocol, the server on a private socket, `gomux server`, `gomux ls`, `gomux kill-server`, `gomux --version`, PTY lifecycle, server-side screen state with `x/vt`, sessions in the server, cheaper snapshots, `x/vt` v0.1.1.
-- **In review (item 012, branch `feat/012-gomux-new`, not merged):** `gomux new`, server autostart, the Bubble Tea client that draws a pane. Document it as "landing next", never as shipped.
+- **Merged on `main` (items 001 to 013, as of 2 December 2026):** the wire protocol, the server on a private socket, `gomux new` with server autostart and the client that draws a pane, `gomux ls`, `gomux kill-server`, `gomux --version`, PTY lifecycle, server-side screen state with `x/vt`, sessions that outlive the terminal, typed characters of several code points. A single pane works.
+- **Proposed, awaiting approval:** brief 014, a lighter client (ultraviolet directly instead of Bubble Tea).
 - **Planned:** attach, detach, kill, rename, windows and splits, scrollback, mouse, config files, workspaces, palette, plugins.
 - **Non-goals:** native Windows (WSL counts as Linux), tmux config compatibility, images in panes, networked sessions, keeping processes alive across a server exit.
-- **Status:** pre-alpha, no release yet. Install channels (Homebrew tap, AUR, `.deb`) are planned for v0.1.0.
+- **Status:** pre-alpha, no release yet; 7 of 17 features toward v0.1.0. Install channels (Homebrew tap, AUR, `.deb`) are planned for v0.1.0.
+- **Facts on the site** come from `src/data/project.ts`, kept in step with the engine repo's README and CLAUDE.md.
 
 ## Brand Commitments
 
@@ -58,6 +59,7 @@ The five workflows the design must serve (CLAUDE.md §1):
 - Voice: plain, precise, unhyped; says what works and what doesn't. Follows CLAUDE.md's writing style.
 - Never claim gomux sandboxes anything. Describe the socket as private to your user (0700 directory, 0600 socket, peer UID checked both ways).
 - No AI attribution anywhere.
+- **The site's look (maintainer, 2 December 2026, binding):** smooth and elegant, professional, never cartoonish. Typography carries it and must not be plain. Minimal but not empty; subtle throughout. No 3D. The kitchen-pass look (steel, thermal paper, pixel type) and the Night Train (three.js carriage window, illustrated route) were both rejected, and so were themed design worlds in general. The one illustration kept by request is the train crossing the valley at the foot of the landing page.
 
 ## Evidence on Hand
 

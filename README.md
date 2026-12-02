@@ -14,7 +14,7 @@ npm run dev       # http://localhost:4321, reloads as you edit
 npm run build     # static site in dist/
 npm run preview   # serve the built site
 npm run check     # type-check .astro, .ts and content
-npm test          # unit tests (the paper simulation), with Node's own runner
+npm test          # unit tests (the demo log's colours, inline code), with Node's own runner
 ```
 
 Astro 7 runs `npm run dev` in the background; stop it with `npx astro dev stop`.
@@ -29,14 +29,15 @@ src/
   content/docs/*.mdx       one file per docs page
   pages/index.astro        the landing page: a list of sections
   pages/docs/[slug].astro  renders each docs page
-  layouts/                 BaseLayout (head, header, footer) and DocsLayout (sidebar, sheet)
+  layouts/                 BaseLayout (head, header, footer, motion) and DocsLayout (sidebar, page)
   components/landing/      one component per landing-page section
   components/docs/         tables the docs pages embed, fed from src/data
-  components/              shared pieces: Logo, Rail, Slip, Status, CopyCommand, CommandPalette,
-                           SiteHeader, SiteFooter
-  lib/                     url (base path), docs (ordering), search (the palette's index), inline
-  styles/global.css        design tokens and shared primitives
-  assets/                  fonts (with their licenses) and the brushed-steel texture
+  components/              shared pieces: Logo, Status, CopyCommand, CommandPalette, SiteHeader,
+                           SiteFooter
+  lib/                     url (base path), docs (ordering), search (the palette's index), inline,
+                           logline (colours the hero demo's log)
+  styles/global.css        design tokens, the terminal theme and shared primitives
+  assets/                  OpenMono, with its license (Inter and Newsreader come from Fontsource)
 ```
 
 ## Keeping it true
@@ -60,4 +61,4 @@ Every internal link goes through `href()` in `src/lib/url.ts`, so it follows `SI
 
 ## Design
 
-The site is styled as a kitchen pass: sessions are order tickets on a steel rail, which stay up while the cook steps away. Steel for the ground and rails, thermal paper for tickets and the docs sheet, black print, and one red for what is happening now. Headings and text are set in Archivo, ticket print in Departure Mono, and terminal screens in OpenMono (built on Iosevka), all self-hosted under the SIL Open Font License. `DESIGN.md` records the system.
+The site is quiet and precise: one neutral palette, dark on the landing page and light for the docs (dark when the system is), with green kept for what is live. Headings are set in Newsreader, text in Inter and terminal screens in OpenMono (built on Iosevka), all under the SIL Open Font License. The terminals on the page share one muted ANSI theme. Behind the hero, a window of panes scrolls very faintly; at the foot of the page, a train with its windows lit crosses a night valley. Motion uses one easing curve, reveals each section once as it scrolls in, and stops for anyone who prefers less of it. `DESIGN.md` records the system.
