@@ -1,55 +1,60 @@
 ---
+/**
+ * Where it stands: the phases down a thin timeline, solid through the ones
+ * that shipped and faint through the ones ahead. The current phase lists its
+ * work items.
+ */
 import Status from "../Status.astro";
-import { asOf, phases, progressBar, release } from "../../data/project";
+import { asOf, phases, release } from "../../data/project";
 import { inline } from "../../lib/inline";
 
 const done = release.features.filter((f) => f.done).length;
+const total = release.features.length;
 ---
 
 <section class="section" id="status" aria-labelledby="status-title">
   <div class="wrap">
-    <div class="section-head">
+    <div class="section-head" data-reveal>
       <h2 id="status-title">Where it stands</h2>
       <p>
         Pre-alpha, as of {asOf}: thirteen work items are merged, and a single pane works with <code>gomux new</code>.
         Release {release.version} follows phase 4.
       </p>
     </div>
-    <p class="tally" aria-label={`Progress to ${release.version}: ${done} of ${release.features.length} features`}>
-      <span>{release.version}</span>
-      <span class="bar" aria-hidden="true">{progressBar(done, release.features.length, 20)}</span>
-      <span>{Math.round((done / release.features.length) * 100)}%</span>
-      <span class="of">{done} of {release.features.length} features</span>
-    </p>
-    <ol class="phases">
+
+    <div class="progress" data-reveal>
+      <div class="meter" role="meter" aria-valuemin="0" aria-valuemax={total} aria-valuenow={done} aria-label={`Progress to ${release.version}`}>
+        <span style={`width: ${(done / total) * 100}%`}></span>
+      </div>
+      <p><strong>{done} of {total}</strong> features toward {release.version}, the first release for daily use.</p>
+    </div>
+
+    <ol class="line">
       {
         phases.map((phase) => (
-          <li class:list={["phase", { now: phase.status === "underway", paper: phase.status === "underway" }]}>
-            <span class="n">{phase.n}</span>
-            <h3>{phase.title}</h3>
-            <p>
-              <span set:html={inline(phase.summary)} />
-              {phase.release && <span class="release">→ release {phase.release}</span>}
-            </p>
-            <span class="mark">
-              <Status is={phase.status} />
-              {phase.progress && (
-                <span class="phase-bar" aria-label={`${phase.progress.done} of ${phase.progress.total}`}>
-                  {progressBar(phase.progress.done, phase.progress.total)}
-                </span>
+          <li class:list={["stop", phase.status]} data-reveal>
+            <span class="station" aria-hidden="true" />
+            <div class="body">
+              <div class="head">
+                <h3>
+                  <span class="n">{phase.n === "—" ? "" : phase.n}</span>
+                  {phase.title}
+                </h3>
+                <Status is={phase.status} />
+              </div>
+              <p set:html={inline(phase.summary)} />
+              {phase.release && <p class="release">Then release {phase.release}.</p>}
+              {phase.status === "underway" && phase.items && (
+                <ul class="items">
+                  {phase.items.map((item) => (
+                    <li class:list={[item.status]}>
+                      <span set:html={inline(item.title)} />
+                      <Status is={item.status} />
+                    </li>
+                  ))}
+                </ul>
               )}
-            </span>
-            {phase.items && (
-              <ol class="items">
-                {phase.items.map((item) => (
-                  <li>
-                    <span>{item.id}</span>
-                    <span>{item.title}</span>
-                    <Status is={item.status} />
-                  </li>
-                ))}
-              </ol>
-            )}
+            </div>
           </li>
         ))
       }
@@ -58,131 +63,137 @@ const done = release.features.filter((f) => f.done).length;
 </section>
 
 <style>
-  /* The README's progress line, printed */
-  .tally {
+  .progress {
+    display: grid;
+    gap: 14px;
+    max-width: 52rem;
+    margin-bottom: clamp(48px, 6vw, 72px);
+  }
+  .meter {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line-strong);
+    overflow: hidden;
+  }
+  .meter span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    transform-origin: left;
+  }
+  .js .progress:not(.in) .meter span {
+    scale: 0 1;
+  }
+  .meter span {
+    transition: scale 1.4s var(--ease) 300ms;
+  }
+  .progress p {
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+  .progress strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .line {
+    position: relative;
+    max-width: 52rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    padding-bottom: 30px;
+  }
+  /* the line down to the next phase: solid behind, faint ahead */
+  .stop::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 16px;
+    bottom: -6px;
+    width: 1px;
+    background: var(--line-strong);
+  }
+  .stop:last-child::before {
+    display: none;
+  }
+  .stop.shipped::before {
+    background: var(--text-3);
+  }
+  .station {
+    position: relative;
+    width: 9px;
+    height: 9px;
+    margin-top: 7px;
+    border: 1.5px solid var(--text-3);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  .shipped .station {
+    border-color: var(--text-2);
+    background: var(--text-2);
+  }
+  .underway .station {
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  .head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px 16px;
-    margin: 0 0 28px;
-    font-family: var(--mono);
-    font-size: 14px;
+    justify-content: space-between;
+    gap: 6px 20px;
   }
-  .bar {
-    letter-spacing: -0.05em;
+  h3 {
+    font-size: 1.0625rem;
   }
-  .of {
-    color: var(--text-2);
-  }
-  .phase-bar {
-    display: block;
-    margin-top: 4px;
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: -0.05em;
-    color: var(--text-2);
-    text-align: right;
-  }
-  .phases {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 2px solid var(--text);
-  }
-  .phase {
-    display: grid;
-    grid-template-columns: 7ch minmax(0, 1.1fr) minmax(0, 1.6fr) 16ch;
-    gap: 8px 24px;
-    align-items: baseline;
-    padding-block: 18px;
-    border-bottom: 1px solid var(--line);
-  }
+  /* a fixed column, so every title lines up, numbered or not */
   .n {
-    font-family: var(--mono);
-    font-size: 13px;
-    color: var(--text-2);
+    display: inline-block;
+    min-width: 2.6ch;
+    margin-right: 6px;
+    color: var(--text-3);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
-  .phase p {
+  .body > p {
+    margin-top: 5px;
     color: var(--text-2);
-    font-size: 0.98rem;
-  }
-  .mark {
-    justify-self: end;
+    font-size: 0.9375rem;
   }
   .release {
-    display: block;
-    margin-top: 4px;
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--red-on-ground);
+    color: var(--text) !important;
+    font-weight: 500;
   }
-  /* the phase on the pass right now is the one printed ticket */
-  .now {
-    margin-inline: calc(var(--gutter) * -0.5);
-    padding-inline: calc(var(--gutter) * 0.5);
-    border-bottom-color: transparent;
-    box-shadow: var(--shadow);
+  .planned h3 {
+    color: var(--text-2);
   }
   .items {
-    grid-column: 2 / -1;
-    margin: 6px 0 0;
-    padding: 0;
+    margin: 18px 0 4px;
+    padding: 6px 18px;
     list-style: none;
-    font-family: var(--mono);
-    font-size: 13px;
-    line-height: 1.7;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
   }
   .items li {
-    display: grid;
-    grid-template-columns: 4ch minmax(0, 1fr) auto;
-    gap: 1ch;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 10px;
+    font-size: 0.9rem;
   }
-  /* Scrolled into view, each phase slides along the rail like a ticket pushed down the pass, and the one being worked on prints out. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .phase {
-        animation: slide-along linear both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 90%;
-      }
-      .now {
-        animation: print-out steps(12, end) both;
-        animation-timeline: view();
-        animation-range: entry 20% cover 40%;
-      }
-    }
+  .items li + li {
+    border-top: 1px solid var(--line);
   }
-  @keyframes slide-along {
-    from {
-      translate: -56px 0;
-      opacity: 0;
-    }
-  }
-  @keyframes print-out {
-    from {
-      clip-path: inset(-24px -24px 100% -24px);
-    }
-    to {
-      clip-path: inset(-24px -24px -24px -24px);
-    }
-  }
-  @media (max-width: 760px) {
-    .phase {
-      grid-template-columns: 5ch minmax(0, 1fr);
-    }
-    .phase p,
-    .mark,
-    .items {
-      grid-column: 2;
-    }
-    .mark {
-      justify-self: start;
-    }
-    .items li {
-      grid-template-columns: 4ch minmax(0, 1fr);
-    }
-    .items li > :global(:last-child) {
-      grid-column: 2;
-    }
+  .items li.planned {
+    color: var(--text-2);
   }
 </style>

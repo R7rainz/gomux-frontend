@@ -5,7 +5,7 @@ const notes = [
   {
     title: "The server runs the emulators",
     text: "A reattaching client needs the current screen, and several clients must see the same thing. So each pane's emulator lives in the server, and clients receive whole styled screens.",
-    source: { label: "CLAUDE.md §6.7", url: `${blob}/CLAUDE.md#67-rendering-and-input` },
+    source: { label: "Project plan, §6.7", url: `${blob}/CLAUDE.md#67-rendering-and-input` },
   },
   {
     title: "Input travels as events",
@@ -15,43 +15,41 @@ const notes = [
   {
     title: "A slow client never stalls a pane",
     text: "One event loop owns the state and never blocks on I/O. A client that falls behind skips screens instead of queuing them, and an idle pane costs nothing: there is no ticker.",
-    source: { label: "CLAUDE.md §6.3", url: `${blob}/CLAUDE.md#63-concurrency` },
+    source: { label: "Project plan, §6.3", url: `${blob}/CLAUDE.md#63-concurrency` },
   },
 ];
 ---
 
 <section class="section" id="how" aria-labelledby="how-title">
   <div class="wrap">
-    <div class="section-head">
+    <div class="section-head" data-reveal>
       <h2 id="how-title">How it works</h2>
-      <p>One binary, two roles. The server outlives every client and is the source of truth. Clients are thin, and come and go.</p>
+      <p>One binary, two roles. The server outlives every client and holds everything that runs; clients are thin, and come and go.</p>
     </div>
 
-    <ol class="flow" aria-label="From your terminal to your shell">
+    <ol class="flow" aria-label="From your terminal to your shell" data-reveal>
       <li class="station">
-        <span class="tag">your terminal</span>
+        <span class="tag">Your terminal</span>
         <h3>Ghostty, iTerm2, kitty…</h3>
-        <p>Whatever you already use. gomux draws into it and restores it on exit.</p>
+        <p>Whatever you already use. gomux draws into it, and gives it back as it was when you leave.</p>
       </li>
       <li class="wire" aria-hidden="true">
-        <span class="to">keys, paste, size<i class="packet"></i></span><span class="from">styled screen<i class="packet"></i></span>
+        <span class="to">keys, paste, size</span><span class="from">the screen</span>
       </li>
       <li class="station">
         <span class="tag">gomux client</span>
         <h3>Thin and disposable</h3>
-        <p>Bubble Tea v2. Turns input into events and composes the screens it receives. Never parses pane output.</p>
+        <p>Turns your input into events and draws the screens it receives. It never reads what your programs print.</p>
       </li>
       <li class="wire" aria-hidden="true">
-        <span class="to">input.key · input.paste<i class="packet"></i></span><span class="from"
-          >pane.screen ≤ 60/s<i class="packet"></i></span
-        >
+        <span class="to">key and paste events</span><span class="from">at most 60 screens a second</span>
       </li>
-      <li class="station paper">
-        <span class="tag">gomux server · private Unix socket</span>
-        <h3>Owns everything</h3>
+      <li class="station server">
+        <span class="tag">gomux server · a private socket</span>
+        <h3>Keeps everything running</h3>
         <ul>
-          <li>One event loop for sessions and panes</li>
-          <li>Each pane: a PTY plus an <code>x/vt</code> emulator</li>
+          <li>One event loop for every session</li>
+          <li>Each pane: a terminal and an emulator</li>
           <li>Your login shell, as you</li>
         </ul>
       </li>
@@ -59,8 +57,8 @@ const notes = [
 
     <dl class="notes">
       {
-        notes.map((n) => (
-          <div>
+        notes.map((n, i) => (
+          <div data-reveal style={`--i: ${i}`}>
             <dt>{n.title}</dt>
             <dd>
               <p>{n.text}</p>
@@ -76,36 +74,32 @@ const notes = [
 <style>
   .flow {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 1.2fr minmax(0, 1fr) 1.2fr minmax(0, 1.25fr);
+    grid-template-columns: minmax(0, 1fr) minmax(90px, 0.9fr) minmax(0, 1fr) minmax(90px, 0.9fr) minmax(0, 1.15fr);
     margin: 0;
     padding: 0;
     list-style: none;
   }
   .station {
-    padding: 18px 18px 20px;
-    background: var(--ground-2);
+    padding: 22px 22px 24px;
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: 14px;
   }
-  .station.paper {
-    background: var(--paper);
-    border-color: transparent;
-    box-shadow: var(--shadow);
+  .station.server {
+    background: var(--panel);
+    border-color: var(--line-strong);
   }
   .tag {
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--text-2);
+    font-size: 0.8125rem;
+    color: var(--text-3);
   }
   .station h3 {
     margin-top: 6px;
-    font-size: 1.25rem;
   }
   .station p,
   .station ul {
     margin: 8px 0 0;
-    font-size: 0.93rem;
-    line-height: 1.5;
+    font-size: 0.9375rem;
+    line-height: 1.55;
     color: var(--text-2);
   }
   .station ul {
@@ -115,167 +109,122 @@ const notes = [
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 12px;
-    padding: 0 10px;
-    font-family: var(--mono);
-    font-size: 11.5px;
+    gap: 16px;
+    padding: 0 14px;
+    font-size: 0.8125rem;
     line-height: 1.35;
-    color: var(--text-2);
+    color: var(--text-3);
   }
+  /* Each wire is a hairline with an arrowhead, and a faint light travelling along it. */
   .wire span {
     position: relative;
-    padding-bottom: 7px;
-  }
-  /* the line, and its arrowhead */
-  .wire span::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 2px;
-    background: currentColor;
+    padding-bottom: 9px;
   }
   .wire span::before {
     content: "";
     position: absolute;
-    bottom: -3px;
-    width: 8px;
-    height: 8px;
-    border-top: 2px solid currentColor;
-    border-right: 2px solid currentColor;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--line-strong);
   }
-  .to::before {
-    right: 0;
-    transform: rotate(45deg);
+  .wire span::after {
+    content: "";
+    position: absolute;
+    bottom: -3px;
+    width: 7px;
+    height: 7px;
+    border: solid var(--text-3);
+    border-width: 1px 1px 0 0;
+  }
+  .to::after {
+    right: 1px;
+    rotate: 45deg;
+  }
+  .from::after {
+    left: 1px;
+    rotate: -135deg;
   }
   .from {
     text-align: right;
-    color: var(--red-on-ground);
   }
-  .from::before {
-    left: 0;
-    transform: rotate(-135deg);
-  }
-
-  /* the reasons, as rows of a spec sheet: claim on the left, why on the right */
-  /* As the line scrolls by, a packet travels each wire: keys to the server, screens back. */
-  .packet {
-    display: none;
-  }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (min-width: 961px) {
-      .packet {
-        display: block;
-        position: absolute;
-        bottom: -3px;
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: currentColor;
-        animation: travel linear both;
-        animation-timeline: view();
-        animation-range: entry 100% cover 70%;
-      }
-      .from .packet {
-        animation-name: travel-back;
-      }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 961px) {
+    .wire span::before {
+      background:
+        linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 70%, transparent), transparent) 0 0 / 40% 100% no-repeat,
+        var(--line-strong);
+      animation: flow 3.2s var(--ease) infinite;
+    }
+    .from::before {
+      animation-name: flow-back;
+      animation-delay: 1.6s;
     }
   }
-  @keyframes travel {
+  @keyframes flow {
     from {
-      left: 0;
-      opacity: 0;
-    }
-    10% {
-      opacity: 1;
-    }
-    90% {
-      opacity: 1;
+      background-position: -60% 0, 0 0;
     }
     to {
-      left: calc(100% - 14px);
-      opacity: 0;
+      background-position: 160% 0, 0 0;
     }
   }
-  @keyframes travel-back {
+  @keyframes flow-back {
     from {
-      left: calc(100% - 8px);
-      opacity: 0;
-    }
-    10% {
-      opacity: 1;
-    }
-    90% {
-      opacity: 1;
+      background-position: 160% 0, 0 0;
     }
     to {
-      left: 6px;
-      opacity: 0;
+      background-position: -60% 0, 0 0;
     }
   }
 
   .notes {
-    margin: clamp(40px, 5vw, 64px) 0 0;
-    border-top: 2px solid var(--text);
+    margin: clamp(48px, 6vw, 80px) 0 0;
+    border-top: 1px solid var(--line);
   }
   .notes > div {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: 8px clamp(20px, 4vw, 64px);
-    padding-block: 22px;
-    border-bottom: 1px dashed var(--line);
+    gap: 8px clamp(20px, 4vw, 72px);
+    padding-block: 26px;
+    border-bottom: 1px solid var(--line);
   }
   dt {
-    font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
-    font-stretch: 72%;
-    font-weight: 800;
-    line-height: 1.1;
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
   }
   dd {
     margin: 0;
   }
   dd p {
-    max-width: 38rem;
+    max-width: 36rem;
     color: var(--text-2);
   }
   .src {
     display: inline-block;
     margin-top: 10px;
-    font-family: var(--mono);
-    font-size: 12px;
-    color: var(--text-2);
+    font-size: 0.8125rem;
+    color: var(--text-3);
   }
 
   @media (max-width: 960px) {
     .flow {
       grid-template-columns: minmax(0, 1fr);
     }
-    /* vertical wires between stacked stations */
     .wire {
-      margin-left: 22px;
-      padding: 14px 0 14px 26px;
-      border-left: 2px solid var(--line);
+      margin-left: 24px;
+      padding: 14px 0 14px 22px;
+      border-left: 1.5px solid var(--line-strong);
     }
     .wire span {
       padding-bottom: 0;
     }
-    .wire span::after,
-    .wire span::before {
+    .wire span::before,
+    .wire span::after {
       display: none;
     }
     .from {
       text-align: left;
-    }
-    .to::after {
-      content: " ↓";
-      display: inline;
-      position: static;
-      background: none;
-    }
-    .from::after {
-      content: " ↑";
-      display: inline;
-      position: static;
-      background: none;
     }
     .notes > div {
       grid-template-columns: minmax(0, 1fr);

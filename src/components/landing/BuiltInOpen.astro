@@ -1,110 +1,73 @@
 ---
-/** How the project is run, as four stubs hanging from a rail. */
-import Rail from "../Rail.astro";
-import Slip from "../Slip.astro";
+/** How the project is run: four habits. */
 import { repo } from "../../data/project";
 import { href } from "../../lib/url";
 ---
 
 <section class="section" id="open" aria-labelledby="open-title">
   <div class="wrap">
-    <div class="section-head">
+    <div class="section-head" data-reveal>
       <h2 id="open-title">Built in the open</h2>
       <p>Every decision is written down with its reasons, in the repo, before the code.</p>
     </div>
-    <div class="board">
-      <Rail />
-      <ul>
-        <Slip as="li" hung tooth={6}>
-          <span class="head">PROCESS</span>
-          <h3>A brief before any code</h3>
-          <p>
-            Each change is a numbered work item. Its brief covers the flows, the risks and the test plan, and is approved
-            first.{" "}<a href={`${repo}/tree/main/docs/briefs`}>Read the briefs</a>.
-          </p>
-        </Slip>
-        <Slip as="li" hung tooth={6}>
-          <span class="head">TESTS</span>
-          <h3>Race-tested on two systems</h3>
-          <p><code>go test -race</code>, vet, staticcheck and govulncheck run on Linux and macOS for every push.</p>
-        </Slip>
-        <Slip as="li" hung tooth={6}>
-          <span class="head">SECURITY</span>
-          <h3>Checked at fixed points</h3>
-          <p>
-            Every brief names the trust boundaries it touches, and they're checked on every PR and at the end of each
-            phase.{" "}<a href={href("/docs/security/")}>The security model</a>.
-          </p>
-        </Slip>
-        <Slip as="li" hung tooth={6}>
-          <span class="head">PRIVACY</span>
-          <h3>Nothing phones home</h3>
-          <p>No telemetry, no accounts, no network. Logs never hold pane input or output, or your environment.</p>
-        </Slip>
-      </ul>
-    </div>
+    <ul class="habits">
+      <li data-reveal style="--i: 0">
+        <h3>A brief before any code</h3>
+        <p>
+          Each change is a numbered work item. Its brief covers the flows, the risks and the test plan, and is approved
+          first. <a href={`${repo}/tree/main/docs/briefs`}>Read the briefs</a>.
+        </p>
+      </li>
+      <li data-reveal style="--i: 1">
+        <h3>Race-tested on two systems</h3>
+        <p><code>go test -race</code>, vet, staticcheck and govulncheck run on Linux and macOS for every push.</p>
+      </li>
+      <li data-reveal style="--i: 2">
+        <h3>Checked at fixed points</h3>
+        <p>
+          Every brief names the trust boundaries it touches, and they're checked on every pull request and at the end of
+          each phase. <a href={href("/docs/security/")}>The security model</a>.
+        </p>
+      </li>
+      <li data-reveal style="--i: 3">
+        <h3>Nothing phones home</h3>
+        <p>No telemetry, no accounts, no network. Logs never hold what you type, what your programs print, or your environment.</p>
+      </li>
+    </ul>
   </div>
 </section>
 
 <style>
-  ul {
+  .habits {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(14px, 2vw, 24px);
-    margin: -2px 0 0;
-    padding: 0 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(32px, 6vw, 96px);
+    margin: 0;
+    padding: 0;
     list-style: none;
-    align-items: start;
   }
-  ul :global(.slip) {
-    padding: 18px 18px 26px;
-  }
-  .head {
-    font-size: 11px;
-    color: var(--print-2);
+  li {
+    padding-block: 28px 32px;
+    border-top: 1px solid var(--line);
   }
   h3 {
-    margin-top: 6px;
-    font-size: 1.2rem;
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
   }
-  ul p {
-    margin-top: 8px;
-    font-family: var(--sans);
-    font-size: 0.95rem;
-    line-height: 1.55;
-    color: var(--print-2);
+  p {
+    max-width: 30rem;
+    margin-top: 12px;
+    color: var(--text-2);
   }
-  /* Too narrow for one row: the stubs come off the rail and stack. */
-  @media (max-width: 900px) {
-    .board > :global(.rail) {
-      display: none;
-    }
-    ul {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      margin: 0;
-      padding: 0;
-    }
-    ul > :global(.hung::before) {
-      display: none;
-    }
+  p a {
+    color: var(--text);
   }
-  @media (max-width: 560px) {
-    ul {
+  @media (max-width: 760px) {
+    .habits {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>
-
-<script>
-  // The stubs hang as real 3D paper too: on desktop with motion allowed, while they're on the rail.
-  // shortcut: a window narrowed below 901px after loading keeps the 3D stubs without their rail; a reload fixes it.
-  const board = document.querySelector<HTMLElement>("#open .board");
-  const paperFits = matchMedia(
-    "(pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 901px)",
-  ).matches;
-  if (board && paperFits) {
-    import("../../lib/paper3d")
-      .then(({ hangPaper }) => hangPaper(board, board.querySelector<HTMLElement>("ul")!))
-      .catch(() => {}); // the HTML stubs are already there
-  }
-</script>

@@ -1,102 +1,92 @@
 ---
-import Slip from "../Slip.astro";
+/** Numbers from the briefs and from testing by hand, each with where it came from. */
 import { asOf, blob, measurements } from "../../data/project";
+import { href } from "../../lib/url";
 ---
 
 <section class="section" id="measured" aria-labelledby="measured-title">
   <div class="wrap measured">
-    <div class="intro">
+    <div class="intro" data-reveal>
       <h2 id="measured-title">Measured, not assumed</h2>
       <p>
-        Every work item ends with numbers from real hardware, written into its brief, and each release candidate is
-        tried by hand. Here are a few.
+        Every work item ends with numbers from real hardware, written into its brief, and each step is tried by hand.
+        These are from the briefs and from the pass made on {asOf}.
       </p>
-      <p>
-        Typing should feel no slower than in the bare terminal. That one is judged by hand, in vim, nvim, btop and
-        lazygit, every time.
-      </p>
+      <p><a href={href("/docs/tested/")}>Everything that was tested by hand</a></p>
     </div>
-    <Slip class="check" tooth={9} print>
-      <div class="title">CHECK</div>
-      <div class="sub">from the briefs, and by hand on {asOf}</div>
-      <hr />
-      <dl>
-        {
-          measurements.map((m) => (
-            <div class="row">
-              <dt>{m.what}</dt>
-              <dd>{m.value}</dd>
-              <span class="detail">
-                {m.detail}
-                {m.source && (
-                  <>
-                    {" · "}
-                    <a href={`${blob}/${m.source.path}`}>{m.source.label}</a>
-                  </>
-                )}
-              </span>
-            </div>
-          ))
-        }
-      </dl>
-    </Slip>
+    <dl class="table">
+      {
+        measurements.map((m, i) => (
+          <div class="row" data-reveal style={`--i: ${Math.min(i, 3)}`}>
+            <dt>{m.what}</dt>
+            <dd class="value">{m.value}</dd>
+            <dd class="detail">
+              {m.detail}
+              {m.source && (
+                <>
+                  {" · "}
+                  <a href={`${blob}/${m.source.path}`}>{m.source.label}</a>
+                </>
+              )}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
   </div>
 </section>
 
 <style>
   .measured {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: clamp(32px, 5vw, 80px);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(36px, 6vw, 96px);
     align-items: start;
   }
+  .intro {
+    position: sticky;
+    top: 120px;
+  }
   .intro p {
-    max-width: 38rem;
+    max-width: 30rem;
     margin-top: 22px;
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
     color: var(--text-2);
   }
-  .intro p + p {
-    margin-top: 1em;
+  .intro a {
+    color: var(--text);
+    font-weight: 500;
   }
-  .check :global(.slip) {
-    padding: 26px clamp(18px, 3vw, 30px) 34px;
-    font-size: 14px;
-  }
-  .title {
-    text-align: center;
-    font-size: 15px;
-    letter-spacing: 0.08em;
-  }
-  .sub {
-    text-align: center;
-    font-size: 12px;
-    color: var(--print-2);
-  }
-  dl {
+  .table {
     margin: 0;
+    border-top: 1px solid var(--line);
   }
   .row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 2px 14px;
-    padding-block: 10px;
-  }
-  .row + .row {
-    border-top: 1px dashed color-mix(in srgb, var(--print) 30%, transparent);
+    align-items: baseline;
+    gap: 4px 24px;
+    padding-block: 22px;
+    border-bottom: 1px solid var(--line);
   }
   dt {
-    overflow-wrap: anywhere;
+    font-weight: 500;
   }
-  dd {
+  .value {
+    grid-row: span 2;
+    align-self: center;
     margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(1.9rem, 1.6rem + 0.9vw, 2.4rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums tabular-nums;
     text-align: right;
-    white-space: nowrap;
   }
   .detail {
-    grid-column: 1 / -1;
-    font-size: 12px;
-    color: var(--print-2);
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-3);
   }
   .detail a {
     color: inherit;
@@ -104,6 +94,9 @@ import { asOf, blob, measurements } from "../../data/project";
   @media (max-width: 860px) {
     .measured {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .intro {
+      position: static;
     }
   }
 </style>
