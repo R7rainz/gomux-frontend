@@ -49,6 +49,8 @@
   --fs-body: 1rem;
   --fs-small: 0.875rem;
   --fs-meta: 0.8125rem;
+  --fs-micro: 0.75rem;
+  --fs-term: 0.84375rem; /* 13.5px: terminal screens and code */
 
   /* Space: sections, blocks inside them, a heading to its body, and the gap between columns. */
   --space-section: clamp(64px, 7vw, 96px);
@@ -148,7 +150,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 400 1rem/1.65 var(--sans);
+  font: 400 var(--fs-body)/1.65 var(--sans);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -250,7 +252,7 @@ pre {
   background: var(--screen) !important; /* over Shiki's inline theme colour */
   color: var(--screen-text);
   font-family: var(--term);
-  font-size: 0.875rem;
+  font-size: var(--fs-term);
   line-height: 1.65;
   scrollbar-width: thin;
 }

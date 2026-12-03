@@ -66,7 +66,7 @@ const home = href("/");
     align-items: center;
     gap: clamp(16px, 2.2vw, 28px);
     margin-left: auto;
-    font-size: 0.875rem;
+    font-size: var(--fs-small);
     font-weight: 500;
   }
   nav a {
@@ -91,7 +91,7 @@ const home = href("/");
     border-radius: 9px;
     background: color-mix(in srgb, var(--text) 3%, transparent);
     color: var(--text-2);
-    font: 500 0.8125rem/1 var(--sans);
+    font: 500 var(--fs-meta)/1 var(--sans);
     cursor: pointer;
     transition:
       color var(--fast) var(--ease),
@@ -109,7 +109,7 @@ const home = href("/");
     border: 1px solid var(--line);
     border-radius: 6px;
     background: var(--bg);
-    font: 500 0.6875rem/1 var(--sans);
+    font: 500 var(--fs-micro)/1 var(--sans);
     color: var(--text-3);
   }
   @media (max-width: 760px) {

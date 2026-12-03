@@ -81,7 +81,7 @@ const data = JSON.stringify(items).replace(/</g, "\\u003c");
     border: 0;
     background: none;
     color: var(--text);
-    font: 400 1.0625rem/1 var(--sans);
+    font: 400 var(--fs-read)/1 var(--sans);
     outline: none;
   }
   input::placeholder {
@@ -123,14 +123,14 @@ const data = JSON.stringify(items).replace(/</g, "\\u003c");
   }
   ul :global(.detail) {
     grid-column: 2;
-    font-size: 0.88rem;
+    font-size: var(--fs-small);
     color: var(--text-2);
     overflow-wrap: anywhere;
   }
   ul :global(.group) {
     grid-row: 1;
     grid-column: 3;
-    font-size: 0.75rem;
+    font-size: var(--fs-micro);
     font-weight: 500;
     color: var(--text-3);
   }
@@ -148,7 +148,7 @@ const data = JSON.stringify(items).replace(/</g, "\\u003c");
     gap: 20px;
     padding: 12px 20px;
     border-top: 1px solid var(--line);
-    font-size: 0.8rem;
+    font-size: var(--fs-meta);
     color: var(--text-2);
   }
 </style>
