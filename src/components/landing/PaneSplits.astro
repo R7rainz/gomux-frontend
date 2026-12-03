@@ -8,7 +8,7 @@
 import Status from "../Status.astro";
 ---
 
-<figure class="splits" data-reveal>
+<figure class="splits">
   <div
     class="window"
     role="img"
@@ -43,26 +43,24 @@ import Status from "../Status.astro";
     </div>
   </div>
   <figcaption>
-    <span>One window, split into an editor, a server and its tests. Splits come with windows and panes.</span>
+    <span>One window, split into an editor, a server and its tests.</span>
     <Status is="planned" note="phase 4" />
   </figcaption>
 </figure>
 
 <style>
   .splits {
-    margin: clamp(48px, 6vw, 80px) 0 0;
+    margin: var(--space-block) 0 0;
   }
   .window {
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 14px;
+    border: 1px solid var(--screen-line);
+    border-radius: var(--radius);
     background: var(--screen);
     color: var(--t-fg);
     font-family: var(--term);
     font-size: 13px;
     line-height: 1.7;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.05),
-      0 30px 70px -28px rgba(0, 0, 0, 0.9);
+    box-shadow: var(--shadow);
     overflow: hidden;
     view-timeline-name: --split;
   }
@@ -70,7 +68,11 @@ import Status from "../Status.astro";
     position: relative;
     height: clamp(250px, 30vw, 340px);
   }
-  /* The finished split, which is also what shows without scroll-driven animation. */
+  /*
+   * The finished split, which is also what shows without scroll-driven
+   * animation. Each pane sits in its largest box and is clipped to its share,
+   * so the animation only moves the clip.
+   */
   .pane {
     position: absolute;
     overflow: hidden;
@@ -79,10 +81,12 @@ import Status from "../Status.astro";
     outline-offset: -1px;
   }
   .editor {
-    inset: 0 50% 0 0;
+    inset: 0;
+    clip-path: inset(0 50% 0 0);
   }
   .server {
-    inset: 0 0 50% 50%;
+    inset: 0 0 0 50%;
+    clip-path: inset(0 0 50% 0);
   }
   .tests {
     inset: 50% 0 0 50%;
@@ -106,7 +110,7 @@ import Status from "../Status.astro";
     gap: 2ch;
     padding: 7px 18px;
     border-top: 1px solid var(--screen-line);
-    background: rgba(255, 255, 255, 0.03);
+    background: color-mix(in srgb, var(--t-fg) 3%, transparent);
     color: var(--t-dim);
     font-size: 12px;
   }
@@ -120,9 +124,9 @@ import Status from "../Status.astro";
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px 14px;
-    margin-top: 14px;
-    font-size: 0.875rem;
+    gap: 6px 12px;
+    margin-top: 12px;
+    font-size: var(--fs-small);
     color: var(--text-3);
   }
 
@@ -163,7 +167,7 @@ import Status from "../Status.astro";
   /* A new pane takes focus the moment it opens, as in tmux: editor, then server at 3%, then tests at 43%. */
   @keyframes split-editor {
     0% {
-      inset: 0 0 0 0;
+      clip-path: inset(0 0 0 0);
       outline-color: var(--accent);
     }
     3% {
@@ -171,13 +175,13 @@ import Status from "../Status.astro";
     }
     40%,
     100% {
-      inset: 0 50% 0 0;
+      clip-path: inset(0 50% 0 0);
       outline-color: var(--screen-line);
     }
   }
   @keyframes split-server {
     0% {
-      inset: 0 0 0 100%;
+      clip-path: inset(0 0 0 100%);
       opacity: 0;
       outline-color: var(--screen-line);
     }
@@ -186,7 +190,7 @@ import Status from "../Status.astro";
       outline-color: var(--accent);
     }
     40% {
-      inset: 0 0 0 50%;
+      clip-path: inset(0 0 0 0);
     }
     42% {
       outline-color: var(--accent);
@@ -197,13 +201,13 @@ import Status from "../Status.astro";
     }
     80%,
     100% {
-      inset: 0 0 50% 50%;
+      clip-path: inset(0 0 50% 0);
     }
   }
   @keyframes split-tests {
     0%,
     40% {
-      inset: 100% 0 0 50%;
+      clip-path: inset(100% 0 0 0);
       opacity: 0;
     }
     43%,
@@ -213,7 +217,7 @@ import Status from "../Status.astro";
     }
     80%,
     100% {
-      inset: 50% 0 0 50%;
+      clip-path: inset(0 0 0 0);
     }
   }
   @keyframes focus-first {

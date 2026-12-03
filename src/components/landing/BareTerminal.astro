@@ -5,16 +5,16 @@ import { inline } from "../../lib/inline";
 
 const rules = [
   {
-    term: "Not a sandbox",
+    term: "Your shell, as you",
     text: "A pane runs your shell, as you, with your environment and your working directory. Nothing is isolated.",
   },
   {
-    term: "Still a layer",
+    term: "A layer, like tmux",
     text: "The server owns each pane's PTY and terminal emulator, and the client draws the screen. That's what lets work survive a closed window, and what will let panes split.",
   },
   {
     term: "Every difference is a gap",
-    text: "Where a pane doesn't behave like the bare terminal, that's a bug to close, never a feature. The known ones are listed below, each with the work that closes it.",
+    text: "Where a pane doesn't behave like the bare terminal, that's a bug to close. The known ones are listed below, each with the work that closes it.",
   },
 ];
 ---
@@ -30,9 +30,9 @@ const rules = [
     </div>
     <dl class="rules">
       {
-        rules.map((r, i) => (
-          <div data-reveal style={`--i: ${i}`}>
-            <dt>{r.term}</dt>
+        rules.map((r) => (
+          <div>
+            <dt class="subhead">{r.term}</dt>
             <dd>{r.text}</dd>
           </div>
         ))
@@ -41,8 +41,8 @@ const rules = [
 
     <PaneSplits />
 
-    <div class="gaps" id="gaps" data-reveal>
-      <h3>Known gaps</h3>
+    <div class="gaps" id="gaps">
+      <h3 class="subhead">Known gaps</h3>
       <div class="table-scroll">
         <table>
           <thead>
@@ -69,32 +69,22 @@ const rules = [
   .rules {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(28px, 4vw, 56px);
+    gap: var(--col-gap);
     margin: 0;
   }
   .rules > div {
-    padding-top: 22px;
+    padding-top: 20px;
     border-top: 1px solid var(--line-strong);
-  }
-  dt {
-    font-family: var(--serif);
-    font-size: 1.6rem;
-    line-height: 1.2;
-    letter-spacing: -0.015em;
   }
   dd {
     margin: 12px 0 0;
     color: var(--text-2);
   }
   .gaps {
-    margin-top: clamp(56px, 7vw, 96px);
+    margin-top: var(--space-block);
   }
   h3 {
-    margin-bottom: 18px;
-    font-family: var(--serif);
-    font-size: 1.6rem;
-    font-weight: 400;
-    letter-spacing: -0.015em;
+    margin-bottom: 16px;
   }
   .gap {
     font-weight: 500;
