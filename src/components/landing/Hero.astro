@@ -31,7 +31,7 @@ const fill = (lines: string[]) => Array.from({ length: Math.ceil(42 / lines.leng
     }
   </div>
   <div class="wrap intro">
-    <h1 id="hero-title">Close the window. <span class="soft">Your work keeps going.</span></h1>
+    <h1 id="hero-title"><span class="near">Close the window.</span> <span class="soft">Your work keeps going.</span></h1>
     <p class="lede">
       gomux is a terminal multiplexer for the machine you write code on: a small server keeps your shells running while
       no window shows them.
@@ -163,7 +163,59 @@ const fill = (lines: string[]) => Array.from({ length: Math.ceil(42 / lines.leng
   @keyframes settle {
     from {
       opacity: 0;
-      translate: 0 16px;
+      transform: translateY(16px);
+    }
+  }
+
+  /*
+   * With the 3D layer's perspective (global.css): each line comes out of the
+   * depth instead, the headline's two lines one after the other, and the whole
+   * opening passes towards you as you scroll on, through the window behind it.
+   * The pointer leans each line by how near it is.
+   */
+  @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+    .intro > * {
+      animation: surface 1.6s var(--ease) both;
+    }
+    .intro > h1 {
+      animation: none;
+    }
+    h1 > span {
+      display: block;
+      animation: surface 1.6s var(--ease) both;
+    }
+    .near {
+      translate: calc(var(--mx, 0) * -14px) calc(var(--my, 0) * -8px);
+    }
+    .soft {
+      animation-delay: 160ms;
+      translate: calc(var(--mx, 0) * -9px) calc(var(--my, 0) * -5px);
+    }
+    .intro > :nth-child(2) {
+      animation-delay: 320ms;
+    }
+    .lede {
+      translate: calc(var(--mx, 0) * -5px) calc(var(--my, 0) * -3px);
+    }
+    .intro > :nth-child(3) {
+      animation-delay: 440ms;
+    }
+    .intro > :nth-child(4) {
+      animation-delay: 540ms;
+    }
+    @supports (animation-timeline: view()) {
+      .intro {
+        animation: pass linear forwards;
+        animation-timeline: view();
+        animation-range: cover 56% cover 100%;
+      }
+    }
+  }
+  @keyframes surface {
+    from {
+      opacity: 0;
+      transform: perspective(137vh) translateZ(-40vh);
+      filter: blur(8px);
     }
   }
 </style>
