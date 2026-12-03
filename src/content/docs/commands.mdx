@@ -12,6 +12,42 @@ import Status from "../../components/Status.astro";
 
 <CommandTable />
 
+## `gomux`
+
+With no command, gomux shows the session `main` in this terminal, and creates it first if it's missing. It starts the server if none is running. It takes no flags.
+
+## `gomux attach`
+
+```
+gomux attach [name] [--force]
+```
+
+Shows a session in this terminal, with its screen as it is now. With no name, it picks the session used last. It never starts a server.
+
+Attaching takes the session over: a terminal already showing it detaches and prints `[detached (from session api)]`. Several terminals on one session at once comes with phase 5. A session that `gomux kill` is ending can't be attached; `attach` with no name skips it.
+
+## `gomux detach`
+
+Run inside a pane, it detaches the terminal showing that pane's session. The session keeps running. Pressing `` ` `` then `d` does the same, and is the usual way.
+
+It finds the session through `$GOMUX` and `$GOMUX_PANE`, which every pane gets. Outside a pane it prints `detach works inside a gomux pane: GOMUX and GOMUX_PANE aren't set`.
+
+## `gomux kill`
+
+```
+gomux kill <name>
+```
+
+Ends a session and every program in it, then returns once they're gone. Each program gets `SIGHUP`, then `SIGKILL` after two seconds if it's still there. A terminal showing the session prints `[exited]`. Killing the last session stops the server.
+
+## `gomux rename`
+
+```
+gomux rename <old> <new>
+```
+
+Renames a session. Names are unique, not empty, at most 256 bytes, and have no control characters. A terminal showing the session keeps showing it.
+
 ## `gomux ls`
 
 Lists the sessions on the server: the name, when it was created, and `(attached)` if a client shows it.
@@ -30,6 +66,10 @@ Stops the server and every session, then returns once every pane's processes are
 
 A server of another protocol version can't be asked over the socket. In that case `kill-server` sends it `SIGTERM`, which is its graceful shutdown, and prints `stopped the old gomux server (pid N)`. The PID comes from the kernel when the client connects, after the same-user check.
 
+## `gomux help`
+
+Prints the usage and exits with status 0. `gomux --help` and `gomux -h` do the same.
+
 ## `gomux --version`
 
 ```console
@@ -41,7 +81,7 @@ The binary's version (`dev` for a build with no version information), then the p
 
 ## `gomux server`
 
-Runs the server. It's left out of the usage text, because `gomux new` starts the server for you.
+Runs the server. It's left out of the usage text, because `gomux` and `gomux new` start the server for you.
 
 | Flag | Meaning |
 | --- | --- |
@@ -58,7 +98,7 @@ Starts the server if none is running, creates a session running your login shell
 
 ## Nesting
 
-`gomux new`, and later `gomux attach`, refuse to run inside a gomux pane (where `$GOMUX` is set) unless you pass `--force`, so nobody nests sessions by accident.
+`gomux`, `gomux new` and `gomux attach` refuse to run inside a pane of the same server (where `$GOMUX` names its socket), so nobody nests sessions by accident. `new` and `attach` take `--force` to nest anyway. Plain `gomux` takes no flags, so its message suggests `gomux attach --force main` instead.
 
 ## Exit status
 
@@ -67,3 +107,5 @@ Starts the server if none is running, creates a session running your login shell
 | 0 | Success. |
 | 1 | The command failed. The reason is printed to stderr, prefixed `gomux:`. |
 | 2 | Usage error: an unknown command or a bad flag. |
+
+A terminal showing a session exits with 0 when its shell exits or it detaches, and with 1 when the server goes away or the client is terminated. [Quick start](#quick-start-leaving-and-coming-back) lists what each one prints.

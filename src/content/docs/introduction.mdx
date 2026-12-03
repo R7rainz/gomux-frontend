@@ -31,21 +31,22 @@ A pane runs your shell, as you, with your environment and working directory. Not
 ## The workflows it's designed for
 
 1. `cd ~/code/api && gomux open .` creates a session `api` with the panes declared in `.gomux.toml`. Running it again attaches to the same session. <Status is="planned" note="phase 6" />
-2. Close the terminal, and the processes keep running. `gomux attach api` brings them back with their screens intact. <Status is="underway" note="sessions run on; attach is next" />
+2. Close the terminal, and the processes keep running. `gomux attach api` brings them back with their screens intact. <Status is="shipped" note="item 015" />
 3. Move between projects from the palette: "Switch session", "Open recent project". <Status is="planned" note="phase 7" />
 4. Split, zoom, resize and navigate with the prefix key or the mouse. <Status is="planned" note="phase 4" />
 5. Glance at the status bar: git branch and dirty state, running containers, CPU and memory, windows with new activity. <Status is="planned" note="phases 4 and 7" />
 
 ## What works today
 
-gomux is **pre-alpha**: a single pane works, and there's no release yet. On `main`:
+gomux is **pre-alpha**: sessions of one pane work, you can leave them and come back, and there's no release yet. On `main`:
 
-- `gomux new`, which starts the server for you and runs a session with your shell in this terminal;
-- sessions that keep running when you close the terminal, and `gomux ls` to see them;
-- `gomux kill-server` and `gomux --version`;
+- `gomux` and `gomux new`, which start the server for you and run a session with your shell in this terminal;
+- the prefix key, the backtick: `` ` `` then `d` detaches, and the session keeps running;
+- sessions that keep running when you close the terminal, `gomux ls` to see them, and `gomux attach` to get back in;
+- `gomux kill`, `gomux rename`, `gomux kill-server` and `gomux --version`;
 - underneath, a server on a private Unix socket, with PTYs and a terminal emulator per pane.
 
-Getting back into a session (`attach`), windows, splits and everything else are planned. Toward release v0.1.0, 7 of 17 features are done; the [roadmap](#roadmap) has the full picture.
+Windows, splits and everything else are planned. Toward release v0.1.0, 9 of 17 features are done; the [roadmap](#roadmap) has the full picture.
 
 ## Where to go next
 

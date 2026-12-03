@@ -1,6 +1,6 @@
 ---
 title: Quick start
-description: Run your first gomux session today, and what comes next.
+description: Run your first gomux session today, leave it and come back.
 group: Start here
 order: 4
 ---
@@ -13,28 +13,52 @@ From a clone of [the repository](https://github.com/R7rainz/gomux), with Go 1.27
 
 ```sh
 go install ./cmd/gomux
-gomux new            # or: gomux new api -c ~/code/api
+gomux                # the session main, created if it's missing
 ```
 
-`gomux new` starts the server if none is running, creates a session running your login shell, and turns this terminal into that session. You never run `gomux server` yourself.
+`gomux` starts the server if none is running, creates the session `main` running your login shell, and turns this terminal into that session. Run it again later and it shows `main` again. You never run `gomux server` yourself.
+
+For a session of its own, name it: `gomux new api -c ~/code/api`.
 
 - The session fills the window, on your terminal's alternate screen.
 - Type, paste and resize as usual. Ctrl+C, Ctrl+Z and Ctrl+\ go to the program in the pane, not to gomux.
 - Your terminal's own text selection keeps working, because gomux doesn't capture the mouse.
-- `-c` sets the directory; the default is the current one. Without a name, sessions are named `0`, `1`, and so on. Flags may come after the name.
+- With `gomux new`, `-c` sets the directory; the default is the current one. Without a name, sessions are named `0`, `1`, and so on. Flags may come after the name.
 
-## Leaving
+## Leaving and coming back
 
-- **When the shell exits,** gomux gives your terminal back as it was and prints `[exited]`. When a server's last session ends, the server stops too.
-- **When you close the terminal instead,** the session keeps running. From another terminal, `gomux ls` shows it:
+Press `` ` `` then `d` to detach. gomux gives your terminal back as it was and prints `[detached (from session main)]`. The session keeps running, with everything in it.
 
-  ```console
-  $ gomux ls
-  api   created 2026-12-02 09:41
-  ```
+```sh
+gomux ls             # the sessions, and which one a terminal shows
+gomux attach main    # show it here again, screen intact
+gomux attach         # no name: the session used last
+```
 
-- **There's no way back into it yet.** Reattaching comes with `gomux attach`, next. Until then, `gomux kill-server` ends it.
+Closing the terminal window works the same way: the session keeps running, and `gomux attach` brings it back. Full-screen apps such as nvim redraw at the new terminal's size.
+
+- **One terminal per session, for now.** Attaching from a second terminal moves the session there, and the first one prints `[detached (from session main)]`. Several terminals showing one session at once comes with phase 5.
+- **To type a backtick,** press it twice. `` ` `` then `Esc`, or any key with no action yet, cancels the prefix.
+- **When the shell exits,** gomux gives your terminal back and prints `[exited]`. When a server's last session ends, the server stops too.
 - **If the server goes away,** for example after `gomux kill-server` from another terminal, the attached terminal prints `[server exited]` and exits with status 1.
+
+How each ending prints, once your terminal is back:
+
+| Printed | Exit status |
+| --- | --- |
+| `[exited]` | 0 |
+| `[detached (from session NAME)]` | 0 |
+| `[server exited]` | 1 |
+| `[terminated]` | 1 |
+
+## Renaming and ending sessions
+
+```sh
+gomux rename main notes   # names are unique
+gomux kill notes          # ends the session and every program in it
+```
+
+`gomux kill` returns once every program in the session is gone. Killing the last session stops the server.
 
 Stopping the server hangs up every program in its panes, as closing a terminal window does. Programs started with `nohup` or `setsid` survive.
 
@@ -42,14 +66,21 @@ Stopping the server hangs up every program in its panes, as closing a terminal w
 
 | You see | It means |
 | --- | --- |
-| `this is a pane of the same server: sessions should be nested with care; unset GOMUX, or use --force` | You ran `gomux new` inside a gomux pane. `--force` nests it anyway. |
-| `new needs a terminal: stdin isn't one` | `gomux new` was run from a script or a pipe. It needs a real terminal. |
+| `this is a pane of the same server: sessions should be nested with care; unset GOMUX, or use --force` | You ran `gomux new` or `gomux attach` inside a gomux pane. `--force` nests it anyway. |
+| `…; unset GOMUX, or use gomux attach --force main` | The same, from plain `gomux`, which takes no flags. |
+| `gomux needs a terminal: stdin isn't one` | gomux was run from a script or a pipe. It needs a real terminal. `new` and `attach` say the same with their own name. |
+| `no server running on /path/to/default.sock` | `attach`, `kill`, `rename`, `ls` or `detach` found no server. They never start one. |
+| `no session named "api"` | No session has that name. `gomux ls` lists them. |
+| `no sessions` | `gomux attach` with no name, and nothing to attach to. |
+| `a session named "web" already exists` | `rename` or `new` to a name already in use. |
+| `session "api" is being killed` | You tried to attach to a session while `gomux kill` ends it. |
+| `detach works inside a gomux pane: GOMUX and GOMUX_PANE aren't set` | `gomux detach` outside a pane. Press `` ` `` then `d` instead, or close the terminal. |
 | `the server exited at start-up (exit status N); see ~/.local/state/gomux/server.log` | The server failed while starting. The reason is in its log. |
 | `the server didn't start within 5s; see …` | The server took too long to come up. The log says why. |
 | A protocol-mismatch message | A server from another gomux version is running. `gomux kill-server` stops it. |
 
-## Next: sessions
+## Next: windows and panes
 
-<Status is="planned" note="phase 3" />
+<Status is="planned" note="phase 4" />
 
-The sessions item adds `gomux attach <name>`, `detach` (the prefix key `` ` ``, then `d`), `kill`, `rename`, and plain `gomux`, which attaches to your default session and creates it if it's missing. That closes the loop: close the terminal, come back, and pick up where you left off.
+Today a session has one pane. Phase 4 adds windows and splits, by key or by mouse, and the status bar. Release v0.1.0 follows it. The [roadmap](#roadmap) has the order.
