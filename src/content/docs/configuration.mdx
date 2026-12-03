@@ -1,69 +1,198 @@
 ---
 title: Configuration
-description: The TOML config file, how it loads, and how keybindings will work.
+description: The config file, every setting in it, and how to change your keys.
 group: Coming later
-order: 1
+order: 2
 status: planned
 statusNote: phase 6
 ---
 
-## Zero config first
+## It's optional
 
-gomux is meant to work well with no config file at all. The file is for changing defaults, never for making things work. Every default lives in one Go struct, and `gomux config default` will print it, so the defaults document themselves.
+gomux works with no config file at all. The file only changes defaults, never makes things work.
 
-## Where it lives
+## Where it is
 
-`$XDG_CONFIG_HOME/gomux/config.toml`, usually `~/.config/gomux/config.toml`. That's the path on macOS too.
+`~/.config/gomux/config.toml`, or `$XDG_CONFIG_HOME/gomux/config.toml` if you set that variable. It's the same path on macOS.
 
-## How it loads
+To start one, write out the defaults, then delete every line you don't change:
 
-Later sources override earlier ones:
+```sh
+mkdir -p ~/.config/gomux
+gomux config default > ~/.config/gomux/config.toml
+```
+
+## The format
+
+The file is TOML: plain `[section]` headers and `key = value` lines, like Ghostty's config. In six lines:
+
+```toml
+# a comment
+[general]                    # starts a section
+default_session = "main"     # key = value, with text in quotes
+scrollback = 10000           # numbers are bare
+mouse = true                 # so are true and false
+
+[plugins]
+enabled = ["git", "sysmon"]  # lists go in brackets
+```
+
+## Every setting
+
+These are the design's defaults. Once the config item lands, these tables are rebuilt from what `gomux config default` prints.
+
+### General
+
+| Setting | Type | Default | Does |
+| --- | --- | --- | --- |
+| `shell` | text | `""` | The program new panes run. Empty uses `$SHELL`, or `/bin/sh` if that isn't usable. |
+| `default_session` | text | `"main"` | The session plain `gomux` attaches to, creating it if it's missing. |
+| `scrollback` | number | `10000` | Lines of history each pane keeps. |
+| `mouse` | true or false | `true` | Whether gomux uses the mouse. `false` gives it back to your terminal. |
+| `escape_delay` | duration | 10 ms | How long gomux waits after `Esc` to tell it apart from Alt with a key. How it's written, `"10ms"` or `10`, is still open. |
+
+### Appearance
+
+These style gomux's own borders, status bar and panels, never the colors of programs in your panes. Fonts belong to your terminal, so there's no font setting.
+
+| Setting | Type | Default | Does |
+| --- | --- | --- | --- |
+| `theme` | text | `"dark"` | The theme for gomux's own interface. |
+| `status_bar` | true or false | `true` | Show the status bar. |
+| `pane_borders` | true or false | `true` | Draw borders between panes. |
+| `rounded_corners` | true or false | `true` | Round the corners of borders and panels. |
+| `which_key` | true or false | `true` | Show the [which-key popup](#keys-the-which-key-popup) after the prefix. |
+| `which_key_delay` | duration | 300 ms | How long after the prefix the popup waits. 0 shows it at once. |
+| `hints` | true or false | `true` | Show the `` ` ? help `` hint in the status bar. |
+
+### Keybindings
+
+`prefix` is the key you press first; every other setting here is one action, bound to the key you press after the prefix. The [Keys and mouse](#keys) page explains each one.
+
+The names below are provisional: the config item decides whether they match the command palette's names, such as `pane.split-right`, so each action has one name everywhere.
+
+| Setting | Default | Action |
+| --- | --- | --- |
+| `prefix` | `` "`" `` | The prefix itself. |
+| `focus_left`, `focus_down`, `focus_up`, `focus_right` | `"h"`, `"j"`, `"k"`, `"l"` | Move to the next pane that way. |
+| `resize_left`, `resize_down`, `resize_up`, `resize_right` | `"H"`, `"J"`, `"K"`, `"L"` | Move the pane's border that way. |
+| `split_right` | `"v"` | Split, new pane on the right. |
+| `split_down` | `"s"` | Split, new pane below. |
+| `zoom_pane` | `"z"` | Zoom the pane, and back. |
+| `close_pane` | `"q"` | Close the pane. |
+| `new_window` | `"t"` | Open a new window. |
+| `next_window`, `previous_window` | `"n"`, `"p"` | Next or previous window. |
+| `window_1` … `window_9` | `"1"` … `"9"` | Go to that window. |
+| `rename_window` | `"r"` | Rename the window. |
+| `detach` | `"d"` | Detach from the session. |
+| `switch_session` | `"S"` | Switch to another session. |
+| `rename_session` | `"R"` | Rename the session. |
+| `command_palette` | `":"` | Open the command palette. |
+| `help` | `"?"` | Open the help screen. |
+| `scroll_mode` | `"["` | Enter scroll mode. |
+
+### Plugins
+
+| Setting | Type | Default | Does |
+| --- | --- | --- | --- |
+| `enabled` | list of text | Decided in phase 7 | The [built-in plugins](#plugins) to run: `"git"`, `"sysmon"`, `"docker"`, `"tasks"`. |
+
+Each plugin has its own section under `[plugins]`, starting with git's:
+
+| Setting | Type | Default | Does |
+| --- | --- | --- | --- |
+| `refresh_interval` in `[plugins.git]` | number | `10` | Seconds between checks of the branch and dirty state. |
+
+## Keys
+
+### How to write a key
+
+- **A character:** `"v"`, `"V"`, `":"`. Upper and lower case are different keys.
+- **A named key:** `"f12"`, `"space"`, `"enter"`, `"tab"`, `"esc"`, `"backspace"`, `"up"`, `"down"`, `"left"`, `"right"`.
+- **With modifiers:** `"ctrl-b"`, `"alt-h"`, `"shift-tab"`.
+
+### Change the prefix
+
+The default is one key, but any key works, a combination too:
+
+```toml
+[keybindings]
+prefix = "ctrl-b"   # tmux's prefix, for tmux habits
+```
+
+### Rebind, unbind, or use two keys
+
+```toml
+[keybindings]
+split_right = "|"          # rebind
+close_pane = ""            # unbind: no key closes a pane
+split_down = ["s", "-"]    # two keys for one action
+```
+
+### Keyboards where the backtick is awkward
+
+- **French AZERTY:** `"²"`, the same corner key.
+- **German:** `"f12"` or `"<"`.
+- **US-International:** the backtick is an accent key there, so pick another.
+
+## Checking it
+
+`gomux config check` reads the file and reports problems without starting anything.
+
+- **An invalid value,** such as a wrong type, a key name gomux doesn't know or a shell that doesn't exist, is an error that names the file and line. At start-up the command stops with that error. On reload, the previous config stays active and the error is shown.
+- **An unknown setting** only warns, in the status bar, so an older gomux can still read a newer file.
+
+## Reloading
+
+`gomux reload` applies keys, appearance and plugins to everything that's running. Running panes aren't touched: a new `shell` applies only to new panes.
+
+Settings load in this order, later ones winning:
 
 1. the built-in defaults;
 2. your config file;
 3. a project's `.gomux.toml`, for its workspace, panes, tasks and plugins only;
 4. command-line flags.
 
-- **Unknown keys** produce a warning that names the key, shown in the status bar and never fatal, so an older gomux can still read a newer config.
-- **Invalid values,** such as a wrong type, an unknown key name or a shell that doesn't exist, are errors with the file and line. At start-up the command fails with that error. On reload, the previous config stays active and the error is shown.
-- **`gomux reload`** applies keybindings, appearance and plugin settings. Running panes aren't touched; a new shell applies only to new panes.
-- **`gomux config check`** validates the file without starting anything.
+## Recipes
 
-## Keybindings
+**tmux's prefix:**
 
-Keybindings map **command IDs**, the same IDs the command palette uses, to keys. Keys are written like `ctrl-space`, `alt-h`, `shift-tab`, `f5`, or a single character.
+```toml
+[keybindings]
+prefix = "ctrl-b"
+```
 
-The default prefix is still an open decision. The proposal is `ctrl-space`, but macOS uses that key to switch input sources when more than one is enabled, and editors use it for completion. The alternatives are `ctrl-a` and `ctrl-b`. Whatever wins, the docs will show how to change it.
+**A French keyboard:**
 
-## A sample
+```toml
+[keybindings]
+prefix = "²"
+```
 
-The design's sample config. `theme` styles gomux's own chrome, not the colors of programs in panes. Fonts belong to your terminal, so there's no font setting.
+**The mouse off:**
 
 ```toml
 [general]
-shell = ""               # empty: use $SHELL
-default_session = "main"
-scrollback = 10000
-mouse = true
+mouse = false
+```
 
+**A light theme:**
+
+```toml
 [appearance]
-theme = "dark"
-status_bar = true
-pane_borders = true
-rounded_corners = true
+theme = "light"
+```
 
-[keybindings]
-prefix = "ctrl-space"
-split_right = "|"
-split_down = "-"
-close_pane = "x"
-next_window = "l"
-previous_window = "h"
-command_palette = "p"
+**git and sysmon in the status bar:**
 
+```toml
 [plugins]
 enabled = ["git", "sysmon"]
 
 [plugins.git]
 refresh_interval = 10
 ```
+
+## Project files
+
+A project's own `.gomux.toml` sets its panes and commands, and asks before it runs anything. It has its own page: [Project workspaces](#workspaces).
