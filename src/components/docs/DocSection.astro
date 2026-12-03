@@ -1,20 +1,17 @@
 ---
 /**
  * One doc on the long docs page: its title, what it covers, whether it's built
- * yet, then its text. The doc's own headings move one level down, under its
- * title, and their ids get the doc's id in front, so "Packages" in two docs
- * stays two anchors (#architecture-packages, #contributing-packages).
+ * yet, then its text, with its headings nested under its title (lib/nest.ts).
  */
 import Status from "../Status.astro";
 import type { Doc } from "../../lib/docs";
+import { nestHeadings } from "../../lib/nest";
 
 interface Props {
   doc: Doc;
 }
 const { doc } = Astro.props;
-const html = (await Astro.slots.render("default"))
-  .replace(/(<h[23]\b[^>]*?\sid=")/g, (open) => `${open}${doc.id}-`)
-  .replace(/<(\/?)h([23])(?=[\s>])/g, (_, slash, level) => `<${slash}h${Number(level) + 1}`);
+const html = nestHeadings(await Astro.slots.render("default"), doc.id);
 ---
 
 <section class="doc" id={doc.id}>
