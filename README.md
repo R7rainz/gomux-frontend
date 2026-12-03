@@ -33,8 +33,9 @@ src/
   pages/docs/[slug].astro  old /docs/<id>/ links, sent on to their section of that page
   layouts/                 BaseLayout (head, header, footer, motion) and DocsLayout (sidebar, page)
   components/landing/      one component per landing-page chapter or part; Depth is the 3D layer's host
-  scripts/depth/           the 3D layer: index (renderer, frame loop), view (page-to-scene geometry),
-                           paint (textures from the tokens), and one file per scene
+  scripts/depth/           the 3D layer: index (renderer, camera, frame loop), world (the space the page
+                           travels through), pane (the solid pane and its screens), view (page-to-scene
+                           geometry), paint (textures from the tokens), and one file per chapter scene
   components/docs/         DocSection (one doc on the page) and the tables the docs embed
   components/              shared pieces: Logo, Status, CopyCommand, CommandPalette, ProofTerminals,
                            SiteHeader, SiteFooter
@@ -65,4 +66,4 @@ Every internal link goes through `href()` in `src/lib/url.ts`, so it follows `SI
 
 ## Design
 
-The site is quiet and precise: dark on the landing page, and light on warm cream paper for the docs, whatever the system prefers, with green kept for what is live. Headings are set in Gloock, text in Onest and terminal screens in OpenMono (built on Iosevka), all under the SIL Open Font License. Sizes and spacing come from a short set of tokens. The terminals share one muted ANSI theme; in the comparison they replay real recorded runs. Behind the landing page, one faint 3D layer (three.js) draws a scene for each chapter: a window of panes behind the hero, the sessions as plates, a pane of 80 × 24 cells, the client and server as layers, and the roadmap as a road. It loads after the page, draws only while something moves, and is left out on phones, with reduced motion and in the docs, where flat fallbacks show. At the foot of the page, a train with its windows lit crosses a night valley. Motion uses one easing curve, reveals each section's heading once, and stops for anyone who prefers less of it. `DESIGN.md` records the system.
+The site is quiet and precise: dark on the landing page, and light on warm cream paper for the docs, whatever the system prefers, with green kept for what is live. Headings are set in Gloock, text in Onest and terminal screens in OpenMono (built on Iosevka), all under the SIL Open Font License. Sizes and spacing come from a short set of tokens. The terminals share one muted ANSI theme; in the comparison they replay real recorded runs. Behind the landing page, one 3D layer (three.js) is a single space the page travels through as you scroll: a window of panes behind the hero that parts to let you in, sessions running in windows down either side, and the server holding them at the far end. Each chapter has its place along the way, and some carry their own scene beside the text: the sessions, the client and server as layers, and the roadmap as a road. Headings come in from that depth too. It loads after the page, draws only while something moves, and is left out on phones, with reduced motion and in the docs, where flat fallbacks show. At the foot of the page, a train with its windows lit crosses a night valley. Motion uses one easing curve, reveals each section's heading once, and stops for anyone who prefers less of it. `DESIGN.md` records the system.

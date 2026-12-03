@@ -62,7 +62,7 @@ The tokens live in `src/styles/global.css`; this file says how they are meant to
 
 ## Principles
 
-- **Quiet and precise.** Neutral tones, hairline borders, no glows or gradients that call attention to themselves. Depth comes from spacing and from one faint 3D layer behind the landing page, never from decoration on the content.
+- **Quiet and precise.** Neutral tones, hairline borders, no glows or gradients that call attention to themselves. Depth comes from spacing and from the one 3D space behind the landing page, never from decoration on the content.
 - **Typography carries the page.** Gloock for headings and sub-headings (`.subhead`), Onest for everything you read, OpenMono only inside terminals and commands.
 - **Green means live.** The accent marks what is running or shipped now: the attached session in the demo, the current section in the docs, a passing request. It is not a brand colour for buttons or links.
 - **Every claim can be checked.** Each landing section carries one real artefact (a terminal, a table, a timeline). The comparison terminals replay recorded runs, and say where every line comes from.
@@ -94,24 +94,26 @@ All docs read as one long page (`/docs/`), in the sidebar's order. Each doc is a
 ## Motion
 
 - One curve (`--ease`, an ease-out) and three durations: `--fast` 180ms for hovers, `--mid` 380ms for state, `--slow` 900ms for entrances.
-- Each section's heading reveals once as it scrolls in; nothing else does. The comparison terminals type their sessions once when first seen, with a button to play them again.
+- Each section's heading reveals once as it scrolls in. On screens 48rem and wider, with motion allowed and in browsers with scroll-driven animations, headings and the blocks marked `data-reveal` travel through depth instead (`global.css`): each comes from far off and slightly blurred as it scrolls in, is sharp by the time it is read, and passes towards you once it is under the header. They use the 3D camera's perspective (`--focal`), and the headline's two lines come out of the depth on arrival. The comparison terminals type their sessions once when first seen, with a button to play them again.
 - The landing page scrolls with Lenis, kept on purpose for its smoothness. Pages cross-fade with view transitions.
-- **One scroll pattern, the pin:** in How it works the stack holds still beside the three stations while they pass. Nothing else pins or scrubs.
+- **Scroll drives two things.** The pin: in How it works the stack holds still beside the three stations while they pass. And the travel through depth: the 3D camera and, on wide screens, the headings. Nothing else pins or scrubs.
 - `prefers-reduced-motion` turns all of it off: no smooth scroll, no reveals, no 3D, terminals show the finished session, and the train parks mid-valley.
 
 ## The 3D layer
 
-The maintainer asked for 3D behind the landing page on 3 December 2026, with the theme kept (`PRODUCT.md`). It is one fixed WebGL canvas behind the content (`Depth.astro`, `src/scripts/depth/`), with three.js pinned to an exact version.
+The maintainer asked for 3D behind the landing page on 3 December 2026, with the theme kept, and the same evening chose one continuous space (`PRODUCT.md`). It is one fixed WebGL canvas behind the content (`Depth.astro`, `src/scripts/depth/`), with three.js pinned to an exact version.
 
-- **Each scene shows something true, beside or behind the text it belongs to,** anchored to an empty `.scene-slot` in the page's own layout:
-  - the hero: a window of five panes laid back like a floor, which sinks away as you scroll;
-  - Why: the demo's three sessions (api, web, notes) as plates that part, each still running;
-  - A pane is your terminal: one pane of 80 × 24 cells, with a prompt in its first row, coming towards you;
+- **One space the page travels through** (`world.ts`). Each chapter has a place along one axis; as you read, the camera lingers, and as a chapter ends it glides on to the next place.
+  - The hero stands in front of a gomux window of five panes and a status bar. As you scroll, its panes part and turn aside, and you pass through.
+  - Beyond it, sessions keep running in windows down either side, turned in towards you.
+  - At the far end stands the server, listing its sessions as `gomux ls` would, with its sessions around it. As the page ends, the space falls dark and the valley is left on its own.
+- **The chapters' scenes** stay beside their text, anchored to an empty `.scene-slot` in the layout, and ride with the camera:
+  - Why: the demo's three sessions (api, web, notes) as their windows, stacked, parting as you read;
   - How it works: your terminal, the client and the server as three layers, the one being read lifting forward;
   - Where it stands: the phases as tiles on a road, shipped ones in green, the phase being read nearest.
-- **Drawn like the page:** hairlines, the page's greys, mono labels and the one green for running or shipped. Textures are painted from the tokens at start, so a token change reaches the scenes. No glow, no lighting, no bloom.
-- **Faint:** the hero plane sits at about a fifth of full strength, masked away from the headline and actions; the other scenes stay beside the text, never under it.
-- **Cheap:** it loads after the page (`load`, then a dynamic import), caps the pixel ratio at 1.5, and draws only when something moves: a scroll, a resize, or a layer easing into place. Parked, it draws nothing.
+- **One material** (`pane.ts`): a thin dark slab with a hairline edge, its glass front showing a screen painted from the tokens (gomux's own status bar: the session in green, then its windows). The only light is a soft, dim room light (three.js's `RoomEnvironment`), so edges and glass catch a little of it as the camera moves. Screens are dim, more so behind the headline. No glow, no bloom.
+- **The pointer** moves the camera a little round the page's plane, and the headings lean the other way, a little less, so the space shows its depth.
+- **Cheap:** it loads after the page (`load`, then a dynamic import), caps the pixel ratio at 1.5, fogs out what is far, and draws only when something moves: a scroll, a resize, the pointer, or a scene easing into place. Parked, it draws nothing.
 - **Who gets it:** screens 48rem and wider, without reduced motion or Save-Data, with WebGL. Everyone else gets the flat page: the hero keeps its faint text backdrop, and the How it works stack is a still (`public/how-it-works-stack.webp`, captured from the 3D scene; re-capture it if that scene changes). The docs have no 3D.
 
 ## Illustration
@@ -120,7 +122,7 @@ The only drawing is at the foot of the landing page: a night valley in the page'
 
 ## Hallmark
 
-The site is checked with Hallmark as an audit. Its stamp is the first lines of `global.css`, with these standing waivers: 80 (the valley), 24b (the site's older off-scale paddings), 26b (the palette's list items have no pressed or disabled state), 39b (compact 36–40px header controls) and 59 (the session demo sits right under the hero). Gate 34 reports each layout alone; both import `global.css`, which clips `html` and `body`.
+The site is checked with Hallmark as an audit. Its stamp is the first lines of `global.css`, with these standing waivers: 80 (the valley), 24b (the site's older off-scale paddings), 26b (the palette's list items have no pressed or disabled state), 39b (compact 36–40px header controls) and 59 (the session demo sits right under the hero). Gate 34 reports each layout alone; both import `global.css`, which clips `html` and `body`. F8 (two scroll patterns on one page) is answered: the travel through depth was asked for, and the window still splits in A pane is your terminal.
 
 ## Wording
 
