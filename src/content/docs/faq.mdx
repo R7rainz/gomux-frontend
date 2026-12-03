@@ -7,11 +7,11 @@ order: 3
 
 ## Why not just use tmux?
 
-Use tmux wherever it fits: on servers, over SSH, and anywhere your config and muscle memory already live. gomux is for your own machine, where work is organized by project and you'd rather not write a config file first. It isn't compatible with tmux's config or keybindings, on purpose. [gomux and other tools](../comparison/) compares it with tmux, zellij, herdr and your terminal's own splits.
+Use tmux wherever it fits: on servers, over SSH, and anywhere your config and muscle memory already live. gomux is for your own machine, where work is organized by project and you'd rather not write a config file first. It isn't compatible with tmux's config or keybindings, on purpose. [gomux and other tools](#comparison) compares it with tmux, zellij, herdr and your terminal's own splits.
 
 ## Can I use it today?
 
-You can try it: from a clone, `go install ./cmd/gomux`, then `gomux new` gives you a session running your shell. It isn't a daily tool yet, though. There's no way back into a session after you close its terminal until `attach` lands, and no windows or splits until phase 4. Release v0.1.0 comes after windows and panes. The [quick start](../quick-start/) and the [roadmap](../roadmap/) have the details.
+You can try it: from a clone, `go install ./cmd/gomux`, then `gomux new` gives you a session running your shell. It isn't a daily tool yet, though. There's no way back into a session after you close its terminal until `attach` lands, and no windows or splits until phase 4. Release v0.1.0 comes after windows and panes. The [quick start](#quick-start) and the [roadmap](#roadmap) have the details.
 
 ## Does it work over SSH?
 
@@ -19,7 +19,7 @@ Yes, if gomux is installed on the remote machine. But remote use doesn't drive i
 
 ## Does it sandbox anything?
 
-No. A pane runs your shell, as you, with your environment. gomux protects the socket from other users, and your keyboard from what programs print, and that's all. See the [security model](../security/).
+No. A pane runs your shell, as you, with your environment. gomux protects the socket from other users, and your keyboard from what programs print, and that's all. See the [security model](#security).
 
 ## Will my programs survive if the server stops?
 
@@ -31,7 +31,7 @@ Any. gomux runs whatever shell you use and never depends on its syntax. sh, dash
 
 ## Why does a pane say TERM=xterm-256color?
 
-Because the pane's emulator implements xterm's features, not those of your terminal. Advertising your terminal's name would make programs use features the pane can't show. It's listed as a [known gap](../known-gaps/).
+Because the pane's emulator implements xterm's features, not those of your terminal. Advertising your terminal's name would make programs use features the pane can't show. It's listed as a [known gap](#known-gaps).
 
 ## Windows?
 

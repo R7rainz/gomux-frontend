@@ -26,7 +26,7 @@ On your own machine, work comes in projects: an API with its server, its tests a
 
 ## A pane is your terminal
 
-A pane runs your shell, as you, with your environment and working directory. Nothing is isolated: gomux is not a sandbox. It is still a layer, like tmux. The server owns each pane's PTY and emulator, and that's what lets work survive a closed window. Every place a pane behaves differently from your bare terminal is treated as a gap to close. They're all listed in [Known gaps and caveats](../known-gaps/).
+A pane runs your shell, as you, with your environment and working directory. Nothing is isolated: gomux is not a sandbox. It is still a layer, like tmux. The server owns each pane's PTY and emulator, and that's what lets work survive a closed window. Every place a pane behaves differently from your bare terminal is treated as a gap to close. They're all listed in [Known gaps and caveats](#known-gaps).
 
 ## The workflows it's designed for
 
@@ -45,10 +45,10 @@ gomux is **pre-alpha**: a single pane works, and there's no release yet. On `mai
 - `gomux kill-server` and `gomux --version`;
 - underneath, a server on a private Unix socket, with PTYs and a terminal emulator per pane.
 
-Getting back into a session (`attach`), windows, splits and everything else are planned. Toward release v0.1.0, 7 of 17 features are done; the [roadmap](../roadmap/) has the full picture.
+Getting back into a session (`attach`), windows, splits and everything else are planned. Toward release v0.1.0, 7 of 17 features are done; the [roadmap](#roadmap) has the full picture.
 
 ## Where to go next
 
-- [Install](../install/) builds gomux from source.
-- [Quick start](../quick-start/) shows what you can run today.
-- [How it works](../architecture/) explains the server, the clients and the protocol.
+- [Install](#install) builds gomux from source.
+- [Quick start](#quick-start) shows what you can run today.
+- [How it works](#architecture) explains the server, the clients and the protocol.

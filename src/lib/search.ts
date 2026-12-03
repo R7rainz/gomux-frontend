@@ -1,5 +1,5 @@
 import { render } from "astro:content";
-import { docHref, getDocs } from "./docs";
+import { docHref, getDocs, sectionHref } from "./docs";
 import { href } from "./url";
 import { repo } from "../data/project";
 
@@ -39,7 +39,7 @@ async function build(): Promise<SearchItem[]> {
     items.push({ group: "Docs", title: doc.data.title, detail: doc.data.description, url: docHref(doc) });
     const { headings } = await render(doc);
     for (const h of headings.filter((h) => h.depth === 2)) {
-      items.push({ group: "Section", title: h.text, detail: doc.data.title, url: `${docHref(doc)}#${h.slug}` });
+      items.push({ group: "Section", title: h.text, detail: doc.data.title, url: sectionHref(doc, h.slug) });
     }
   }
   return items;

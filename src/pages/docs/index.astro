@@ -1,0 +1,65 @@
+---
+import { render } from "astro:content";
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import DocSection from "../../components/docs/DocSection.astro";
+import { getDocs } from "../../lib/docs";
+import { asOf, siteRepo } from "../../data/project";
+
+const docs = await Promise.all(
+  (await getDocs()).map(async (doc) => {
+    const { Content, headings } = await render(doc);
+    return { doc, Content, headings, sections: headings.filter((h) => h.depth === 2) };
+  }),
+);
+
+// Every anchor on the page is either a doc's id or one of its headings' ids with the doc's id in front.
+const ids = docs.flatMap(({ doc, headings }) => [doc.id, ...headings.map((h) => `${doc.id}-${h.slug}`)]);
+const twice = ids.filter((id, i) => ids.indexOf(id) !== i);
+if (twice.length > 0) throw new Error(`the docs page would have these anchors twice: ${twice.join(", ")}`);
+---
+
+<DocsLayout docs={docs}>
+  <header class="intro">
+    <h1>Documentation</h1>
+    <p>
+      Everything about gomux, top to bottom: what it is, how to use it, how it's built and what comes next. Status as
+      of {asOf}.
+    </p>
+  </header>
+  {
+    docs.map(({ doc, Content }) => (
+      <DocSection doc={doc}>
+        <Content />
+      </DocSection>
+    ))
+  }
+  <p class="source">
+    <a href={`${siteRepo}/tree/main/src/content/docs`}>The source of these docs is on GitHub</a>. Each part is one
+    file there.
+  </p>
+</DocsLayout>
+
+<style>
+  .intro {
+    margin-bottom: var(--space-block);
+    padding-bottom: var(--space-block);
+    border-bottom: 1px solid var(--line);
+  }
+  .intro p {
+    margin-top: 16px;
+    max-width: 35rem;
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+    color: var(--text-2);
+  }
+  .source {
+    margin-top: var(--space-block);
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-meta);
+    color: var(--text-3);
+  }
+  .source a {
+    color: var(--text-2);
+  }
+</style>

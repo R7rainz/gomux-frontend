@@ -12,8 +12,6 @@ export default defineConfig({
   base,
   integrations: [mdx()],
   devToolbar: { enabled: false },
-  // Astro doesn't add the base to a redirect's target, so it's added here.
-  redirects: { "/docs": `${base.replace(/\/$/, "")}/docs/introduction/` },
   markdown: {
     shikiConfig: { theme: "github-dark-dimmed" },
   },

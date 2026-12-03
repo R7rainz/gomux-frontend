@@ -1,25 +1,35 @@
 ---
-import { render } from "astro:content";
-import DocsLayout from "../../layouts/DocsLayout.astro";
-import { getDocs, type Doc } from "../../lib/docs";
+/**
+ * The docs used to be one page each, at /docs/<id>/. Those links still work: each
+ * old page sends you to its section of the long page, keeping the heading you
+ * linked to (/docs/architecture/#packages → /docs/#architecture-packages).
+ */
+import { getDocs } from "../../lib/docs";
+import { href } from "../../lib/url";
 
 export async function getStaticPaths() {
-  const docs = await getDocs();
-  return docs.map((doc, i) => ({
-    params: { slug: doc.id },
-    props: { doc, prev: docs[i - 1], next: docs[i + 1] },
-  }));
+  return (await getDocs()).map((doc) => ({ params: { slug: doc.id } }));
 }
 
-interface Props {
-  doc: Doc;
-  prev?: Doc;
-  next?: Doc;
-}
-const { doc, prev, next } = Astro.props;
-const { Content, headings } = await render(doc);
+const { slug } = Astro.params;
+const docs = href("/docs/");
+const target = `${docs}#${slug}`;
 ---
 
-<DocsLayout doc={doc} headings={headings} prev={prev} next={next}>
-  <Content />
-</DocsLayout>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>gomux docs</title>
+    <script is:inline define:vars={{ slug, docs }}>
+      const heading = location.hash.slice(1);
+      location.replace(`${docs}#${heading ? `${slug}-${heading}` : slug}`);
+    </script>
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+  </head>
+  <body>
+    <p>The docs are one page now: <a href={target}>go to this part of it</a>.</p>
+  </body>
+</html>

@@ -4,8 +4,9 @@ import { href } from "./url";
 
 export type Doc = CollectionEntry<"docs">;
 
-/** Every page lives at /docs/<id>/, so relative links between pages always work. */
-export const docHref = (doc: Doc) => href(`/docs/${doc.id}/`);
+/** The docs are one long page: each doc is a section on it, and its headings are anchors under that. */
+export const docHref = (doc: Doc) => href(`/docs/#${doc.id}`);
+export const sectionHref = (doc: Doc, slug: string) => href(`/docs/#${doc.id}-${slug}`);
 
 /** All doc pages in reading order: by group, then by order inside the group. */
 export async function getDocs(): Promise<Doc[]> {

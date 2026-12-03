@@ -1,0 +1,141 @@
+---
+/**
+ * One doc on the long docs page: its title, what it covers, whether it's built
+ * yet, then its text. The doc's own headings move one level down, under its
+ * title, and their ids get the doc's id in front, so "Packages" in two docs
+ * stays two anchors (#architecture-packages, #contributing-packages).
+ */
+import Status from "../Status.astro";
+import type { Doc } from "../../lib/docs";
+
+interface Props {
+  doc: Doc;
+}
+const { doc } = Astro.props;
+const html = (await Astro.slots.render("default"))
+  .replace(/(<h[23]\b[^>]*?\sid=")/g, (open) => `${open}${doc.id}-`)
+  .replace(/<(\/?)h([23])(?=[\s>])/g, (_, slash, level) => `<${slash}h${Number(level) + 1}`);
+---
+
+<section class="doc" id={doc.id}>
+  <h2>{doc.data.title}</h2>
+  <p class="lede">{doc.data.description}</p>
+  {
+    doc.data.status && (
+      <p class="notice">
+        <Status is={doc.data.status} note={doc.data.statusNote} />
+        <span>
+          {doc.data.status === "planned"
+            ? "Nothing in this part is built yet. It describes the agreed design, which may still change."
+            : "This is built on a branch and waiting to merge."}
+        </span>
+      </p>
+    )
+  }
+  <div class="content" set:html={html} />
+</section>
+
+<style>
+  .doc {
+    scroll-margin-top: 80px;
+  }
+  .doc + .doc {
+    margin-top: var(--space-block);
+    padding-top: var(--space-block);
+    border-top: 1px solid var(--line);
+  }
+  .lede {
+    margin-top: 12px;
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+    color: var(--text-2);
+  }
+  .notice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    align-items: baseline;
+    margin-top: 24px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-2);
+    font-size: var(--fs-small);
+    color: var(--text-2);
+  }
+  .content {
+    margin-top: 32px;
+    font-size: var(--fs-read);
+    line-height: 1.75;
+  }
+
+  /* the Markdown inside the doc */
+  .content :global(h3) {
+    margin: 48px 0 12px;
+    font-family: var(--serif);
+    font-size: var(--fs-title);
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    scroll-margin-top: 96px;
+  }
+  .content :global(h3:first-child) {
+    margin-top: 0;
+  }
+  .content :global(h4) {
+    margin: 32px 0 8px;
+    font-size: var(--fs-read);
+    font-weight: 600;
+    scroll-margin-top: 96px;
+  }
+  .content :global(:is(p, ul, ol, dl, pre, .table-scroll, .astro-code, table, blockquote)) {
+    margin: 0 0 18px;
+  }
+  .content :global(:is(ul, ol)) {
+    padding-left: 1.3em;
+  }
+  .content :global(li + li) {
+    margin-top: 6px;
+  }
+  .content :global(li::marker) {
+    color: var(--text-3);
+  }
+  .content :global(li > :is(ul, ol)) {
+    margin: 6px 0 0;
+  }
+  /* Wide tables scroll sideways instead of widening the page; on phones they stack (global.css). */
+  .content :global(table) {
+    display: block;
+    overflow-x: auto;
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    scrollbar-width: thin;
+  }
+  .content :global(td code) {
+    white-space: nowrap;
+  }
+  .content :global(blockquote) {
+    padding: 14px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-2);
+  }
+  .content :global(blockquote p:last-child) {
+    margin-bottom: 0;
+  }
+  /* a status on its own line, under a heading */
+  .content > :global(.status) {
+    display: flex;
+    margin: -4px 0 14px;
+  }
+  .content :global(a) {
+    color: var(--text);
+    text-decoration-color: color-mix(in srgb, var(--text) 30%, transparent);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--fast) var(--ease);
+  }
+  .content :global(a:hover) {
+    text-decoration-color: var(--accent);
+  }
+</style>
