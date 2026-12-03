@@ -44,9 +44,7 @@ const data = JSON.stringify(items).replace(/</g, "\\u003c");
     border-radius: 14px;
     background: var(--panel);
     color: var(--text);
-    box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.04) inset,
-      0 30px 80px -30px rgba(0, 0, 0, 0.6);
+    box-shadow: var(--shadow);
     overflow: hidden;
   }
   .palette[open] {
@@ -62,9 +60,7 @@ const data = JSON.stringify(items).replace(/</g, "\\u003c");
     }
   }
   .palette::backdrop {
-    background: rgba(8, 9, 11, 0.5);
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
+    background: var(--scrim);
   }
   .field {
     display: flex;

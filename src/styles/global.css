@@ -88,6 +88,7 @@
   --screen-dim: var(--t-dim);
   --screen-line: rgba(255, 255, 255, 0.08);
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 30px 80px -30px rgba(0, 0, 0, 0.7);
+  --scrim: rgba(8, 9, 11, 0.6);
 }
 
 /* Light: the docs, always, on warm paper that is easy to read for long. */
@@ -110,6 +111,7 @@
   --screen-dim: var(--t-dim);
   --screen-line: rgba(255, 255, 255, 0.08);
   --shadow: 0 1px 2px rgba(40, 32, 16, 0.05), 0 18px 40px -24px rgba(40, 32, 16, 0.2);
+  --scrim: rgba(40, 32, 16, 0.28);
 }
 
 /* ---------- base ---------- */
