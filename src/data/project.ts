@@ -11,7 +11,7 @@ export const repo = "https://github.com/R7rainz/gomux";
 /** This website. */
 export const siteRepo = "https://github.com/R7rainz/gomux-frontend";
 export const blob = `${repo}/blob/main`;
-export const asOf = "2 December 2026";
+export const asOf = "3 December 2026";
 export const goVersion = "1.27.3";
 
 /**
@@ -197,6 +197,7 @@ export const phases: Phase[] = [
       { id: "011", title: "x/vt v0.1.1, 4× faster output", status: "shipped" },
       { id: "012", title: "gomux new, autostart, the client", status: "shipped" },
       { id: "013", title: "Typing characters made of several code points", status: "shipped" },
+      { id: "014", title: "A lighter client, drawn with ultraviolet", status: "shipped" },
     ],
   },
   {
@@ -302,7 +303,8 @@ export type Alternative = {
 
 /**
  * Honest comparisons. Only claims we can stand behind: herdr's details come
- * from brief 012, which read its source (e8d7d97).
+ * from brief 012, which read its source (e8d7d97). tmux's defaults were checked
+ * against tmux 3.8, which turns the mouse on and copies to the clipboard by default.
  */
 export const alternatives: Alternative[] = [
   {
@@ -316,8 +318,7 @@ export const alternatives: Alternative[] = [
     ],
     gomux: [
       "Built for your own machine, around projects: a checked-in `.gomux.toml` and `gomux open .` bring up a project's panes.",
-      "Comfortable with no config: mouse, clipboard and visible keybinding hints from the first run.",
-      "One searchable command palette for every action.",
+      "Visible keybinding hints and one searchable command palette for every action, from the first run.",
       "A different split of work: tmux's server draws straight to your terminal, while gomux's server sends screens and a thin client draws them.",
       "No tmux config or keybinding compatibility, on purpose.",
     ],

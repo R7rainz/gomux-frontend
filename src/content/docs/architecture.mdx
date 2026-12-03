@@ -17,7 +17,7 @@ When a session-creating command finds no server, it takes the start-up lock, rem
 your terminal
    ▲ │    screens, drawn  ·  keys, paste, size
    │ ▼
-gomux client         Bubble Tea v2, thin and disposable
+gomux client         ultraviolet, thin and disposable
    ▲ │    pane.screen, at most 60/s
    │ │    input.key · input.paste · client.resize
    │ ▼
@@ -37,7 +37,7 @@ each pane            a PTY and an x/vt emulator,
 | `internal/sock` | The Unix socket: private directory checks, stale sockets, peer credentials. |
 | `internal/server` | The event loop, sessions and panes, and each client's connection. |
 | `internal/term` | A PTY and its process, and the terminal emulator for each pane, including key encoding. |
-| `internal/client` | Dialing the server, starting it when needed, and the Bubble Tea interface that draws the pane. |
+| `internal/client` | Dialing the server, starting it when needed, and the interface that draws the pane, with ultraviolet. |
 | `internal/config` | Paths today; defaults, TOML loading and validation later. |
 | `internal/testutil` | Helpers shared by tests only. |
 
@@ -47,7 +47,7 @@ Dependencies point one way: the client never imports the server or the terminal 
 
 Each pane's output goes into a terminal emulator inside the server: [`charmbracelet/x/vt`](https://github.com/charmbracelet/x/tree/main/vt). Clients never parse pane output. A reattaching client needs the current screen, and several clients must see the same one, so the screen has to live where the program does.
 
-After each change, the server sends attached clients the **whole screen**: lines of styled text runs, plus the cursor. A pane sends at most about 60 screens a second. Changes in between collapse into one, so `cat bigfile` can't flood the socket, typing still echoes at once, and an idle pane costs nothing, because there's no timer. The client composes the screen with Bubble Tea and Lipgloss, and only the cells that changed are written to your terminal.
+After each change, the server sends attached clients the **whole screen**: lines of styled text runs, plus the cursor. A pane sends at most about 60 screens a second. Changes in between collapse into one, so `cat bigfile` can't flood the socket, typing still echoes at once, and an idle pane costs nothing, because there's no timer. The client composes the screen with [ultraviolet](https://github.com/charmbracelet/ultraviolet), the library under Bubble Tea, and only the cells that changed are written to your terminal. It draws only when a screen arrives, so an idle client uses no CPU.
 
 ## Input travels as events
 
@@ -98,7 +98,7 @@ Error codes are `version_mismatch`, `unknown_type`, `bad_request` and `failed`.
 | --- | --- |
 | PTYs | `creack/pty` |
 | Terminal emulation | `charmbracelet/x/vt` |
-| Client interface | Bubble Tea v2 and Lipgloss v2 |
+| Client interface | `charmbracelet/ultraviolet` |
 | Peer credentials | `golang.org/x/sys` |
 | Config <Status is="planned" /> | `BurntSushi/toml` |
 | System stats <Status is="planned" /> | `shirou/gopsutil`, for the sysmon plugin only |

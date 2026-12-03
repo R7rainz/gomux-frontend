@@ -37,7 +37,7 @@ Measured as physical footprint and resident size, with a normal build:
 | The client, showing btop | 16.5 MB |
 | The client, after a flood of output | about 11 MB footprint |
 
-The client spends about 50 ms of CPU every 10 seconds while idle, because its interface library redraws on a 60-frames-a-second timer. A proposed lighter client (brief 014, awaiting approval) would remove that and roughly halve its memory.
+These figures are from before item 014. Its client, drawn with ultraviolet instead of Bubble Tea, uses no CPU while idle (Bubble Tea redrew on a 60-frames-a-second timer, about 50 ms of CPU every 10 seconds), and measured 9 MB idle and 14 MB showing btop at 200×50.
 
 ## Still to check
 
