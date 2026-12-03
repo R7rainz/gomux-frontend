@@ -25,7 +25,8 @@ import { facts } from "../../data/project";
   .facts > div {
     padding: 22px 20px 22px 0;
   }
-  .facts > div + div {
+  /* :not() rather than "+ div", so the per-row resets below can override it. */
+  .facts > div:not(:first-child) {
     padding-left: 20px;
     border-left: 1px solid var(--line);
   }

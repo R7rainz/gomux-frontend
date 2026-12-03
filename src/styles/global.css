@@ -24,7 +24,7 @@
 
   /* The terminal theme every screen on the site uses: muted, like a well-set terminal. */
   --t-fg: #d9dbe0;
-  --t-dim: #6c707a;
+  --t-dim: #80848e;
   --t-blue: #8db4ea;
   --t-green: #95cc9f;
   --t-yellow: #e3c88e;
@@ -53,7 +53,7 @@
   --line-strong: rgba(255, 255, 255, 0.15);
   --text: #ededef;
   --text-2: #a0a1a8;
-  --text-3: #74757c;
+  --text-3: #84858c;
   --accent: #8fcf9b;
   --on-accent: #0c0d0f;
   --code-bg: rgba(255, 255, 255, 0.07);
@@ -75,7 +75,7 @@
   --line-strong: #d4d4d0;
   --text: #17181b;
   --text-2: #55575e;
-  --text-3: #85878d;
+  --text-3: #6e7076;
   --accent: #2e7a46;
   --on-accent: #ffffff;
   --code-bg: #f1f1ef;
@@ -95,7 +95,7 @@
     --line-strong: rgba(255, 255, 255, 0.15);
     --text: #ededef;
     --text-2: #a0a1a8;
-    --text-3: #74757c;
+    --text-3: #84858c;
     --accent: #8fcf9b;
     --on-accent: #0c0d0f;
     --code-bg: rgba(255, 255, 255, 0.07);
@@ -114,6 +114,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+  scrollbar-color: var(--line-strong) transparent;
   scroll-padding-top: 88px;
   background: var(--bg);
 }
@@ -127,7 +129,7 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::selection {
