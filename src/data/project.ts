@@ -50,7 +50,7 @@ export const promises: {
   {
     id: "projects",
     title: "A session for each project",
-    body: "`gomux open .` reads the project's checked-in `.gomux.toml`, brings up its panes and commands, and reattaches if it's already running.",
+    body: "`gomux open .` reads the project’s checked-in `.gomux.toml`, brings up its panes and commands, and reattaches if it’s already running.",
     status: "planned",
     note: "phase 6",
   },
@@ -81,7 +81,7 @@ export const promises: {
 export const gaps: { gap: string; notice: string; closedBy: string }[] = [
   {
     gap: "Terminal identity",
-    notice: "Panes see `TERM=xterm-256color`, not your terminal's own, because the emulator implements xterm's features.",
+    notice: "Panes see `TERM=xterm-256color`, not your terminal’s own, because the emulator implements xterm’s features.",
     closedBy: "By design, for now",
   },
   {
@@ -97,7 +97,7 @@ export const gaps: { gap: string; notice: string; closedBy: string }[] = [
   {
     gap: "Alt with an emoji",
     notice: "Without the kitty keyboard protocol, ESC followed at once by a character of several code points (Alt+👍🏽, or Escape just before an emoji) loses both.",
-    closedBy: "Upstream, in ultraviolet's decoder",
+    closedBy: "Upstream, in ultraviolet’s decoder",
   },
   {
     gap: "Scrollback and search",
@@ -106,12 +106,12 @@ export const gaps: { gap: string; notice: string; closedBy: string }[] = [
   },
   {
     gap: "Mouse",
-    notice: "Not captured yet, so your terminal's own text selection keeps working.",
+    notice: "Not captured yet, so your terminal’s own text selection keeps working.",
     closedBy: "Phase 4",
   },
   {
     gap: "Images",
-    notice: "Sixel and kitty graphics don't pass through.",
+    notice: "Sixel and kitty graphics don’t pass through.",
     closedBy: "A non-goal",
   },
 ];
@@ -255,14 +255,14 @@ export const commands: { usage: string; does: string; status: Status; since?: st
   { usage: "gomux new [name] [-c dir] [--force]", does: "Create a session running your login shell and show it in this terminal. Starts the server if none is running.", status: "shipped", since: "012" },
   { usage: "gomux ls", does: "List sessions: name, creation time, and whether a client shows it.", status: "shipped", since: "004, 009" },
   { usage: "gomux attach <name>", does: "Show a running session in this terminal.", status: "planned", since: "sessions item" },
-  { usage: "gomux detach", does: "Inside a pane: detach the clients of that pane's session. Prefix then d is the usual way.", status: "planned", since: "sessions item" },
+  { usage: "gomux detach", does: "Inside a pane: detach the clients of that pane’s session. Prefix then d is the usual way.", status: "planned", since: "sessions item" },
   { usage: "gomux kill <name>", does: "End a session and every program in it.", status: "planned", since: "sessions item" },
   { usage: "gomux rename <old> <new>", does: "Rename a session.", status: "planned", since: "sessions item" },
   { usage: "gomux open [dir]", does: "Create or attach the project session for a directory, from its .gomux.toml.", status: "planned", since: "phase 6" },
   { usage: "gomux reload", does: "Reload the config.", status: "planned", since: "phase 6" },
   { usage: "gomux config check", does: "Validate the config without starting anything.", status: "planned", since: "phase 6" },
   { usage: "gomux config default", does: "Print the default config.", status: "planned", since: "phase 6" },
-  { usage: "gomux kill-server", does: "Stop the server and every session. Returns once every pane's processes are gone.", status: "shipped", since: "004" },
+  { usage: "gomux kill-server", does: "Stop the server and every session. Returns once every pane’s processes are gone.", status: "shipped", since: "004" },
   { usage: "gomux server", does: "Hidden: run the server. Users never need it: `gomux new` starts it.", status: "shipped", since: "004" },
   { usage: "gomux --version", does: "Print the binary and protocol versions.", status: "shipped", since: "004" },
 ];
@@ -282,15 +282,15 @@ export const audience = {
   for: [
     "You work on your own Mac or Linux machine, on several projects at once.",
     "Each project has things that should keep running: a dev server, a test watcher, logs, an editor.",
-    "You've lost a shell by closing the wrong window, or meant to learn tmux and never got its config right.",
-    "You'd like a project's panes and commands checked into its repo, next to the code.",
-    "You want it to work well before you've written a line of config.",
+    "You’ve lost a shell by closing the wrong window, or meant to learn tmux and never got its config right.",
+    "You’d like a project’s panes and commands checked into its repo, next to the code.",
+    "You want it to work well before you’ve written a line of config.",
   ],
   elsewhere: [
     "You need it today. gomux has no release yet; tmux and zellij are ready now.",
     "Your work lives on remote servers over SSH, where tmux is already installed.",
     "You rely on a tmux config, its keybindings, or iTerm2's tmux integration.",
-    "You're on native Windows. WSL counts as Linux and is fine.",
+    "You’re on native Windows. WSL counts as Linux and is fine.",
     "You want images in panes, such as sixel or kitty graphics.",
   ],
 };
@@ -312,16 +312,16 @@ export const alternatives: Alternative[] = [
   {
     id: "tmux",
     name: "tmux",
-    what: "The standard terminal multiplexer, written in C. It's on nearly every server, and it's how most people keep work alive over SSH.",
+    what: "The standard terminal multiplexer, written in C. It’s on nearly every server, and it’s how most people keep work alive over SSH.",
     pickIt: [
-      "You work on remote machines, where it's already installed.",
-      "You have a config and muscle memory you're happy with.",
+      "You work on remote machines, where it’s already installed.",
+      "You have a config and muscle memory you’re happy with.",
       "You need something mature and proven today.",
     ],
     gomux: [
-      "Built for your own machine, around projects: a checked-in `.gomux.toml` and `gomux open .` bring up a project's panes.",
+      "Built for your own machine, around projects: a checked-in `.gomux.toml` and `gomux open .` bring up a project’s panes.",
       "Visible keybinding hints and one searchable command palette for every action, from the first run.",
-      "A different split of work: tmux's server draws straight to your terminal, while gomux's server sends screens and a thin client draws them.",
+      "A different split of work: tmux’s server draws straight to your terminal, while gomux’s server sends screens and a thin client draws them.",
       "No tmux config or keybinding compatibility, on purpose.",
     ],
   },
@@ -336,7 +336,7 @@ export const alternatives: Alternative[] = [
     ],
     gomux: [
       "Smaller on purpose: a few built-in plugins that call the tools you already have, like `git` and `docker`, rather than a plugin platform.",
-      "A project's file asks before it runs anything: a cloned repo's commands need your approval first, and again whenever they change.",
+      "A project’s file asks before it runs anything: a cloned repo’s commands need your approval first, and again whenever they change.",
       "A pane aims to be indistinguishable from your bare terminal, and every known difference is listed as a bug.",
     ],
   },
@@ -351,16 +351,16 @@ export const alternatives: Alternative[] = [
     gomux: [
       "General purpose: built around projects and their commands, not agents.",
       "Close in design: both have a thin client that draws, and send your keys to the server as events. gomux borrowed details from it, such as which outer-terminal variables to remove from panes.",
-      "Pure Go with no cgo, where herdr embeds Ghostty's terminal emulator, written in Zig.",
+      "Pure Go with no cgo, where herdr embeds Ghostty’s terminal emulator, written in Zig.",
     ],
   },
   {
     id: "splits",
-    name: "Your terminal's splits",
+    name: "Your terminal’s splits",
     what: "Ghostty, kitty, WezTerm and iTerm2 all split windows and open tabs on their own.",
     pickIt: [
-      "You only need splits, and it's fine if closing the app ends the shells.",
-      "You'd rather have no layer between you and your terminal.",
+      "You only need splits, and it’s fine if closing the app ends the shells.",
+      "You’d rather have no layer between you and your terminal.",
       "Your terminal has its own multiplexing server, as WezTerm does, and it covers what you need.",
     ],
     gomux: [

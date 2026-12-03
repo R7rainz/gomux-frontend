@@ -4,12 +4,12 @@ import { blob } from "../../data/project";
 const notes = [
   {
     title: "The server runs the emulators",
-    text: "A reattaching client needs the current screen, and several clients must see the same thing. So each pane's emulator lives in the server, and clients receive whole styled screens.",
+    text: "A reattaching client needs the current screen, and several clients must see the same thing. So each pane’s emulator lives in the server, and clients receive whole styled screens.",
     source: { label: "Project plan, §6.7", url: `${blob}/CLAUDE.md#67-rendering-and-input` },
   },
   {
     title: "Input travels as events",
-    text: "Your terminal encodes keys by its own modes, not the app's. gomux sends key events and lets the pane's emulator encode them the way vim, fish or htop asked for.",
+    text: "Your terminal encodes keys by its own modes, not the app’s. gomux sends key events and lets the pane’s emulator encode them the way vim, fish or htop asked for.",
     source: { label: "Brief 002, the prototype spike", url: `${blob}/docs/briefs/002-prototype-single-pane.md` },
   },
   {
