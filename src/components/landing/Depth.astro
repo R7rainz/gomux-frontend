@@ -1,7 +1,8 @@
 ---
 /**
  * The landing page's 3D layer: a canvas fixed behind the content
- * (scripts/depth.ts). It runs on screens 48rem wide or more, with motion
+ * (scripts/depth/), with a scene for each chapter placed in the page's
+ * .scene-slot boxes. It runs on screens 48rem wide or more, with motion
  * allowed and Save-Data off, and loads after the page has. Everywhere else,
  * and without JavaScript or WebGL, the hero's flat backdrop stands in.
  */
@@ -11,10 +12,9 @@
 
 <script>
   const host = document.querySelector<HTMLElement>(".depth");
-  const hero = document.querySelector<HTMLElement>(".hero");
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-  if (host && hero && !saveData && matchMedia("(min-width: 48rem) and (prefers-reduced-motion: no-preference)").matches) {
-    const go = () => import("../../scripts/depth").then(({ start }) => start(host, hero));
+  if (host && !saveData && matchMedia("(min-width: 48rem) and (prefers-reduced-motion: no-preference)").matches) {
+    const go = () => import("../../scripts/depth").then(({ start }) => start(host));
     if (document.readyState === "complete") go();
     else addEventListener("load", go, { once: true });
   }
