@@ -9,6 +9,7 @@ import { tokens } from "./paint";
 import { FOV, SPAN, type Kit, type View } from "./view";
 import { hero } from "./hero";
 import { sessions } from "./sessions";
+import { cells } from "./cells";
 
 /** Starts the layer in `host`. Returns false when WebGL isn't available, leaving the page's flat fallbacks. */
 export async function start(host: HTMLElement): Promise<boolean> {
@@ -27,7 +28,7 @@ export async function start(host: HTMLElement): Promise<boolean> {
   const fog = new Fog(new Color(t.bg), 1, 2);
   scene.fog = fog;
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 200);
-  const parts = [hero, sessions].map((make) => make(kit)).filter((p) => p !== null);
+  const parts = [hero, sessions, cells].map((make) => make(kit)).filter((p) => p !== null);
   for (const part of parts) scene.add(part.object);
 
   const view: View = { now: 0, vw: 1, vh: 1, ppu: 1, scrollY: 0 };
