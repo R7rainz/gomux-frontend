@@ -1,8 +1,8 @@
 ---
 /**
  * The page shell shared by the landing page and the docs. `theme` is "dark"
- * for the landing page and "auto" for the docs (light, or dark when the system
- * is). `smooth` turns on eased scrolling, used on the landing page only.
+ * for the landing page and "light" for the docs, which stay light whatever the
+ * system prefers. `smooth` turns on eased scrolling, used on the landing page only.
  */
 import "@fontsource/gloock";
 import "@fontsource-variable/onest";
@@ -16,7 +16,7 @@ import { href } from "../lib/url";
 interface Props {
   title: string;
   description: string;
-  theme: "dark" | "auto";
+  theme: "dark" | "light";
   current?: "home" | "docs";
   smooth?: boolean;
 }
@@ -30,8 +30,7 @@ const { title, description, theme, current, smooth = false } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0c0d0f" media={theme === "dark" ? undefined : "(prefers-color-scheme: dark)"} />
-    {theme === "auto" && <meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)" />}
+    <meta name="theme-color" content={theme === "dark" ? "#0c0d0f" : "#f8f5ee"} />
     <link rel="icon" href={href("/favicon.svg")} type="image/svg+xml" />
     <link rel="preload" href={openMono} as="font" type="font/woff2" crossorigin />
     <script is:inline>document.documentElement.classList.add("js");</script>

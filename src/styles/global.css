@@ -68,7 +68,7 @@
   --slow: 900ms;
 }
 
-/* Dark: the landing page, and the docs when the system is dark. */
+/* Dark: the landing page. */
 [data-theme="dark"] {
   color-scheme: dark;
   --bg: #0c0d0f;
@@ -90,44 +90,26 @@
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 30px 80px -30px rgba(0, 0, 0, 0.7);
 }
 
-/* Light: the docs. */
-[data-theme="auto"] {
-  color-scheme: light dark;
-  --bg: #fcfcfb;
-  --bg-2: #f6f6f4;
-  --panel: #ffffff;
-  --panel-2: #f3f3f1;
-  --line: #e9e9e6;
-  --line-strong: #d4d4d0;
-  --text: #17181b;
-  --text-2: #55575e;
-  --text-3: #6e7076;
+/* Light: the docs, always, on warm paper that is easy to read for long. */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f8f5ee;
+  --bg-2: #f1ede3;
+  --panel: #fbf9f4;
+  --panel-2: #efeadf;
+  --line: #e6e0d3;
+  --line-strong: #d3ccbc;
+  --text: #1d1b17;
+  --text-2: #57534b;
+  --text-3: #6f6a60;
   --accent: #2e7a46;
   --on-accent: #ffffff;
-  --code-bg: #f1f1ef;
+  --code-bg: #efe9dc;
   --screen: #111215;
   --screen-text: var(--t-fg);
   --screen-dim: var(--t-dim);
   --screen-line: rgba(255, 255, 255, 0.08);
-  --shadow: 0 1px 2px rgba(20, 20, 24, 0.04), 0 18px 40px -24px rgba(20, 20, 24, 0.18);
-}
-@media (prefers-color-scheme: dark) {
-  [data-theme="auto"] {
-    --bg: #0c0d0f;
-    --bg-2: #111215;
-    --panel: #16171a;
-    --panel-2: #1d1e22;
-    --line: rgba(255, 255, 255, 0.075);
-    --line-strong: rgba(255, 255, 255, 0.15);
-    --text: #ededef;
-    --text-2: #a0a1a8;
-    --text-3: #84858c;
-    --accent: #8fcf9b;
-    --on-accent: #0c0d0f;
-    --code-bg: rgba(255, 255, 255, 0.07);
-    --screen: #0a0b0d;
-    --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 30px 80px -30px rgba(0, 0, 0, 0.7);
-  }
+  --shadow: 0 1px 2px rgba(40, 32, 16, 0.05), 0 18px 40px -24px rgba(40, 32, 16, 0.2);
 }
 
 /* ---------- base ---------- */
