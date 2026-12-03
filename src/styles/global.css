@@ -133,9 +133,9 @@ html {
   background: var(--bg);
 }
 
+/* No background of its own: html paints the page, so the landing page's 3D layer (Depth.astro) can sit between them. */
 body {
   margin: 0;
-  background: var(--bg);
   color: var(--text);
   font: 400 var(--fs-body)/1.65 var(--sans);
   font-synthesis: none;
