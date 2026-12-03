@@ -119,12 +119,12 @@ export const measurements: { what: string; value: string; detail: string; source
   {
     what: "1M lines (45 MB) of output through gomux",
     value: "0.88 s",
-    detail: "bare tmux: 0.89 s · tested by hand",
+    detail: "bare tmux: 0.89 s; tested by hand",
   },
   {
     what: "Server CPU while idle, over 10 s",
     value: "0",
-    detail: "no timers fire when nothing changes · tested by hand",
+    detail: "tested by hand: no timers fire when nothing changes",
   },
   {
     what: "100 MB of scrolling output through a pane",

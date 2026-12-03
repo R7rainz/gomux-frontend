@@ -7,7 +7,7 @@ import { href } from "../../lib/url";
 <section class="section" id="measured" aria-labelledby="measured-title">
   <div class="wrap measured">
     <div class="intro" data-reveal>
-      <h2 id="measured-title">Measured, not assumed</h2>
+      <h2 id="measured-title">Measured</h2>
       <p>
         Every work item ends with numbers from real hardware, written into its brief, and each step is tried by hand.
         These are from the briefs and from the pass made on {asOf}.
@@ -16,16 +16,17 @@ import { href } from "../../lib/url";
     </div>
     <dl class="table">
       {
-        measurements.map((m, i) => (
-          <div class="row" data-reveal style={`--i: ${Math.min(i, 3)}`}>
+        measurements.map((m) => (
+          <div class="row">
             <dt>{m.what}</dt>
             <dd class="value">{m.value}</dd>
             <dd class="detail">
               {m.detail}
               {m.source && (
                 <>
-                  {" · "}
+                  {" ("}
                   <a href={`${blob}/${m.source.path}`}>{m.source.label}</a>
+                  {")"}
                 </>
               )}
             </dd>
@@ -39,8 +40,8 @@ import { href } from "../../lib/url";
 <style>
   .measured {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(36px, 6vw, 96px);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--col-gap);
     align-items: start;
   }
   .intro {
@@ -49,8 +50,8 @@ import { href } from "../../lib/url";
   }
   .intro p {
     max-width: 30rem;
-    margin-top: 22px;
-    font-size: 1.0625rem;
+    margin-top: 16px;
+    font-size: var(--fs-lead);
     color: var(--text-2);
   }
   .intro a {
@@ -66,7 +67,7 @@ import { href } from "../../lib/url";
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
     gap: 4px 24px;
-    padding-block: 22px;
+    padding-block: 20px;
     border-bottom: 1px solid var(--line);
   }
   dt {
@@ -77,15 +78,15 @@ import { href } from "../../lib/url";
     align-self: center;
     margin: 0;
     font-family: var(--serif);
-    font-size: clamp(1.9rem, 1.6rem + 0.9vw, 2.4rem);
+    font-size: var(--fs-h2);
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
     font-variant-numeric: lining-nums tabular-nums;
     text-align: right;
   }
   .detail {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: var(--fs-small);
     color: var(--text-3);
   }
   .detail a {
