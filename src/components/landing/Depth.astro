@@ -1,8 +1,8 @@
 ---
 /**
  * The landing page's 3D layer: a canvas fixed behind the content
- * (scripts/depth/), with a scene for each chapter placed in the page's
- * .scene-slot boxes. It runs on screens 48rem wide or more, with motion
+ * (scripts/depth/), showing one space the page travels through, with the
+ * chapters' own scenes placed in the page's .scene-slot boxes. It runs on screens 48rem wide or more, with motion
  * allowed and Save-Data off, and loads after the page has. Everywhere else,
  * and without JavaScript or WebGL, the hero's flat backdrop stands in.
  */
@@ -21,22 +21,22 @@
 </script>
 
 <style>
-  /* Behind everything in main (body has no background of its own), with a calm hole for the headline. */
+  /* Behind everything in main (body has no background of its own). */
   .depth {
-    --hole: 1;
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    mask-image: radial-gradient(
-      ellipse 44% 40% at 50% 60%,
-      transparent calc(40% * var(--hole)),
-      var(--opaque) calc(100% * var(--hole))
-    );
   }
   .depth :global(canvas) {
     display: block;
     width: 100%;
     height: 100%;
+    animation: appear 1.4s var(--ease) both;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
   }
 </style>

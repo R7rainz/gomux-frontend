@@ -2,19 +2,20 @@
  * What every scene in the 3D layer shares: how the page maps onto the scene,
  * and the easing it moves with.
  */
-import type { Object3D } from "three";
+import type { Object3D, Texture } from "three";
 import type { Tokens } from "./paint";
 
-export const FOV = 30;
+export const FOV = 40;
 /** World units across the screen's width on the z = 0 plane. */
 export const SPAN = 14.72;
 
 /** One frame's facts about the page. ppu: CSS pixels per world unit on the z = 0 plane. */
 export type View = { now: number; vw: number; vh: number; ppu: number; scrollY: number };
-/** busy: still moving on its own, so draw another frame. hole: how open the hero's calm hole is. */
-export type Pose = { busy: boolean; hole?: number };
+/** busy: still moving on its own, so draw another frame. */
+export type Pose = { busy: boolean };
 export type Part = { object: Object3D; pose(view: View): Pose };
-export type Kit = { t: Tokens; anisotropy: number };
+/** env: the soft room light the solid things reflect. */
+export type Kit = { t: Tokens; anisotropy: number; env: Texture | null };
 
 export const clamp = (x: number) => Math.min(1, Math.max(0, x));
 export const easeOut = (x: number) => 1 - (1 - clamp(x)) ** 4;
