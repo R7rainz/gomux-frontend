@@ -19,6 +19,10 @@ if (twice.length > 0) throw new Error(`the docs page would have these anchors tw
 ---
 
 <DocsLayout docs={docs}>
+  {/* drop the "?moved" an old /docs/<id>/ link arrives with ([slug].astro) */}
+  <script is:inline>
+    if (location.search === "?moved") history.replaceState(null, "", location.pathname + location.hash);
+  </script>
   <header class="intro">
     <h1>Documentation</h1>
     <p>

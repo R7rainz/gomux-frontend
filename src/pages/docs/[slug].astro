@@ -3,6 +3,9 @@
  * The docs used to be one page each, at /docs/<id>/. Those links still work: each
  * old page sends you to its section of the long page, keeping the heading you
  * linked to (/docs/architecture/#packages → /docs/#architecture-packages).
+ *
+ * "?moved" keeps the target clear of a redirect the old site left in browser caches:
+ * it sent /docs/ to /docs/introduction/, which sent it back, forever.
  */
 import { getDocs } from "../../lib/docs";
 import { href } from "../../lib/url";
@@ -12,7 +15,7 @@ export async function getStaticPaths() {
 }
 
 const { slug } = Astro.params;
-const docs = href("/docs/");
+const docs = href("/docs/?moved");
 const target = `${docs}#${slug}`;
 ---
 
