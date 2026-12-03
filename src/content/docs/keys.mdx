@@ -1,0 +1,126 @@
+---
+title: Keys and mouse
+description: Every default key and mouse action, and how to look them up without leaving gomux.
+group: Coming later
+order: 1
+status: planned
+statusNote: the sessions item and phase 4
+---
+
+import Status from "../../components/Status.astro";
+
+## The prefix
+
+Press the prefix, then one more key for the action. The prefix is the backtick, `` ` ``, the key left of `1`. So `` ` `` then `d` detaches.
+
+- Press it twice to type a real backtick.
+- `Esc` cancels it.
+- It waits for your next key as long as you like, as tmux's does.
+- The keys after it follow Neovim: `h` `j` `k` `l` move between panes, `v` and `s` split.
+
+Every key can be changed in the [config file](#configuration-keys), the prefix too. The mouse does the same jobs, so you never need a key you haven't learned yet.
+
+### Why the backtick
+
+- It's one unshifted key in the corner every typist reaches, and it's rare in commands today, since shells prefer `$(…)`.
+- Every terminal sends it, over SSH and inside tmux too, with no special support.
+- GNU screen users have used it as their escape key for decades.
+
+Command (⌘) can't be the prefix. Terminal.app, iTerm2, tmux and SSH never pass it to programs, and ⌘ with a letter belongs to your terminal app: copy, paste, new tab, close and quit. On Linux, the Super key opens the desktop's launcher.
+
+If the backtick is awkward on your keyboard, see [keyboards where it's awkward](#configuration-keyboards-where-the-backtick-is-awkward).
+
+## Panes
+
+<Status is="planned" note="phase 4" />
+
+Press `` ` ``, then:
+
+| Key | Does |
+| --- | --- |
+| `h` `j` `k` `l` | Move to the pane left, below, above or right. |
+| `H` `J` `K` `L` | Move the pane's border left, down, up or right. Keep pressing for a moment without the prefix. |
+| `v` | Split, with the new pane on the right, like Neovim's `:vsplit`. |
+| `s` | Split, with the new pane below, like `:split`. |
+| `z` | Zoom the pane to the whole window, and back. |
+| `q` | Close the pane. |
+
+## Windows
+
+<Status is="planned" note="phase 4" />
+
+| Key | Does |
+| --- | --- |
+| `t` | New window, like a Neovim tab. |
+| `n` / `p` | Next or previous window. |
+| `1` … `9` | Go to window 1 … 9. |
+| `r` | Rename the window. |
+
+## Sessions
+
+<Status is="planned" note="the sessions item" />
+
+| Key | Does |
+| --- | --- |
+| `d` | Detach. The session keeps running. |
+| `S` | Switch to another session, from a list. |
+| `R` | Rename the session. |
+
+## Everything else
+
+| Key | Does | Arrives |
+| --- | --- | --- |
+| `:` | The command palette: every action, searchable, like Neovim's command line. | Phase 7 |
+| `?` | The help screen, with every key. | Phase 4 (proposed) |
+| `[` | Scroll mode: `j` and `k`, `Ctrl-d` and `Ctrl-u`, `g` and `G`, `/` to search, `v` to select, `y` to copy. | Phase 5 |
+| `` ` `` | Type a backtick. | The sessions item |
+| `Esc` | Cancel the prefix. | The sessions item |
+
+## Mouse
+
+<Status is="planned" note="phase 4" />
+
+Mouse and keyboard are equals: moving around, splitting, resizing and switching all work with either.
+
+| Do | Result | Arrives |
+| --- | --- | --- |
+| Click a pane | Focus it. | Phase 4 |
+| Drag a border | Resize the panes on both sides. | Phase 4 |
+| Scroll the wheel | Scroll the pane's history. Programs that use the mouse, such as vim, less and htop, get the wheel instead. | Phase 4, history in phase 5 |
+| Click a window in the status bar | Switch to it. | Phase 4 |
+| Click `+` in the status bar | Open a new window. | Phase 4 |
+| Drag over text | Select it and copy it to the clipboard. | Phase 5, with scroll mode |
+| Shift-drag | Your terminal's own selection, in most terminals. iTerm2 uses Option-drag. | Phase 4 |
+| Right-click a pane | A small menu: split right, split down, zoom, close. | Proposed, not decided |
+
+To give the mouse back to your terminal, set `mouse = false` under `[general]` in the [config file](#configuration-general).
+
+## Finding keys inside gomux
+
+<Status is="planned" note="phase 4, proposed" />
+
+You can look up every key without leaving gomux, in two places. Both read the same table gomux uses to handle keys, so they show **your** keys, after any change in the config file.
+
+### The which-key popup
+
+Press `` ` `` and wait a moment, 300 ms by default. A panel opens at the bottom, above the status bar, listing every key you can press next, grouped into Panes, Windows, Sessions and Other, each with a short label such as `v  split right`.
+
+- If you press the key quickly, the panel never shows, so it doesn't slow down anyone who knows the keys.
+- Press a key to run its action, or click an entry. `Esc`, the prefix again, or a click outside cancels.
+- In a small terminal it shows what fits, plus `? all keys`.
+- Scroll mode has its own keys, and the same panel lists them when you enter it.
+
+### The help screen
+
+`` ` `` then `?` opens a panel the size of the window, drawn over your panes. Programs keep running behind it.
+
+| Section | Holds |
+| --- | --- |
+| **Keys** | Every key as configured now, grouped as in the popup, and searchable. |
+| **Mouse** | Every mouse action. |
+| **Config** | Which file is loaded (or "none: defaults"), any warnings or errors with their line numbers, and how to change a key. |
+| **About** | The version, the protocol, the socket path, and where to find these docs. |
+
+`j` and `k` or the arrows scroll, `Tab` moves to the next section, `/` searches, and `q` or `Esc` closes it. With the mouse, the wheel scrolls and clicking a section's name opens it.
+
+The right end of the status bar shows a small hint, `` ` ? help ``, that opens the screen when clicked. The popup, its delay and the hint can each be turned off in the [config file](#configuration-appearance).
