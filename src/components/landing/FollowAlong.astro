@@ -40,13 +40,13 @@ const lights = [236, 612, 626, 1130, 1146].map((x) => ({ x, y: near(x) + 5 }));
 
   <div class="valley" aria-hidden="true">
     <svg viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice">
-      <path d={ridge(far)} fill="#141519"></path>
-      <path d={ridge(near)} fill="#111215"></path>
+      <path d={ridge(far)} fill="var(--valley-far)"></path>
+      <path d={ridge(near)} fill="var(--valley-near)"></path>
       <g fill="var(--lamp)" opacity="0.6">
         {lights.map((l) => <circle cx={l.x} cy={l.y.toFixed(1)} r="1.6" />)}
       </g>
-      <path d="M0 236 C240 222 520 230 760 224 S1180 216 1440 222" fill="none" stroke="#08090a" stroke-width="2"></path>
-      <path d="M0 240 C240 226 520 234 760 228 S1180 220 1440 226 V300 H0Z" fill="#0e0f11"></path>
+      <path d="M0 236 C240 222 520 230 760 224 S1180 216 1440 222" fill="none" stroke="var(--valley-track)" stroke-width="2"></path>
+      <path d="M0 240 C240 226 520 234 760 228 S1180 220 1440 226 V300 H0Z" fill="var(--valley-ground)"></path>
     </svg>
     <div class="train">
       {
@@ -65,36 +65,28 @@ const lights = [236, 612, 626, 1130, 1146].map((x) => ({ x, y: near(x) + 5 }));
 
 <style>
   .follow {
-    --lamp: #ecd9a6;
     position: relative;
-    padding-top: clamp(110px, 14vw, 190px);
+    padding-top: clamp(80px, 9vw, 128px);
     border-top: 1px solid var(--line);
     overflow: hidden;
-  }
-  .follow::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(45% 60% at 50% 70%, rgba(255, 255, 255, 0.05), transparent 70%);
-    pointer-events: none;
   }
   .words {
     position: relative;
     text-align: center;
   }
   h2 {
-    font-size: clamp(2.6rem, 1.8rem + 3.2vw, 4.4rem);
-    letter-spacing: -0.028em;
+    font-size: var(--fs-display);
+    letter-spacing: -0.02em;
   }
   p {
     max-width: 32rem;
-    margin: 22px auto 0;
+    margin: 16px auto 0;
     color: var(--text-2);
-    font-size: 1.0625rem;
+    font-size: var(--fs-lead);
   }
   .actions {
     justify-content: center;
-    margin-top: 36px;
+    margin-top: 32px;
   }
   .valley {
     position: relative;
@@ -121,7 +113,7 @@ const lights = [236, 612, 626, 1130, 1146].map((x) => ({ x, y: near(x) + 5 }));
     gap: 5px;
     padding: 4px 7px 5px;
     border-radius: 4px 4px 2px 2px;
-    background: #08090b;
+    background: var(--train);
   }
   .car i {
     width: 7px;

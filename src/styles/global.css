@@ -32,6 +32,14 @@
   --t-magenta: #c6a5ea;
   --t-cyan: #8ccfd6;
 
+  /* The night valley at the foot of the landing page. */
+  --valley-far: #141519;
+  --valley-near: #111215;
+  --valley-ground: #0e0f11;
+  --valley-track: #08090a;
+  --train: #08090b;
+  --lamp: #ecd9a6;
+
   /* Type: one scale for everything outside the terminals, which keep their own sizes. */
   --fs-display: clamp(2.75rem, 1.6rem + 3.6vw, 4.5rem);
   --fs-h2: clamp(2rem, 1.55rem + 1.5vw, 2.75rem);
