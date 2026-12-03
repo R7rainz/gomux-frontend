@@ -1,6 +1,6 @@
 ---
 /** Numbers from the briefs and from testing by hand, each with where it came from. */
-import { asOf, blob, measurements } from "../../data/project";
+import { blob, measurements, testedOn } from "../../data/project";
 import { href } from "../../lib/url";
 ---
 
@@ -10,7 +10,7 @@ import { href } from "../../lib/url";
       <h2 id="measured-title">Measured</h2>
       <p>
         Every work item ends with numbers from real hardware, written into its brief, and each step is tried by hand.
-        These are from the briefs and from the pass made on {asOf}.
+        These are from the briefs and from the pass made on {testedOn}.
       </p>
       <p><a href={href("/docs/tested/")}>Everything that was tested by hand</a></p>
     </div>

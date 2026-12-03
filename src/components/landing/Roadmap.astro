@@ -1,8 +1,7 @@
 ---
 /**
- * Where it stands: the phases down a thin timeline, solid through the ones
- * that shipped and faint through the ones ahead. The current phase lists its
- * work items.
+ * Where it stands: the progress to the first release beside the phases, one
+ * row each. The phase under way lists its work items.
  */
 import Status from "../Status.astro";
 import { asOf, phases, release } from "../../data/project";
@@ -17,61 +16,68 @@ const total = release.features.length;
     <div class="section-head" data-reveal>
       <h2 id="status-title">Where it stands</h2>
       <p>
-        Pre-alpha, as of {asOf}: thirteen work items are merged, and a single pane works with <code>gomux new</code>.
-        Release {release.version} follows phase 4.
+        As of {asOf}, fourteen work items are merged, and a single pane works with <code>gomux new</code>. Release{" "}
+        {release.version} follows phase 4.
       </p>
     </div>
 
-    <div class="progress" data-reveal>
-      <div class="meter" role="meter" aria-valuemin="0" aria-valuemax={total} aria-valuenow={done} aria-label={`Progress to ${release.version}`}>
-        <span style={`width: ${(done / total) * 100}%`}></span>
+    <div class="board">
+      <div class="progress">
+        <div class="meter" role="meter" aria-valuemin="0" aria-valuemax={total} aria-valuenow={done} aria-label={`Progress to ${release.version}`}>
+          <span style={`width: ${(done / total) * 100}%`}></span>
+        </div>
+        <p><strong>{done} of {total}</strong> features toward {release.version}, the first release for daily use.</p>
       </div>
-      <p><strong>{done} of {total}</strong> features toward {release.version}, the first release for daily use.</p>
-    </div>
 
-    <ol class="line">
-      {
-        phases.map((phase) => (
-          <li class:list={["stop", phase.status]} data-reveal>
-            <span class="station" aria-hidden="true" />
-            <div class="body">
-              <div class="head">
-                <h3>
-                  <span class="n">{phase.n === "—" ? "" : phase.n}</span>
-                  {phase.title}
-                </h3>
-                <Status is={phase.status} />
+      <ol class="line">
+        {
+          phases.map((phase) => (
+            <li class:list={["stop", phase.status]}>
+              <div class="body">
+                <div class="head">
+                  <h3>
+                    <span class="n">{phase.n === "—" ? "" : phase.n}</span>
+                    {phase.title}
+                  </h3>
+                  <Status is={phase.status} />
+                </div>
+                <p set:html={inline(phase.summary)} />
+                {phase.release && <p class="release">Then release {phase.release}.</p>}
+                {phase.status === "underway" && phase.items && (
+                  <ul class="items">
+                    {phase.items.map((item) => (
+                      <li class:list={[item.status]}>
+                        <span set:html={inline(item.title)} />
+                        <Status is={item.status} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
-              <p set:html={inline(phase.summary)} />
-              {phase.release && <p class="release">Then release {phase.release}.</p>}
-              {phase.status === "underway" && phase.items && (
-                <ul class="items">
-                  {phase.items.map((item) => (
-                    <li class:list={[item.status]}>
-                      <span set:html={inline(item.title)} />
-                      <Status is={item.status} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </li>
-        ))
-      }
-    </ol>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
   </div>
 </section>
 
 <style>
-  .progress {
+  .board {
     display: grid;
-    gap: 14px;
-    max-width: 52rem;
-    margin-bottom: clamp(48px, 6vw, 72px);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--col-gap);
+    align-items: start;
+  }
+  .progress {
+    position: sticky;
+    top: 120px;
+    display: grid;
+    gap: 12px;
   }
   .meter {
     height: 4px;
-    border-radius: 999px;
+    border-radius: 2px;
     background: var(--line-strong);
     overflow: hidden;
   }
@@ -80,17 +86,10 @@ const total = release.features.length;
     height: 100%;
     border-radius: inherit;
     background: var(--accent);
-    transform-origin: left;
-  }
-  .js .progress:not(.in) .meter span {
-    scale: 0 1;
-  }
-  .meter span {
-    transition: scale 1.4s var(--ease) 300ms;
   }
   .progress p {
     color: var(--text-2);
-    font-size: 0.9375rem;
+    font-size: var(--fs-small);
   }
   .progress strong {
     color: var(--text);
@@ -98,75 +97,36 @@ const total = release.features.length;
   }
 
   .line {
-    position: relative;
-    max-width: 52rem;
     margin: 0;
     padding: 0;
     list-style: none;
+    border-top: 1px solid var(--line);
   }
   .stop {
-    position: relative;
-    display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
-    padding-bottom: 30px;
-  }
-  /* the line down to the next phase: solid behind, faint ahead */
-  .stop::before {
-    content: "";
-    position: absolute;
-    left: 4px;
-    top: 16px;
-    bottom: -6px;
-    width: 1px;
-    background: var(--line-strong);
-  }
-  .stop:last-child::before {
-    display: none;
-  }
-  .stop.shipped::before {
-    background: var(--text-3);
-  }
-  .station {
-    position: relative;
-    width: 9px;
-    height: 9px;
-    margin-top: 7px;
-    border: 1.5px solid var(--text-3);
-    border-radius: 50%;
-    background: var(--bg);
-  }
-  .shipped .station {
-    border-color: var(--text-2);
-    background: var(--text-2);
-  }
-  .underway .station {
-    border-color: var(--accent);
-    background: var(--accent);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+    padding-block: 16px;
+    border-bottom: 1px solid var(--line);
   }
   .head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 6px 20px;
+    gap: 4px 20px;
   }
   h3 {
-    font-size: 1.0625rem;
+    font-size: var(--fs-body);
   }
   /* a fixed column, so every title lines up, numbered or not */
   .n {
     display: inline-block;
     min-width: 2.6ch;
     margin-right: 6px;
-    color: var(--text-3);
-    font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
   .body > p {
-    margin-top: 5px;
+    margin-top: 4px;
     color: var(--text-2);
-    font-size: 0.9375rem;
+    font-size: var(--fs-small);
   }
   .release {
     color: var(--text) !important;
@@ -176,11 +136,11 @@ const total = release.features.length;
     color: var(--text-2);
   }
   .items {
-    margin: 18px 0 4px;
-    padding: 6px 18px;
+    margin: 16px 0 4px;
+    padding: 4px 16px;
     list-style: none;
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--radius);
     background: var(--panel);
   }
   .items li {
@@ -188,12 +148,20 @@ const total = release.features.length;
     justify-content: space-between;
     gap: 16px;
     padding-block: 10px;
-    font-size: 0.9rem;
+    font-size: var(--fs-small);
   }
   .items li + li {
     border-top: 1px solid var(--line);
   }
   .items li.planned {
     color: var(--text-2);
+  }
+  @media (max-width: 860px) {
+    .board {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .progress {
+      position: static;
+    }
   }
 </style>

@@ -12,6 +12,8 @@ export const repo = "https://github.com/R7rainz/gomux";
 export const siteRepo = "https://github.com/R7rainz/gomux-frontend";
 export const blob = `${repo}/blob/main`;
 export const asOf = "3 December 2026";
+/** The last pass by hand, written up in the docs' "What was tested by hand". */
+export const testedOn = "2 December 2026";
 export const goVersion = "1.27.3";
 
 /**
