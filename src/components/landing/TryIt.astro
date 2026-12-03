@@ -4,7 +4,7 @@
  * the binary on main does today, with the same messages (cmd/gomux/main.go),
  * and says plainly when a command is still planned.
  */
-const suggestions = ["gomux new api", "gomux ls", "gomux new", "gomux kill-server", "gomux attach api", "help"];
+const suggestions = ["gomux", "gomux new api", "gomux ls", "gomux attach api", "gomux kill api", "help"];
 ---
 
 <div class="part try" id="try">
@@ -166,25 +166,30 @@ const suggestions = ["gomux new api", "gomux ls", "gomux new", "gomux kill-serve
     const input = form.querySelector("input")!;
     const socket = "/run/user/1000/gomux/default.sock";
     const usage = [
-      "usage: gomux <command>",
+      "usage: gomux [command]",
       "",
       "commands:",
+      '  (none)                          show the session "main" here, creating it if it\'s missing',
       "  new [name] [-c dir] [--force]   create a session and show it here",
+      "  attach [name] [--force]         show a session here (default: the one used last)",
+      "  detach                          inside a pane: detach the terminal showing its session",
       "  ls                              list sessions",
+      "  kill <name>                     end a session and every program in it",
+      "  rename <old> <new>              rename a session",
       "  kill-server                     stop the server and every session",
+      "  help                            print this",
       "  --version                       print the version",
+      "",
+      "In a session, press ` then d to detach, or ` twice to type one.",
     ].join("\n");
     const planned: Record<string, string> = {
-      attach: "planned for the sessions item, which is next.",
-      detach: "planned for the sessions item, which is next.",
-      kill: "planned for the sessions item, which is next.",
-      rename: "planned for the sessions item, which is next.",
       open: "planned for phase 6, with .gomux.toml project files.",
       reload: "planned for phase 6, with the config file.",
       config: "planned for phase 6, with the config file.",
     };
     let server = false;
     const sessions: { name: string; created: string }[] = [];
+    let last = ""; // the session used last: gomux attach with no name picks it
     const history: string[] = [];
     let back = 0;
 
@@ -200,6 +205,20 @@ const suggestions = ["gomux new api", "gomux ls", "gomux new", "gomux kill-serve
       return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
     };
 
+    const find = (name: string) => sessions.find((s) => s.name === name);
+    const startServer = (by: string) => {
+      if (server) return;
+      server = true;
+      print(`(no server was running, so ${by} started one in the background)`, "dim");
+    };
+    /** The terminal shows a session; the simulation then detaches, as ` then d would. */
+    const show = (name: string, how: string) => {
+      last = name;
+      print(`(this terminal ${how})`, "note");
+      print(`[detached (from session ${name})]`);
+      print("(the simulation detached, as ` then d does: the session keeps running. Try gomux ls)", "note");
+    };
+
     /** gomux new [name] [-c dir] [--force]: start the server if needed, then a session. */
     function newSession(args: string[]) {
       let name = "";
@@ -213,13 +232,25 @@ const suggestions = ["gomux new api", "gomux ls", "gomux new", "gomux kill-serve
       if (sessions.some((s) => s.name === name)) {
         return print(`gomux: failed: a session named "${name}" already exists`, "err");
       }
-      if (!server) {
-        server = true;
-        print("(no server was running, so gomux new started one in the background)", "dim");
-      }
+      startServer("gomux new");
       sessions.push({ name, created: now() });
-      print(`(this terminal is now session ${name}, running your login shell, full screen)`, "note");
-      print("(the simulation steps back out as if you closed the window: the session keeps running. Try gomux ls)", "note");
+      show(name, `is now session ${name}, running your login shell, full screen`);
+    }
+
+    /** gomux attach [name] [--force]: show a running session; never starts a server. */
+    function attach(args: string[]) {
+      const names: string[] = [];
+      for (const a of args) {
+        if (a === "--force" || a === "-force") continue;
+        if (a.startsWith("-")) return print(`flag provided but not defined: ${a}`, "err");
+        names.push(a);
+      }
+      if (names.length > 1) return print("gomux: attach takes at most one session name", "err");
+      if (!server) return print(`gomux: no server running on ${socket}`, "err");
+      if (!sessions.length) return print("gomux: failed: no sessions", "err");
+      const name = names[0] ?? (find(last) ? last : sessions[sessions.length - 1]!.name);
+      if (!find(name)) return print(`gomux: failed: no session named "${name}"`, "err");
+      show(name, `shows session ${name} again, screen intact`);
     }
 
     function run(line: string) {
@@ -230,8 +261,8 @@ const suggestions = ["gomux new api", "gomux ls", "gomux new", "gomux kill-serve
       if (cmd === "clear") return out.replaceChildren();
       if (cmd === "help") {
         print("Things to try:", "dim");
-        print("  gomux new api    gomux new    gomux ls    gomux kill-server    gomux --version");
-        print("  gomux attach api    gomux open .    clear");
+        print("  gomux    gomux new api    gomux ls    gomux attach    gomux attach api");
+        print("  gomux rename api web    gomux kill web    gomux kill-server    gomux open .    clear");
         return;
       }
       if (cmd === "tmux" || cmd === "zellij" || cmd === "herdr") {
@@ -242,9 +273,10 @@ const suggestions = ["gomux new api", "gomux ls", "gomux new", "gomux kill-serve
       if (cmd !== "gomux") return print(`sh: ${cmd}: command not found`, "err");
 
       if (!sub) {
-        print(usage);
-        print("(plain gomux will attach to your default session once the sessions item lands)", "note");
-        return;
+        if (find("main")) return show("main", "shows session main again, screen intact");
+        startServer("gomux");
+        sessions.push({ name: "main", created: now() });
+        return show("main", "is now session main, running your login shell, full screen");
       }
       switch (sub) {
         case "--version":
@@ -256,6 +288,31 @@ const suggestions = ["gomux new api", "gomux ls", "gomux new", "gomux kill-serve
           return print(usage);
         case "new":
           return newSession(rest);
+        case "attach":
+          return attach(rest);
+        case "detach":
+          return print("gomux: detach works inside a gomux pane: GOMUX and GOMUX_PANE aren't set", "err");
+        case "kill": {
+          if (rest.length !== 1) return print("gomux: usage: gomux kill <name>", "err");
+          if (!server) return print(`gomux: no server running on ${socket}`, "err");
+          const i = sessions.findIndex((s) => s.name === rest[0]);
+          if (i < 0) return print(`gomux: failed: no session named "${rest[0]}"`, "err");
+          sessions.splice(i, 1);
+          if (sessions.length) return print(`(session ${rest[0]} ended: every program in it was hung up)`, "dim");
+          server = false;
+          print(`(session ${rest[0]} ended, and it was the last one, so the server stopped too)`, "dim");
+          return;
+        }
+        case "rename": {
+          if (rest.length !== 2) return print("gomux: usage: gomux rename <old> <new>", "err");
+          if (!server) return print(`gomux: no server running on ${socket}`, "err");
+          const s = find(rest[0]!);
+          if (!s) return print(`gomux: failed: no session named "${rest[0]}"`, "err");
+          if (find(rest[1]!)) return print(`gomux: failed: a session named "${rest[1]}" already exists`, "err");
+          if (last === s.name) last = rest[1]!;
+          s.name = rest[1]!;
+          return;
+        }
         case "ls":
           if (rest.length) return print("gomux: ls takes no arguments", "err");
           if (!server) return print(`gomux: no server running on ${socket}`, "err");
@@ -269,7 +326,7 @@ const suggestions = ["gomux new api", "gomux ls", "gomux new", "gomux kill-serve
           if (server) return print(`gomux: a gomux server is already running on ${socket}`, "err");
           server = true;
           print(`time=${new Date().toISOString()} level=INFO msg="server started" socket=${socket} pid=4242 version=v0.0.0-20261202141023-5fafa2b50026 protocol=1`, "dim");
-          print("(you never need this: gomux new starts the server. Here it moves to the background)", "note");
+          print("(you never need this: gomux and gomux new start the server. Here it moves to the background)", "note");
           return;
         case "kill-server": {
           if (rest.length) return print("gomux: kill-server takes no arguments", "err");
