@@ -25,6 +25,8 @@ const { docs } = Astro.props;
     <nav class="sidebar" aria-label="Documentation">
       <button class="toggle" type="button" aria-expanded="true" aria-controls="doc-pages">Contents</button>
       <div class="pages" id="doc-pages">
+        <span class="hover" aria-hidden="true"></span>
+        <span class="marker" aria-hidden="true"></span>
         {
           docGroups.map((group) => (
             <div class="group">
@@ -36,13 +38,17 @@ const { docs } = Astro.props;
                     <li data-doc={doc.id}>
                       <a href={docHref(doc)}>{doc.data.title}</a>
                       {sections.length > 0 && (
-                        <ul class="sections">
-                          {sections.map((h) => (
-                            <li>
-                              <a href={sectionHref(doc, h.slug)}>{h.text}</a>
-                            </li>
-                          ))}
-                        </ul>
+                        <div class="fold">
+                          <div>
+                            <ul class="sections">
+                              {sections.map((h) => (
+                                <li>
+                                  <a href={sectionHref(doc, h.slug)}>{h.text}</a>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
                       )}
                     </li>
                   ))}
@@ -87,56 +93,93 @@ const { docs } = Astro.props;
     font-weight: 500;
     color: var(--text-3);
   }
+  .pages {
+    position: relative;
+  }
   .group ol {
     margin: 0;
     padding: 0;
     list-style: none;
     border-left: 1px solid var(--line);
   }
-  .group > ol > li > a {
+  .group a {
+    position: relative; /* above the hover highlight */
     display: block;
-    margin-left: -1px;
-    padding: 5px 12px 5px 15px;
-    border-left: 1px solid transparent;
     color: var(--text-2);
     text-decoration: none;
+    transition: color var(--mid) var(--ease);
+  }
+  .group > ol > li > a {
+    padding: 5px 12px 5px 16px;
+  }
+  .group a:hover,
+  .group .here > a,
+  .sections a[aria-current="true"] {
+    color: var(--text);
+  }
+  /* The doc being read opens its sections; the others fold away. */
+  .fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
     transition:
-      color var(--fast) var(--ease),
-      border-color var(--fast) var(--ease);
+      grid-template-rows var(--mid) var(--ease),
+      opacity var(--mid) var(--ease),
+      visibility 0s var(--mid);
   }
-  .group > ol > li > a:hover {
-    color: var(--text);
-    border-left-color: var(--line-strong);
+  .here > .fold {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
   }
-  .group > ol > li.here > a {
-    color: var(--text);
-    font-weight: 500;
-    border-left-color: var(--text);
+  .fold > div {
+    min-height: 0;
+    overflow: hidden;
   }
-  /* Only the doc being read shows its sections. */
   .sections {
-    display: none;
-    margin: 2px 0 8px;
-    padding: 0 0 0 15px;
+    margin: 0;
+    padding: 2px 0 8px 16px;
     list-style: none;
   }
-  .here > .sections {
-    display: block;
-  }
   .sections a {
-    display: block;
     padding: 3px 0 3px 12px;
     font-size: var(--fs-meta);
     color: var(--text-3);
-    text-decoration: none;
-    transition: color var(--fast) var(--ease);
   }
-  .sections a:hover,
-  .sections a[aria-current="true"] {
-    color: var(--text);
+
+  /* One marker glides along the rail to where you are; a soft highlight slides to what you point at. */
+  .marker,
+  .hover {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    opacity: 0;
   }
-  .sections a[aria-current="true"] {
-    box-shadow: -1px 0 0 var(--accent);
+  .marker {
+    left: -0.5px; /* centred on the 1px rail */
+    width: 2px;
+    border-radius: 1px;
+    background: var(--accent);
+    transition:
+      transform var(--mid) var(--ease),
+      height var(--mid) var(--ease),
+      opacity var(--mid) var(--ease);
+  }
+  .hover {
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+    transition:
+      transform 280ms var(--ease),
+      width 280ms var(--ease),
+      height 280ms var(--ease),
+      opacity var(--mid) var(--ease);
+  }
+  .marker[data-on],
+  .hover[data-on] {
+    opacity: 1;
   }
   .toggle {
     display: none;
@@ -196,41 +239,126 @@ const { docs } = Astro.props;
     small.addEventListener("change", (e) => fold(e.matches));
     toggle.addEventListener("click", () => fold(toggle.getAttribute("aria-expanded") === "true"));
 
-    // Follow the reader: mark the doc and the section crossing the top fifth of the screen.
-    const docs = new Map([...sidebar.querySelectorAll<HTMLLIElement>("li[data-doc]")].map((li) => [li.dataset.doc!, li]));
-    const sections = new Map(
-      [...sidebar.querySelectorAll<HTMLAnchorElement>(".sections a")].map((a) => [decodeURIComponent(a.hash.slice(1)), a]),
-    );
-    let here: HTMLLIElement | undefined;
-    const enter = (li: HTMLLIElement) => {
-      if (li === here) return;
-      here?.classList.remove("here");
-      here?.firstElementChild!.removeAttribute("aria-current");
-      li.classList.add("here");
-      li.firstElementChild!.setAttribute("aria-current", "location");
-      here = li;
-      // Keep it in view when the list is taller than the sidebar, without scrolling the page.
-      const top = li.offsetTop - sidebar.clientHeight / 3;
-      if (li.offsetTop < sidebar.scrollTop || li.offsetTop + li.offsetHeight > sidebar.scrollTop + sidebar.clientHeight)
-        sidebar.scrollTo({ top });
+    // Follow the reader: the doc, and the section, whose top has passed a line a fifth of the way down.
+    const box = sidebar.querySelector<HTMLElement>(".pages")!;
+    const marker = box.querySelector<HTMLElement>(".marker")!;
+    const hover = box.querySelector<HTMLElement>(".hover")!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const docs = [...sidebar.querySelectorAll<HTMLLIElement>("li[data-doc]")].flatMap((li) => {
+      const section = document.getElementById(li.dataset.doc!);
+      const headings = [...li.querySelectorAll<HTMLAnchorElement>(".sections a")].flatMap((a) => {
+        const heading = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+        return heading ? [{ a, heading }] : [];
+      });
+      return section ? [{ li, section, headings }] : [];
+    });
+
+    // Where an element sits inside the sidebar's list; the same whatever its scroll.
+    const spot = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      const o = box.getBoundingClientRect();
+      return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
     };
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const doc = docs.get(entry.target.id);
-          if (doc) enter(doc);
-          const link = sections.get(entry.target.id);
-          if (!link) continue;
-          sections.forEach((a) => a.removeAttribute("aria-current"));
-          link.setAttribute("aria-current", "true");
-        }
+    // Move without sliding, for a first placement.
+    const jump = (el: HTMLElement, move: () => void) => {
+      el.style.transition = "none";
+      move();
+      void el.offsetWidth;
+      el.style.transition = "";
+    };
+
+    let target: HTMLElement | undefined; // the link the marker points at
+    let hovered: Element | undefined; // the link the highlight sits under
+    let follow = 0;
+    const placeMarker = () => {
+      if (!target) return;
+      const { y, h } = spot(target);
+      marker.style.transform = `translateY(${y}px)`;
+      marker.style.height = `${h}px`;
+    };
+    const placeHover = () => {
+      if (!hovered) return;
+      const { x, y, w, h } = spot(hovered);
+      hover.style.transform = `translate(${x + 6}px, ${y}px)`;
+      hover.style.width = `${w - 6}px`;
+      hover.style.height = `${h}px`;
+    };
+    // A section list takes a moment to open or close, moving the links under it: follow them until it's done.
+    const point = (link: HTMLElement) => {
+      const first = !target;
+      target = link;
+      if (first) jump(marker, placeMarker);
+      marker.dataset.on = "";
+      cancelAnimationFrame(follow);
+      const until = performance.now() + 450;
+      const step = () => {
+        placeMarker();
+        placeHover();
+        if (performance.now() < until) follow = requestAnimationFrame(step);
+        else keepInView(link);
+      };
+      step();
+    };
+    // Scroll the sidebar, never the page, when the marker leaves its view.
+    const keepInView = (link: HTMLElement) => {
+      const { y, h } = spot(link);
+      const top = y + box.offsetTop;
+      if (top >= sidebar.scrollTop && top + h <= sidebar.scrollTop + sidebar.clientHeight) return;
+      sidebar.scrollTo({ top: top - sidebar.clientHeight / 3, behavior: reduced.matches ? "auto" : "smooth" });
+    };
+
+    let here: HTMLLIElement | undefined;
+    let current: HTMLAnchorElement | undefined;
+    const locate = () => {
+      const line = innerHeight / 5;
+      const doc = docs.findLast((d) => d.section.getBoundingClientRect().top <= line) ?? docs[0];
+      if (!doc) return;
+      const section = doc.headings.findLast((s) => s.heading.getBoundingClientRect().top <= line)?.a;
+      if (doc.li === here && section === current) return;
+      if (doc.li !== here) {
+        here?.classList.remove("here");
+        here?.firstElementChild!.removeAttribute("aria-current");
+        doc.li.classList.add("here");
+        doc.li.firstElementChild!.setAttribute("aria-current", "location");
+        here = doc.li;
+      }
+      current?.removeAttribute("aria-current");
+      section?.setAttribute("aria-current", "true");
+      current = section;
+      point(section ?? (doc.li.firstElementChild as HTMLElement));
+    };
+    let queued = false;
+    addEventListener(
+      "scroll",
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          locate();
+        });
       },
-      { rootMargin: "-15% 0px -75% 0px" },
+      { passive: true },
     );
-    for (const id of [...docs.keys(), ...sections.keys()]) {
-      const target = document.getElementById(id);
-      if (target) observer.observe(target);
+    addEventListener("resize", () => (placeMarker(), placeHover()));
+    toggle.addEventListener("click", () => requestAnimationFrame(() => jump(marker, placeMarker)));
+    locate();
+
+    // The highlight slides from link to link while the pointer moves down the list, and fades when it leaves.
+    if (matchMedia("(hover: hover)").matches) {
+      box.addEventListener("pointerover", (e) => {
+        const link = (e.target as Element).closest("a");
+        if (!link) return;
+        const shown = hovered !== undefined;
+        hovered = link;
+        if (shown) placeHover();
+        else jump(hover, placeHover);
+        hover.dataset.on = "";
+      });
+      box.addEventListener("pointerleave", () => {
+        hovered = undefined;
+        delete hover.dataset.on;
+      });
     }
   }
 </script>
