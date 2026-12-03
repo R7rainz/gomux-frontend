@@ -3,7 +3,7 @@
 import { facts } from "../../data/project";
 ---
 
-<dl class="facts" aria-label="gomux at a glance" data-reveal>
+<dl class="facts" aria-label="gomux at a glance">
   {
     facts.map((f) => (
       <div>
@@ -23,7 +23,7 @@ import { facts } from "../../data/project";
     border-bottom: 1px solid var(--line);
   }
   .facts > div {
-    padding: 22px 20px 22px 0;
+    padding: 20px 20px 20px 0;
   }
   /* :not() rather than "+ div", so the per-row resets below can override it. */
   .facts > div:not(:first-child) {
@@ -31,12 +31,12 @@ import { facts } from "../../data/project";
     border-left: 1px solid var(--line);
   }
   dt {
-    font-size: 0.8125rem;
+    font-size: var(--fs-meta);
     color: var(--text-3);
   }
   dd {
     margin: 6px 0 0;
-    font-size: 0.9375rem;
+    font-size: var(--fs-small);
     font-weight: 500;
     line-height: 1.4;
   }

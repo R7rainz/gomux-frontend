@@ -47,7 +47,7 @@ export const promises: {
   },
   {
     id: "projects",
-    title: "Projects, not just sessions",
+    title: "A session for each project",
     body: "`gomux open .` reads the project's checked-in `.gomux.toml`, brings up its panes and commands, and reattaches if it's already running.",
     status: "planned",
     note: "phase 6",
@@ -285,7 +285,7 @@ export const audience = {
     "You want it to work well before you've written a line of config.",
   ],
   elsewhere: [
-    "You need it today. gomux is pre-alpha; tmux and zellij are ready now.",
+    "You need it today. gomux has no release yet; tmux and zellij are ready now.",
     "Your work lives on remote servers over SSH, where tmux is already installed.",
     "You rely on a tmux config, its keybindings, or iTerm2's tmux integration.",
     "You're on native Windows. WSL counts as Linux and is fine.",

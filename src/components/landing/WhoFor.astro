@@ -10,11 +10,11 @@ import { audience } from "../../data/project";
       <p>gomux is a narrow tool on purpose. Here's who it's built for, and when you're better off with something else.</p>
     </div>
     <div class="pair">
-      <div class="col" data-reveal>
+      <div class="col">
         <h3>Reach for gomux if</h3>
         <ul>{audience.for.map((line) => <li>{line}</li>)}</ul>
       </div>
-      <div class="col other" data-reveal style="--i: 1">
+      <div class="col other">
         <h3>Pick something else if</h3>
         <ul>{audience.elsewhere.map((line) => <li>{line}</li>)}</ul>
       </div>
@@ -26,17 +26,17 @@ import { audience } from "../../data/project";
   .pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(28px, 5vw, 80px);
+    gap: var(--col-gap);
   }
   ul {
-    margin: 18px 0 0;
+    margin: 16px 0 0;
     padding: 0;
     list-style: none;
     border-top: 1px solid var(--line);
   }
   li {
     position: relative;
-    padding: 15px 0 15px 28px;
+    padding: 12px 0 12px 28px;
     border-bottom: 1px solid var(--line);
     line-height: 1.55;
   }
