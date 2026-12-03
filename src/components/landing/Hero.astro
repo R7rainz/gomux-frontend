@@ -85,12 +85,12 @@ const feed = (lines: string[]) => Array.from({ length: 2 * Math.ceil(42 / lines.
       no window shows them.
     </p>
     <div class="actions">
-      <a class="btn" href={href("/docs/quick-start/")}>Get started</a>
+      <a class="btn" href={href("/docs/#quick-start")}>Get started</a>
       <a class="btn quiet" href={repo}><GitHubIcon />View on GitHub</a>
     </div>
     <div class="install">
       <CopyCommand command="go install github.com/R7rainz/gomux/cmd/gomux@latest" />
-      <p>Needs Go {goVersion}. Pre-alpha, with no release yet: <a href={href("/docs/roadmap/")}>see the roadmap</a>.</p>
+      <p>Needs Go {goVersion}. Pre-alpha, with no release yet: <a href={href("/docs/#roadmap")}>see the roadmap</a>.</p>
     </div>
   </div>
 
