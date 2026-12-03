@@ -18,7 +18,7 @@ const BAR = 0.46;
 const COLS = [1.25, 1, 1.2];
 const PX = 140; // texture pixels per world unit
 const FONT = 0.13; // terminal text, in world units
-const FAINT = 0.24; // its strength: it sits behind the headline
+const FAINT = 0.2; // its strength: it sits behind the headline
 const SETTLE = 1600; // ms, the arrival
 const STAGGER = 90; // ms between panes
 
@@ -85,7 +85,7 @@ export function hero(kit: Kit): Part | null {
       const age = view.now - born;
       win.visible = presence > 0;
       win.rotation.set(-1.05 - 0.15 * away, 0, 0);
-      win.position.set(0, -3.2 - 1.5 * away, -1 - 5 * away);
+      win.position.set(0, -3.7 - 1.5 * away, -1 - 5 * away);
       paneMeshes.forEach(({ mesh, material }, i) => {
         const own = easeOut((age - i * STAGGER) / SETTLE);
         mesh.position.z = 1.4 * (1 - own) + away * (0.4 + i * 0.45);

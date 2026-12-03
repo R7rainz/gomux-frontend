@@ -77,14 +77,18 @@ const fill = (lines: string[]) => Array.from({ length: Math.ceil(42 / lines.leng
     letter-spacing: 0;
     opacity: 0.055;
     pointer-events: none;
-    transition: opacity var(--slow) var(--ease);
+    transition:
+      opacity var(--slow) var(--ease),
+      visibility 0s var(--slow);
     -webkit-mask-image: radial-gradient(ellipse 52% 48% at 50% 46%, transparent 30%, var(--opaque) 100%), linear-gradient(var(--opaque) 55%, transparent);
     -webkit-mask-composite: source-in;
     mask-image: radial-gradient(ellipse 52% 48% at 50% 46%, transparent 30%, var(--opaque) 100%), linear-gradient(var(--opaque) 55%, transparent);
     mask-composite: intersect;
   }
+  /* Once the 3D window is up, the flat panes fade and then leave: no hidden text to select or find. */
   :global(html[data-depth]) .backdrop {
     opacity: 0;
+    visibility: hidden;
   }
   .pane {
     position: relative;
