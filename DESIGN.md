@@ -1,22 +1,23 @@
 ---
 name: gomux
-description: Quiet and precise. One neutral palette in two themes, a serif for headings, Inter for reading, and terminals in one muted theme.
+description: Quiet and precise. Dark for the landing page, warm cream for the docs, Gloock for headings, Onest for reading, and terminals in one muted theme.
 colors:
   dark-bg: "#0c0d0f"
   dark-bg-2: "#111215"
   dark-panel: "#16171a"
   dark-text: "#ededef"
   dark-text-2: "#a0a1a8"
-  dark-text-3: "#74757c"
+  dark-text-3: "#84858c"
   dark-accent: "#8fcf9b"
-  light-bg: "#fcfcfb"
-  light-bg-2: "#f6f6f4"
-  light-text: "#17181b"
-  light-text-2: "#55575e"
-  light-text-3: "#85878d"
+  light-bg: "#f8f5ee"
+  light-bg-2: "#f1ede3"
+  light-panel: "#fbf9f4"
+  light-text: "#1d1b17"
+  light-text-2: "#57534b"
+  light-text-3: "#6f6a60"
   light-accent: "#2e7a46"
   terminal-fg: "#d9dbe0"
-  terminal-dim: "#6c707a"
+  terminal-dim: "#80848e"
   terminal-blue: "#8db4ea"
   terminal-green: "#95cc9f"
   terminal-yellow: "#e3c88e"
@@ -26,28 +27,33 @@ colors:
   lamp: "#ecd9a6"
 typography:
   display:
-    fontFamily: "Newsreader Variable, Iowan Old Style, Georgia, serif"
-    fontSize: "clamp(2.9rem, 1.9rem + 4.2vw, 5.4rem)"
+    fontFamily: "Gloock, Iowan Old Style, Georgia, serif"
+    fontSize: "clamp(2.75rem, 1.6rem + 3.6vw, 4.5rem)"
     fontWeight: 400
-    lineHeight: 1
-    letterSpacing: "-0.03em"
+    lineHeight: 1.04
+    letterSpacing: "-0.02em"
   headline:
-    fontFamily: "Newsreader Variable, Iowan Old Style, Georgia, serif"
-    fontSize: "clamp(2.1rem, 1.6rem + 1.9vw, 3.2rem)"
+    fontFamily: "Gloock, Iowan Old Style, Georgia, serif"
+    fontSize: "clamp(2rem, 1.55rem + 1.5vw, 2.75rem)"
     fontWeight: 400
+    lineHeight: 1.08
   title:
-    fontFamily: "Inter Variable, system-ui, sans-serif"
-    fontSize: "1.0625rem"
-    fontWeight: 600
+    fontFamily: "Gloock, Iowan Old Style, Georgia, serif"
+    fontSize: "1.5rem"
+    fontWeight: 400
+    lineHeight: 1.25
   body:
-    fontFamily: "Inter Variable, system-ui, sans-serif"
+    fontFamily: "Onest Variable, system-ui, sans-serif"
     fontSize: "1rem"
     lineHeight: 1.65
-    letterSpacing: "-0.006em"
+  reading:
+    fontFamily: "Onest Variable, system-ui, sans-serif"
+    fontSize: "1.0625rem"
+    lineHeight: 1.75
   terminal:
     fontFamily: "OpenMono, ui-monospace, monospace"
-    fontSize: "13px"
-    lineHeight: 1.7
+    fontSize: "13.5px"
+    lineHeight: 1.65
 ---
 
 # gomux site design
@@ -56,39 +62,51 @@ The tokens live in `src/styles/global.css`; this file says how they are meant to
 
 ## Principles
 
-- **Quiet and precise.** Neutral greys, hairline borders, no gradients that call attention to themselves. Depth comes from faint light and spacing, not decoration.
-- **Typography carries the page.** Newsreader (regular weight, tight tracking) for headings and the few large statements; Inter for everything you read; OpenMono only inside terminals and commands.
-- **Green means live.** The accent marks what is running or shipped now: status dots, the current section in the docs, a passing test. It is not a brand colour for buttons or links.
-- **Minimal, not empty.** Each landing section carries one real artefact (a terminal, a table, a timeline), drawn with care.
+- **Quiet and precise.** Neutral tones, hairline borders, no glows or gradients that call attention to themselves. Depth comes from spacing, not decoration.
+- **Typography carries the page.** Gloock for headings and sub-headings (`.subhead`), Onest for everything you read, OpenMono only inside terminals and commands.
+- **Green means live.** The accent marks what is running or shipped now: the attached session in the demo, the current section in the docs, a passing request. It is not a brand colour for buttons or links.
+- **Every claim can be checked.** Each landing section carries one real artefact (a terminal, a table, a timeline). The comparison terminals replay recorded runs, and say where every line comes from.
 
 ## Themes
 
 - The landing page is dark (`data-theme="dark"`).
-- The docs are light and follow the system into dark (`data-theme="auto"`).
+- The docs are always light (`data-theme="light"`), on warm cream paper that is easy on the eyes for long reading. They don't follow the system into dark.
 - Both themes share every token name, so components never branch on the theme.
+- Terminal screens are dark in both themes.
+
+## Type and space
+
+- **Sizes come from tokens only:** `--fs-display`, `--fs-h2`, `--fs-title`, `--fs-lead`, `--fs-read` (docs text), `--fs-body`, `--fs-small`, `--fs-meta`, `--fs-micro`, and `--fs-term` for terminals and code. A miniature (the split-panes drawing) may use its own pixel sizes.
+- **Spacing has four steps:** `--space-section` between sections, `--space-block` between large blocks and between docs, `--space-head` under a section heading, `--col-gap` between columns.
+- Sections are separated by a hairline. Text columns stay near 40rem in the docs and 35rem for ledes.
+- Radius: `--radius` (12px) for panels and screens, 7–9px for controls.
 
 ## Terminals
 
-Every terminal on the site uses the same muted ANSI theme (`--t-*` tokens and the `.t-*` classes): blue paths, a green prompt, dim timestamps, status codes coloured by class. Windows have a thin bar with three neutral lights and a centred title, a 1px inner highlight and one soft shadow. Screens are always dark, in both themes.
+Every terminal uses the same muted ANSI theme (`--t-*` tokens and `.t-*` classes): a green prompt, blue paths, dim comments, red for failures and green for success. A terminal is a plain dark screen with a 1px border and, at most, one soft shadow. There are no drawn title bars or window lights; a caption under the screen says what it shows.
 
-## Shape and space
+## The docs
 
-- Radius: 12px for panels and windows, 9–11px for controls, 6–8px for small chips. No pills except status badges and the hero's news link.
-- Sections are separated by a hairline and generous padding (`clamp(88px, 11vw, 150px)`).
-- Text columns stay near 40rem in the docs and 35rem for ledes.
+All docs read as one long page (`/docs/`), in the sidebar's order. Each doc is a section; its headings sit one level under its title, with ids prefixed by the doc's id (`#architecture-packages`). The sidebar marks the doc and section being read. Old `/docs/<id>/` links redirect to their section, heading included.
 
 ## Motion
 
 - One curve (`--ease`, an ease-out) and three durations: `--fast` 180ms for hovers, `--mid` 380ms for state, `--slow` 900ms for entrances.
-- Sections reveal once as they scroll in, staggered 70ms per item. Nothing loops in the foreground except the hero demo's log.
-- The landing page scrolls with Lenis. Pages cross-fade with view transitions.
-- `prefers-reduced-motion` turns all of it off: no smooth scroll, no reveals, no scrolling backdrop, and the train parks mid-valley.
+- Each section's heading reveals once as it scrolls in; nothing else does. The comparison terminals type their sessions once when first seen, with a button to play them again.
+- The landing page scrolls with Lenis, kept on purpose for its smoothness. Pages cross-fade with view transitions.
+- `prefers-reduced-motion` turns all of it off: no smooth scroll, no reveals, no scrolling backdrop, terminals show the finished session, and the train parks mid-valley.
 
 ## Illustration
 
 There are only two pictures, both faint:
 
-- **Behind the hero,** a window of five panes whose made-up output scrolls upward at 5.5% opacity, masked away from the headline.
-- **At the foot of the landing page,** a night valley in the page's own greys, with a few lamp-coloured village lights and a train of lit windows crossing every 70 seconds.
+- **Behind the hero,** a window of five panes whose made-up output scrolls upward at low opacity, masked away from the headline.
+- **At the foot of the landing page,** a night valley in the page's own greys (the `--valley-*` tokens), with a few lamp-coloured village lights and a train of lit windows crossing every 70 seconds. It stays at the maintainer's request.
 
 Anything else that looks like an illustration (3D scenes, themed worlds, mascots) is out; see the brand commitments in `PRODUCT.md`.
+
+## Wording
+
+- No labels above headings, no decorative dots, no "·"-joined meta lines.
+- Say each fact once, where it belongs; say planned things are planned.
+- Avoid "not X, but Y" framing; state what is true.

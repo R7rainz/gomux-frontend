@@ -25,19 +25,21 @@ Astro 7 runs `npm run dev` in the background; stop it with `npx astro dev stop`.
 src/
   data/project.ts          every fact the site states: status, phases, gaps, measurements, commands,
                            the facts plate, who it's for, and the comparisons with other tools
+  data/proofs.ts           the comparison terminals: recorded runs, and where each line comes from
   content.config.ts        the docs collection and its frontmatter schema
-  content/docs/*.mdx       one file per docs page
+  content/docs/*.mdx       one file per doc; they all read as one long page
   pages/index.astro        the landing page: a list of sections
-  pages/docs/[slug].astro  renders each docs page
+  pages/docs/index.astro   the docs: every doc in reading order, as one page
+  pages/docs/[slug].astro  old /docs/<id>/ links, sent on to their section of that page
   layouts/                 BaseLayout (head, header, footer, motion) and DocsLayout (sidebar, page)
   components/landing/      one component per landing-page section
-  components/docs/         tables the docs pages embed, fed from src/data
-  components/              shared pieces: Logo, Status, CopyCommand, CommandPalette, SiteHeader,
-                           SiteFooter
-  lib/                     url (base path), docs (ordering), search (the palette's index), inline,
-                           logline (colours the hero demo's log)
+  components/docs/         DocSection (one doc on the page) and the tables the docs embed
+  components/              shared pieces: Logo, Status, CopyCommand, CommandPalette, ProofTerminals,
+                           SiteHeader, SiteFooter
+  lib/                     url (base path), docs (ordering, links into the page), search (the
+                           palette's index), nest (headings under each doc), inline, logline
   styles/global.css        design tokens, the terminal theme and shared primitives
-  assets/                  OpenMono, with its license (Inter and Newsreader come from Fontsource)
+  assets/                  OpenMono, with its license (Gloock and Onest come from Fontsource)
 ```
 
 ## Keeping it true
@@ -61,4 +63,4 @@ Every internal link goes through `href()` in `src/lib/url.ts`, so it follows `SI
 
 ## Design
 
-The site is quiet and precise: one neutral palette, dark on the landing page and light for the docs (dark when the system is), with green kept for what is live. Headings are set in Newsreader, text in Inter and terminal screens in OpenMono (built on Iosevka), all under the SIL Open Font License. The terminals on the page share one muted ANSI theme. Behind the hero, a window of panes scrolls very faintly; at the foot of the page, a train with its windows lit crosses a night valley. Motion uses one easing curve, reveals each section once as it scrolls in, and stops for anyone who prefers less of it. `DESIGN.md` records the system.
+The site is quiet and precise: dark on the landing page, and light on warm cream paper for the docs, whatever the system prefers, with green kept for what is live. Headings are set in Gloock, text in Onest and terminal screens in OpenMono (built on Iosevka), all under the SIL Open Font License. Sizes and spacing come from a short set of tokens. The terminals share one muted ANSI theme; in the comparison they replay real recorded runs. Behind the hero, a window of panes scrolls very faintly; at the foot of the page, a train with its windows lit crosses a night valley. Motion uses one easing curve, reveals each section's heading once, and stops for anyone who prefers less of it. `DESIGN.md` records the system.
