@@ -477,9 +477,10 @@ th:last-child {
     }
     .js [data-reveal]:not(.section-head),
     .section-head > * {
-      animation:
-        come linear both,
-        pass linear forwards;
+      /* Longhands, so the build's minifier can't expand a shorthand into a 0s duration, which stops a scroll timeline. */
+      animation-name: come, pass;
+      animation-timing-function: linear;
+      animation-fill-mode: both, forwards;
       animation-timeline: view();
       animation-range:
         entry 0% cover 30%,

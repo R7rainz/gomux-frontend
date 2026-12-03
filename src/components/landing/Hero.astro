@@ -205,7 +205,10 @@ const fill = (lines: string[]) => Array.from({ length: Math.ceil(42 / lines.leng
     }
     @supports (animation-timeline: view()) {
       .intro {
-        animation: pass linear forwards;
+        /* Longhands: a minified shorthand would carry a 0s duration (global.css). */
+        animation-name: pass;
+        animation-timing-function: linear;
+        animation-fill-mode: forwards;
         animation-timeline: view();
         animation-range: cover 56% cover 100%;
       }
