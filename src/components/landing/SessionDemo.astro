@@ -8,11 +8,12 @@
  */
 import { logParts } from "../../lib/logline";
 
-type Session = { name: string; dir: string; panes: number; uptime: number; attached: boolean };
+// One pane each: splits come with phase 4.
+type Session = { name: string; dir: string; uptime: number; attached: boolean };
 const sessions: Session[] = [
-  { name: "api", dir: "~/code/api", panes: 3, uptime: 8047, attached: true },
-  { name: "web", dir: "~/code/web", panes: 2, uptime: 5321, attached: false },
-  { name: "notes", dir: "~", panes: 1, uptime: 20513, attached: false },
+  { name: "api", dir: "~/code/api", uptime: 8047, attached: true },
+  { name: "web", dir: "~/code/web", uptime: 5321, attached: false },
+  { name: "notes", dir: "~", uptime: 20513, attached: false },
 ];
 // What's on the screen of session api when the page opens: a Go server, already busy.
 const firstLines = [
@@ -33,7 +34,7 @@ const hhmmss = (s: number) =>
 <div class="demo" data-demo>
   <div class="scene">
     <div class="server">
-      <p class="server-head"><span class="live" aria-hidden="true"></span>gomux server</p>
+      <p class="server-head">gomux server</p>
       <ul class="sessions" aria-label="Sessions on the server">
         {
           sessions.map((s) => (
@@ -42,9 +43,7 @@ const hhmmss = (s: number) =>
               <span class="state" data-state={s.attached ? "attached" : "detached"}>
                 {s.attached ? "attached" : "detached"}
               </span>
-              <span class="dir">
-                {s.dir} · {s.panes} {s.panes === 1 ? "pane" : "panes"}
-              </span>
+              <span class="dir">{s.dir}</span>
               <span class="up" data-uptime={s.uptime}>
                 {hhmmss(s.uptime)}
               </span>
@@ -57,11 +56,6 @@ const hhmmss = (s: number) =>
     <div class="slot">
       <p class="empty" aria-hidden="true">No terminal attached.<br />Every session is still running.</p>
       <div class="window" data-screen>
-        <div class="bar" aria-hidden="true">
-          <span class="lights"><i></i><i></i><i></i></span>
-          <span class="title">api <span class="t-dim">— gomux</span></span>
-          <span></span>
-        </div>
         <div class="log" role="img" aria-label="The screen of session api: a Go server logging requests" data-log>
           <span class="l"><span class="t-blue">~/code/api</span> <span class="t-green">❯</span> go run ./cmd/api</span>
           {
@@ -80,42 +74,28 @@ const hhmmss = (s: number) =>
     <button type="button" class="btn quiet" data-toggle>Close the terminal</button>
     <p aria-live="polite" data-announce>This terminal shows session <code>api</code>.</p>
   </div>
-  <p class="note">An illustration with made-up sessions. Sessions that outlive the terminal work today; <code>gomux attach</code> comes next.</p>
+  <p class="note">Made-up sessions. Closing the terminal works like this today; <code>gomux attach</code> is next.</p>
 </div>
 
 <style>
   .scene {
-    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
-    align-items: stretch;
-    gap: 0;
-    padding: 12px;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    background: linear-gradient(180deg, var(--bg-2), var(--bg));
-    box-shadow: var(--shadow);
+    grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+    gap: 16px;
   }
 
   /* The server: always there, whatever the terminal does. */
   .server {
-    padding: 18px 16px 12px;
+    padding: 16px 12px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-2);
   }
   .server-head {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin-bottom: 14px;
+    margin: 0 0 12px 12px;
     color: var(--text-3);
-    font-size: 0.8125rem;
+    font-size: var(--fs-meta);
     font-weight: 500;
-  }
-  .live {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
   }
   .sessions {
     display: grid;
@@ -128,9 +108,9 @@ const hhmmss = (s: number) =>
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 3px 12px;
-    padding: 11px 12px;
-    border-radius: 10px;
-    font-size: 0.875rem;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: var(--fs-small);
     transition: background-color var(--mid) var(--ease);
   }
   .sessions li:has([data-state="attached"]) {
@@ -141,12 +121,12 @@ const hhmmss = (s: number) =>
   }
   .dir {
     color: var(--text-3);
-    font-size: 0.8125rem;
+    font-size: var(--fs-meta);
   }
   .up {
     justify-self: end;
     color: var(--text-2);
-    font-size: 0.8125rem;
+    font-size: var(--fs-meta);
     font-variant-numeric: tabular-nums;
   }
   .state {
@@ -155,7 +135,7 @@ const hhmmss = (s: number) =>
     align-items: center;
     gap: 6px;
     color: var(--text-3);
-    font-size: 0.8125rem;
+    font-size: var(--fs-meta);
     font-weight: 500;
     transition: color var(--mid) var(--ease);
   }
@@ -176,7 +156,6 @@ const hhmmss = (s: number) =>
   /* The terminal sits in front of the server. Closing it lets it fall away; the outline stays. */
   .slot {
     position: relative;
-    margin: -1px -1px -1px 0;
   }
   .empty {
     position: absolute;
@@ -184,9 +163,9 @@ const hhmmss = (s: number) =>
     display: grid;
     place-content: center;
     border: 1px dashed var(--line-strong);
-    border-radius: 12px;
+    border-radius: var(--radius);
     color: var(--text-3);
-    font-size: 0.875rem;
+    font-size: var(--fs-small);
     line-height: 1.6;
     text-align: center;
     opacity: 0;
@@ -198,15 +177,13 @@ const hhmmss = (s: number) =>
   .window {
     position: relative;
     height: 100%;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 12px;
+    border: 1px solid var(--screen-line);
+    border-radius: var(--radius);
     background: var(--screen);
     color: var(--t-fg);
     font-family: var(--term);
     font-size: 13.5px;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.05),
-      0 30px 70px -28px rgba(0, 0, 0, 0.9);
+    box-shadow: var(--shadow);
     transform-origin: 50% 100%;
     transition:
       opacity var(--mid) var(--ease),
@@ -221,35 +198,12 @@ const hhmmss = (s: number) =>
     filter: blur(6px);
     pointer-events: none;
   }
-  .bar {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    padding: 10px 14px;
-    border-bottom: 1px solid var(--screen-line);
-    border-radius: 12px 12px 0 0;
-    background: linear-gradient(rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01));
-    color: var(--t-fg);
-    font-family: var(--sans);
-    font-size: 0.75rem;
-    font-weight: 500;
-  }
-  .lights {
-    display: flex;
-    gap: 7px;
-  }
-  .lights i {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.12);
-  }
   .log {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    height: calc(11 * 1.7em + 32px);
-    padding: 16px 20px;
+    height: calc(11 * 1.7em + 40px);
+    padding: 20px;
     overflow: hidden;
     line-height: 1.7;
   }
@@ -289,8 +243,8 @@ const hhmmss = (s: number) =>
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 10px 18px;
-    margin-top: 28px;
+    gap: 8px 16px;
+    margin-top: 20px;
   }
   .controls[hidden] {
     display: none;
@@ -300,12 +254,12 @@ const hhmmss = (s: number) =>
   }
   .controls p {
     color: var(--text-2);
-    font-size: 0.875rem;
+    font-size: var(--fs-small);
   }
   .note {
-    margin-top: 14px;
+    margin-top: 12px;
     color: var(--text-3);
-    font-size: 0.8125rem;
+    font-size: var(--fs-meta);
     text-align: center;
   }
 
@@ -313,12 +267,7 @@ const hhmmss = (s: number) =>
     .scene {
       grid-template-columns: minmax(0, 1fr);
     }
-    .server {
-      padding-bottom: 16px;
-    }
-    .slot {
-      margin: 0;
-    }
+
   }
 </style>
 

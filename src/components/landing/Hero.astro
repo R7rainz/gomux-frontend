@@ -79,15 +79,10 @@ const feed = (lines: string[]) => Array.from({ length: 2 * Math.ceil(42 / lines.
     }
   </div>
   <div class="wrap intro">
-    <a class="news" href={href("/docs/roadmap/")}>
-      <span class="dot" aria-hidden="true"></span>
-      Pre-alpha: <code>gomux new</code> works on main
-      <span class="arrow" aria-hidden="true">→</span>
-    </a>
     <h1 id="hero-title">Close the window. <span class="soft">Your work keeps going.</span></h1>
     <p class="lede">
-      gomux is a terminal multiplexer for the machine you write code on. A small server keeps your shells and commands
-      running while no window shows them, and every project gets a session of its own.
+      gomux is a terminal multiplexer for the machine you write code on: a small server keeps your shells running while
+      no window shows them.
     </p>
     <div class="actions">
       <a class="btn" href={href("/docs/quick-start/")}>Get started</a>
@@ -95,7 +90,7 @@ const feed = (lines: string[]) => Array.from({ length: 2 * Math.ceil(42 / lines.
     </div>
     <div class="install">
       <CopyCommand command="go install github.com/R7rainz/gomux/cmd/gomux@latest" />
-      <p>Needs Go {goVersion}. Attach comes next; there's no release yet.</p>
+      <p>Needs Go {goVersion}. Pre-alpha, with no release yet: <a href={href("/docs/roadmap/")}>see the roadmap</a>.</p>
     </div>
   </div>
 
@@ -107,17 +102,8 @@ const feed = (lines: string[]) => Array.from({ length: 2 * Math.ceil(42 / lines.
 <style>
   .hero {
     position: relative;
-    padding-block: clamp(64px, 9vw, 128px) clamp(88px, 11vw, 150px);
+    padding-block: clamp(48px, 6vw, 80px) var(--space-section);
     overflow: hidden;
-  }
-  /* A faint light from above the headline, so the page has depth without a picture. */
-  .hero::before {
-    content: "";
-    position: absolute;
-    inset: -30% 0 auto;
-    height: 900px;
-    background: radial-gradient(50% 45% at 50% 30%, rgba(255, 255, 255, 0.055), transparent 70%);
-    pointer-events: none;
   }
   /*
    * A window of five panes, its output scrolling upward slowly: work going on
@@ -175,75 +161,35 @@ const feed = (lines: string[]) => Array.from({ length: 2 * Math.ceil(42 / lines.
     align-items: center;
     text-align: center;
   }
-  .news {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 6px 14px 6px 12px;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    color: var(--text-2);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition:
-      color var(--fast) var(--ease),
-      border-color var(--fast) var(--ease);
-  }
-  .news:hover {
-    color: var(--text);
-    border-color: color-mix(in srgb, var(--text) 30%, transparent);
-  }
-  .news code {
-    padding: 0;
-    background: none;
-    color: var(--text);
-  }
-  .news .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-  }
-  .news .arrow {
-    transition: translate var(--fast) var(--ease);
-  }
-  .news:hover .arrow {
-    translate: 2px 0;
-  }
-  h1 {
-    margin-top: 30px;
-  }
   .soft {
     display: block;
     color: var(--text-2);
   }
   .lede {
-    max-width: 35rem;
-    margin-top: 26px;
+    max-width: 34rem;
+    margin-top: 20px;
     color: var(--text-2);
-    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+    font-size: var(--fs-lead);
     line-height: 1.6;
   }
   .actions {
     justify-content: center;
-    margin-top: 36px;
+    margin-top: 32px;
   }
   .install {
     display: grid;
     justify-items: center;
     gap: 12px;
-    margin-top: 28px;
+    margin-top: 20px;
   }
   .install p {
     color: var(--text-3);
-    font-size: 0.8125rem;
+    font-size: var(--fs-meta);
   }
   .stage {
     position: relative;
     z-index: 1;
-    margin-top: clamp(56px, 7vw, 88px);
+    margin-top: var(--space-block);
   }
 
   /* Arriving: each line settles in after the one before it. Once. */
@@ -259,9 +205,6 @@ const feed = (lines: string[]) => Array.from({ length: 2 * Math.ceil(42 / lines.
   }
   .intro > :nth-child(4) {
     animation-delay: 180ms;
-  }
-  .intro > :nth-child(5) {
-    animation-delay: 220ms;
   }
   .stage {
     animation-duration: 1200ms;
