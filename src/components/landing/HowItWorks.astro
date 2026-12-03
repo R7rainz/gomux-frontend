@@ -154,6 +154,13 @@ const notes = [
     line-height: 1.35;
     color: var(--text-3);
   }
+  /* Which way each travels: input down towards the server, screens back up. */
+  .to::before {
+    content: "↓ ";
+  }
+  .from::before {
+    content: "↑ ";
+  }
 
   .notes {
     margin: var(--space-block) 0 0;

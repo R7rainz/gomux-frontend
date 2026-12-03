@@ -129,10 +129,13 @@ const suggestions = ["gomux", "gomux new api", "gomux ls", "gomux attach api", "
     flex: none;
     color: var(--screen-dim);
   }
+  /* Underlined, so the prompt reads as a place to type before anyone clicks it. */
   .line input {
     flex: 1;
     min-width: 0;
+    padding-block: 2px;
     border: 0;
+    border-bottom: 1px solid var(--screen-dim);
     background: none;
     color: var(--screen-text);
     font: inherit;
