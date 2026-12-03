@@ -1,11 +1,11 @@
 ---
 title: Tested by hand
-description: What was checked by hand with gomux new on 2 December 2026, what passed, and what's still waiting.
+description: What was checked by hand on 2 and 3 December 2026, what passed, and what's still waiting.
 group: The project
 order: 2
 ---
 
-Automated tests run on Linux and macOS for every push. Before a work item closes, gomux is also used by hand. This is the pass made on **2 December 2026**, with `gomux new` from `main` at item 013, run inside a private tmux as the outer terminal.
+Automated tests run on Linux and macOS for every push. Before a work item closes, gomux is also used by hand. The main pass was made on **2 December 2026**, with `gomux new` from `main` at item 013, run inside a private tmux as the outer terminal. Sessions got [their own pass](#tested-sessions-3-december-2026) on 3 December.
 
 ## What was checked
 
@@ -39,7 +39,19 @@ Measured as physical footprint and resident size, with a normal build:
 
 These figures are from before item 014. Its client, drawn with ultraviolet instead of Bubble Tea, uses no CPU while idle (Bubble Tea redrew on a 60-frames-a-second timer, about 50 ms of CPU every 10 seconds), and measured 9 MB idle and 14 MB showing btop at 200×50.
 
+## Sessions, 3 December 2026
+
+Item 015's keys and commands, in a private tmux 100 to 120 columns wide, with the maintainer's own nvim setup:
+
+| Check | Result |
+| --- | --- |
+| `` ` `` twice in nvim | Passed: one backtick typed |
+| `` ` `` then `d` | Passed: prints `[detached (from session ed)]` |
+| `gomux attach ed` in a 100×30 window | Passed: the buffer is back, and nvim redraws its status line at 100 columns |
+| `gomux attach ed` from a second window | Passed: it takes the session over, and the first window prints `[detached (from session ed)]` |
+| `gomux kill ed` | Passed: exits with 0, the attached window prints `[exited]`, and the server stops with its last session |
+
 ## Still to check
 
-- **Inside Ghostty,** rather than tmux: fish, nvim, btop and lazygit, resizing, pasting, Escape in vim, and Ctrl+arrows. That exercises the kitty keyboard path, which the tmux pass didn't.
-- **Quitting the terminal app with Cmd-Q on macOS 27,** to see whether the server survives. If it doesn't, the server gets a launchd workaround before the sessions item. See [Known gaps and caveats](#known-gaps).
+- **Inside Ghostty,** rather than tmux: fish, nvim, btop and lazygit, resizing, pasting, Escape in vim, and Ctrl+arrows, plus the sessions keys: `` ` `` twice, and `` ` `` then `d`. That exercises the kitty keyboard path, which the tmux passes didn't.
+- **Quitting the terminal app with Cmd-Q on macOS 27,** to see whether the server survives. If it doesn't, the server gets a launchd workaround before the terminal-colors item. See [Known gaps and caveats](#known-gaps).
