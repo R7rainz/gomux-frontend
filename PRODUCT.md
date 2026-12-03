@@ -46,11 +46,10 @@ The five workflows the design must serve (CLAUDE.md §1):
 
 ## Capabilities and Constraints
 
-- **Merged on `main` (items 001 to 013, as of 2 December 2026):** the wire protocol, the server on a private socket, `gomux new` with server autostart and the client that draws a pane, `gomux ls`, `gomux kill-server`, `gomux --version`, PTY lifecycle, server-side screen state with `x/vt`, sessions that outlive the terminal, typed characters of several code points. A single pane works.
-- **Proposed, awaiting approval:** brief 014, a lighter client (ultraviolet directly instead of Bubble Tea).
-- **Planned:** attach, detach, kill, rename, windows and splits, scrollback, mouse, config files, workspaces, palette, plugins.
+- **Merged on `main` (items 001 to 015, as of 3 December 2026):** the wire protocol, the server on a private socket, `gomux` and `gomux new` with server autostart and the client that draws a pane, `gomux ls`, `attach`, `detach`, `kill`, `rename`, `kill-server`, `help` and `--version`, the backtick prefix (then `d` to detach), PTY lifecycle, server-side screen state with `x/vt`, sessions that outlive the terminal and can be reattached, typed characters of several code points, and a lighter client (item 014). Phase 3 is done; a session holds a single pane.
+- **Planned:** windows and splits, scrollback, mouse, config files, workspaces, palette, plugins.
 - **Non-goals:** native Windows (WSL counts as Linux), tmux config compatibility, images in panes, networked sessions, keeping processes alive across a server exit.
-- **Status:** pre-alpha, no release yet; 7 of 17 features toward v0.1.0. Install channels (Homebrew tap, AUR, `.deb`) are planned for v0.1.0.
+- **Status:** pre-alpha, no release yet; 9 of 17 features toward v0.1.0. Install channels (Homebrew tap, AUR, `.deb`) are planned for v0.1.0.
 - **Facts on the site** come from `src/data/project.ts`, kept in step with the engine repo's README and CLAUDE.md.
 
 ## Brand Commitments
@@ -60,6 +59,7 @@ The five workflows the design must serve (CLAUDE.md §1):
 - Never claim gomux sandboxes anything. Describe the socket as private to your user (0700 directory, 0600 socket, peer UID checked both ways).
 - No AI attribution anywhere.
 - **The site's look (maintainer, 2 December 2026, binding):** smooth and elegant, professional, never cartoonish. Typography carries it and must not be plain. Minimal but not empty; subtle throughout. No 3D. The kitchen-pass look (steel, thermal paper, pixel type) and the Night Train (three.js carriage window, illustrated route) were both rejected, and so were themed design worlds in general. The one illustration kept by request is the train crossing the valley at the foot of the landing page.
+- **3D behind the landing page (maintainer, 3 December 2026, amends the above):** add 3D components in the background to make the page more immersive, keeping the theme as it is; layout and scrolling effects may change. So the landing page has one quiet 3D layer, drawn in hairlines, the page's greys and the one green, each scene showing something true about gomux. No 3D in the docs, and phones and reduced motion get still fallbacks. Cartoonish, themed worlds stay out.
 
 ## Evidence on Hand
 
