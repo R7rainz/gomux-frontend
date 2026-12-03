@@ -1,0 +1,214 @@
+---
+/**
+ * One difference between gomux and another tool, as two short terminal
+ * sessions side by side (src/data/proofs.ts). They play when scrolled into
+ * view, with a button to play them again. Without JavaScript, or with reduced
+ * motion, both show the finished session.
+ */
+import Status from "./Status.astro";
+import { proofs, recordedOn, type ProofSide } from "../data/proofs";
+
+interface Props {
+  /** The alternative's id in src/data/project.ts. */
+  id: string;
+  /** The alternative's name, shown over its terminal. */
+  name: string;
+}
+const { id, name } = Astro.props;
+const proof = proofs[id];
+if (!proof) throw new Error(`no proof for "${id}" in src/data/proofs.ts`);
+const sides: [string, ProofSide][] = [
+  [name, proof.them],
+  ["gomux", proof.gomux],
+];
+const recorded = sides.some(([, side]) => side.source.includes("recorded"));
+---
+
+<div class="proof" data-proof>
+  <h3 class="subhead">{proof.title}</h3>
+  <div class="pair">
+    {
+      sides.map(([who, side]) => (
+        <div class="side">
+          <p class="who">
+            {who}
+            {side.status && <Status is={side.status.is} note={side.status.note} />}
+          </p>
+          <div class="screen" data-screen>
+            {side.lines.map((line) =>
+              "cmd" in line ? (
+                <span class="ln">
+                  <span class="t-green">❯</span> <span class="typed" data-text={line.cmd}>{line.cmd}</span>
+                </span>
+              ) : "out" in line ? (
+                <span class:list={["ln", line.tone && `t-${line.tone}`]}>{line.out}</span>
+              ) : (
+                <span class="ln note">{line.note}</span>
+              ),
+            )}
+          </div>
+          <p class="source">{side.source}</p>
+        </div>
+      ))
+    }
+  </div>
+  <div class="foot">
+    <button type="button" class="replay" data-replay hidden>Play again</button>
+    {recorded && <p>Recorded {recordedOn}.</p>}
+  </div>
+</div>
+
+<style>
+  /* Side by side when there's room for both, stacked in narrow columns (phones, the docs). */
+  .proof {
+    margin-top: var(--space-head);
+    container-type: inline-size;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 16px;
+    margin-top: 16px;
+  }
+  .proof .subhead {
+    margin: 0;
+  }
+  @container (min-width: 760px) {
+    .pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /* Each side's label, screen and caption share rows with the other side, so the screens line up. */
+  .side {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    min-width: 0;
+    margin-bottom: 20px;
+  }
+  .proof .who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin: 0 0 8px;
+    color: var(--text);
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+  .screen {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 18px;
+    border: 1px solid var(--screen-line);
+    border-radius: var(--radius);
+    background: var(--screen);
+    color: var(--screen-text);
+    font-family: var(--term);
+    font-size: var(--fs-term);
+    line-height: 1.65;
+  }
+  .ln {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    transition: opacity var(--mid) var(--ease);
+  }
+  .note {
+    color: var(--screen-dim);
+  }
+  .ln.off {
+    opacity: 0;
+    transition: none;
+  }
+  .proof .source {
+    margin: 8px 0 0;
+    color: var(--text-3);
+    font-size: var(--fs-meta);
+    line-height: 1.5;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    color: var(--text-3);
+    font-size: var(--fs-meta);
+  }
+  .proof .foot p {
+    margin: 0;
+  }
+  .replay {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    font: 500 var(--fs-meta)/1 var(--sans);
+    cursor: pointer;
+    transition:
+      color var(--fast) var(--ease),
+      border-color var(--fast) var(--ease);
+  }
+  .replay:hover {
+    color: var(--text);
+    border-color: var(--text-3);
+  }
+  .replay[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+  for (const proof of document.querySelectorAll<HTMLElement>("[data-proof]")) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
+    const screens = [...proof.querySelectorAll<HTMLElement>("[data-screen]")];
+    const replay = proof.querySelector<HTMLButtonElement>("[data-replay]")!;
+    let run = 0;
+
+    const hide = () => proof.querySelectorAll(".ln").forEach((line) => line.classList.add("off"));
+
+    // Lines appear one at a time; commands are typed. A newer run stops an older one.
+    async function playScreen(screen: HTMLElement, id: number) {
+      for (const line of screen.querySelectorAll<HTMLElement>(".ln")) {
+        if (id !== run) return;
+        const typed = line.querySelector<HTMLElement>(".typed");
+        if (!typed) {
+          line.classList.remove("off");
+          await wait(line.classList.contains("note") ? 900 : 180);
+          continue;
+        }
+        typed.textContent = "";
+        line.classList.remove("off");
+        await wait(300);
+        for (const ch of typed.dataset.text!) {
+          if (id !== run) return;
+          typed.textContent += ch;
+          await wait(26 + Math.random() * 34);
+        }
+        await wait(420);
+      }
+    }
+    const play = () => {
+      const id = ++run;
+      hide();
+      return Promise.all(screens.map((screen) => playScreen(screen, id)));
+    };
+
+    hide();
+    replay.hidden = false;
+    replay.addEventListener("click", play);
+    // Play once, the first time it's on screen (a tab shown later counts too).
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        play();
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(proof);
+  }
+</script>

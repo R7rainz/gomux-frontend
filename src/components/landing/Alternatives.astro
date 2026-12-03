@@ -1,8 +1,10 @@
 ---
 /**
- * gomux next to tmux, zellij, herdr and your terminal's own splits, as tabs.
- * Without JavaScript every panel shows, one after another.
+ * gomux next to tmux, zellij, herdr and your terminal's own splits, as tabs:
+ * what each is, one difference played out in two terminals, then when to pick
+ * it. Without JavaScript every panel shows, one after another.
  */
+import ProofTerminals from "../ProofTerminals.astro";
 import { alternatives } from "../../data/project";
 import { inline } from "../../lib/inline";
 import { href } from "../../lib/url";
@@ -13,8 +15,8 @@ import { href } from "../../lib/url";
     <div class="section-head" data-reveal>
       <h2 id="alt-title">Why not tmux, zellij or herdr?</h2>
       <p>
-        They're good tools, and often the right ones. Pick one to see when to use it, and where gomux differs. gomux's
-        side describes its design; most of it is still planned.
+        They're good tools, and often the right ones. Pick one to see a difference played out, when to use it, and
+        where gomux differs. Most of gomux's side is still planned, and each terminal says so.
       </p>
     </div>
 
@@ -41,8 +43,9 @@ import { href } from "../../lib/url";
             <p class="what">
               <strong>{alt.name}.</strong> {alt.what}
             </p>
+            <ProofTerminals id={alt.id} name={alt.name} />
             <div class="sides">
-              <div class="side">
+              <div>
                 <h3>Pick {alt.id === "splits" ? "them" : alt.name} when</h3>
                 <ul>
                   {alt.pickIt.map((line) => (
@@ -50,7 +53,7 @@ import { href } from "../../lib/url";
                   ))}
                 </ul>
               </div>
-              <div class="side ours">
+              <div>
                 <h3>Where gomux differs</h3>
                 <ul>
                   {alt.gomux.map((line) => (
@@ -72,7 +75,7 @@ import { href } from "../../lib/url";
     display: inline-flex;
     flex-wrap: wrap;
     gap: 2px;
-    margin-bottom: 36px;
+    margin-bottom: 32px;
     padding: 4px;
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -88,7 +91,7 @@ import { href } from "../../lib/url";
     border-radius: 9px;
     background: transparent;
     color: var(--text-2);
-    font: 500 0.875rem/1 var(--sans);
+    font: 500 var(--fs-small)/1 var(--sans);
     cursor: pointer;
     transition:
       background-color var(--mid) var(--ease),
@@ -104,7 +107,7 @@ import { href } from "../../lib/url";
     box-shadow: inset 0 0 0 1px var(--line);
   }
   .panel + .panel {
-    margin-top: 56px;
+    margin-top: var(--space-block);
   }
   .compare[data-ready] .panel {
     margin-top: 0;
@@ -121,36 +124,28 @@ import { href } from "../../lib/url";
   }
   .what {
     max-width: 46rem;
-    font-family: var(--serif);
-    font-size: clamp(1.3rem, 1.15rem + 0.55vw, 1.6rem);
-    line-height: 1.38;
-    letter-spacing: -0.01em;
+    font-size: var(--fs-lead);
+    line-height: 1.55;
     color: var(--text-2);
   }
   .what strong {
     color: var(--text);
-    font-weight: 500;
+    font-weight: 600;
   }
+  /* Two plain columns under the terminals: the terminals are the picture. */
   .sides {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: clamp(20px, 3vw, 40px);
-    margin-top: 28px;
-    align-items: start;
-  }
-  .side {
-    padding: 26px 28px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-  }
-  .side.ours {
-    background: var(--panel);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: var(--space-head);
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
   }
   ul {
-    margin: 14px 0 0;
+    margin: 12px 0 0;
     padding-left: 1.1em;
     color: var(--text-2);
-    font-size: 0.97rem;
+    font-size: var(--fs-body);
   }
   li + li {
     margin-top: 10px;
@@ -160,7 +155,7 @@ import { href } from "../../lib/url";
   }
   .more {
     margin-top: 32px;
-    font-size: 0.9375rem;
+    font-size: var(--fs-small);
     font-weight: 500;
   }
   @media (max-width: 860px) {

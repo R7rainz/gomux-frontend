@@ -1,5 +1,6 @@
 ---
 /** One comparison in full, from src/data/project.ts. The page supplies the heading. */
+import ProofTerminals from "../ProofTerminals.astro";
 import { alternatives } from "../../data/project";
 import { inline } from "../../lib/inline";
 
@@ -11,6 +12,7 @@ if (!alt) throw new Error(`no alternative with id "${Astro.props.id}" in src/dat
 ---
 
 <p>{alt.what}</p>
+<ProofTerminals id={alt.id} name={alt.name} />
 <h3>Pick {alt.id === "splits" ? "them" : alt.name} when</h3>
 <ul>
   {alt.pickIt.map((line) => <li set:html={inline(line)} />)}
