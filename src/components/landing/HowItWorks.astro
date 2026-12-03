@@ -6,6 +6,7 @@
  */
 import Measured from "./Measured.astro";
 import { blob } from "../../data/project";
+import { href } from "../../lib/url";
 
 const notes = [
   {
@@ -36,6 +37,8 @@ const notes = [
     <div class="pin">
       <div class="visual">
         <div class="scene-slot" data-scene="stack" aria-hidden="true"></div>
+        {/* What the 3D stack looks like, for screens that don't get it; the script that starts it is in Depth.astro */}
+        <img class="still" src={href("/how-it-works-stack.webp")} width="626" height="576" alt="" loading="lazy" decoding="async" />
       </div>
       <ol class="flow" aria-label="From your terminal to your shell">
         <li class="station">
@@ -99,6 +102,20 @@ const notes = [
   }
   .scene-slot {
     height: 100%;
+  }
+  /* As tall as the slot and centred on it, as the stack is drawn, so it reaches a little past the column. */
+  .still {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: auto;
+    max-width: none;
+    height: 100%;
+    translate: -50% 0;
+    transition: opacity var(--slow) var(--ease);
+  }
+  :global(html[data-depth]) .still {
+    opacity: 0;
   }
   .flow {
     margin: 0;
