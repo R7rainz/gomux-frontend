@@ -149,32 +149,29 @@ const { docs } = Astro.props;
     color: var(--text-3);
   }
 
-  /* One marker glides along the rail to where you are; a soft highlight slides to what you point at. */
+  /*
+   * One marker glides along the rail to where you are; a soft highlight slides to what you point at.
+   * Both cover the whole list and show only a clipped piece of it, so moving them is just a new clip.
+   */
   .marker,
   .hover {
     position: absolute;
-    top: 0;
-    left: 0;
+    inset: 0;
     pointer-events: none;
     opacity: 0;
   }
   .marker {
     left: -0.5px; /* centred on the 1px rail */
     width: 2px;
-    border-radius: 1px;
     background: var(--accent);
     transition:
-      transform var(--mid) var(--ease),
-      height var(--mid) var(--ease),
+      clip-path var(--mid) var(--ease),
       opacity var(--mid) var(--ease);
   }
   .hover {
-    border-radius: 6px;
     background: color-mix(in srgb, var(--text) 5%, transparent);
     transition:
-      transform 280ms var(--ease),
-      width 280ms var(--ease),
-      height 280ms var(--ease),
+      clip-path 280ms var(--ease),
       opacity var(--mid) var(--ease);
   }
   .marker[data-on],
@@ -270,18 +267,16 @@ const { docs } = Astro.props;
     let target: HTMLElement | undefined; // the link the marker points at
     let hovered: Element | undefined; // the link the highlight sits under
     let follow = 0;
+    // Each layer covers the list; clipping it to a link's box puts it there.
     const placeMarker = () => {
       if (!target) return;
       const { y, h } = spot(target);
-      marker.style.transform = `translateY(${y}px)`;
-      marker.style.height = `${h}px`;
+      marker.style.clipPath = `inset(${y}px 0 ${box.clientHeight - y - h}px 0 round 1px)`;
     };
     const placeHover = () => {
       if (!hovered) return;
       const { x, y, w, h } = spot(hovered);
-      hover.style.transform = `translate(${x + 6}px, ${y}px)`;
-      hover.style.width = `${w - 6}px`;
-      hover.style.height = `${h}px`;
+      hover.style.clipPath = `inset(${y}px ${box.clientWidth - x - w}px ${box.clientHeight - y - h}px ${x + 6}px round 6px)`;
     };
     // A section list takes a moment to open or close, moving the links under it: follow them until it's done.
     const point = (link: HTMLElement) => {
