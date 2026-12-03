@@ -1,3 +1,15 @@
+/* Hallmark · checked: 2026-12-03 · genre: modern-minimal (inferred)
+ * floor: 34 left as read (each layout is checked alone; both import this file, which clips html and body) · fixed: 4 (40, 49b, F3, and 58: the faded hero backdrop now leaves the page)
+ * built: the project · 3D layer by request, against "3D only when the product is" · redesign: polish · v2.0.0 */
+/* Hallmark · waive 80 · div.valley, the night hills under the follow-along close · the maintainer asked to keep this theme while adding the 3D layer */
+/* Hallmark · waive 24b · paddings such as 10px 12px in the palette, copy button and docs · the site's spacing predates this pass and was kept with its theme */
+/* Hallmark · waive 26b · the palette's options are list items with no disabled state and no aria-disabled · the palette has nothing to press or disable */
+/* Hallmark · waive 39b · header search and copy buttons stand 36 to 40px · gomux keeps its chrome compact, like the terminal it describes */
+/* Hallmark · waive 59 · the session demo sits right under the hero, with no gap · its made-up sessions are the ones this hero promises will keep running */
+/* Hallmark · dismissed 59 · ten counted sections are seven chapters plus the demo stage, header and footer */
+/* Hallmark · dismissed 58 · the hero paragraph is the maintainer's own sentence about gomux */
+/* Hallmark · dismissed 28a · the first image is the stack still in How it works, far below the fold */
+/* Hallmark · dismissed F2 · the three periods are go test ./..., a Go package pattern in a terminal */
 /*
  * gomux site: quiet, precise, easy to read.
  * Headings are set in Gloock, everything else in Onest, and terminal screens
