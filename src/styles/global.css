@@ -32,6 +32,22 @@
   --t-magenta: #c6a5ea;
   --t-cyan: #8ccfd6;
 
+  /* Type: one scale for everything outside the terminals, which keep their own sizes. */
+  --fs-display: clamp(2.75rem, 1.6rem + 3.6vw, 4.5rem);
+  --fs-h2: clamp(2rem, 1.55rem + 1.5vw, 2.75rem);
+  --fs-title: 1.5rem;
+  --fs-lead: 1.125rem;
+  --fs-read: 1.0625rem; /* long reading in the docs */
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-meta: 0.8125rem;
+
+  /* Space: sections, blocks inside them, a heading to its body, and the gap between columns. */
+  --space-section: clamp(64px, 7vw, 96px);
+  --space-block: clamp(40px, 5vw, 64px);
+  --space-head: clamp(32px, 4vw, 48px);
+  --col-gap: clamp(32px, 5vw, 64px);
+
   --wrap: 1140px;
   --gutter: clamp(20px, 5vw, 40px);
   --radius: 12px;
@@ -169,22 +185,32 @@ h2 {
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(2.9rem, 1.9rem + 4.2vw, 5.4rem);
-  line-height: 1;
+  font-size: var(--fs-display);
+  line-height: 1.04;
   letter-spacing: -0.02em;
 }
 h2 {
-  font-size: clamp(2.1rem, 1.6rem + 1.9vw, 3.2rem);
-  line-height: 1.06;
+  font-size: var(--fs-h2);
+  line-height: 1.08;
   letter-spacing: -0.015em;
 }
 h3 {
   margin: 0;
   font-family: var(--sans);
-  font-size: 1.0625rem;
+  font-size: var(--fs-lead);
   font-weight: 600;
   line-height: 1.35;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+/* A serif title for an item, a step smaller than a section heading. */
+.subhead {
+  font-family: var(--serif);
+  font-size: var(--fs-title);
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 p {
@@ -228,7 +254,7 @@ pre code {
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.94rem;
+  font-size: var(--fs-small);
   font-variant-numeric: tabular-nums;
 }
 th,
@@ -239,7 +265,7 @@ td {
   border-bottom: 1px solid var(--line);
 }
 th {
-  font-size: 0.8125rem;
+  font-size: var(--fs-meta);
   font-weight: 500;
   color: var(--text-2);
 }
@@ -327,8 +353,7 @@ th:last-child {
   border-radius: 10px;
   background: var(--text);
   color: var(--bg);
-  font: 500 0.9375rem/1 var(--sans);
-  letter-spacing: -0.01em;
+  font: 500 var(--fs-small)/1 var(--sans);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -360,20 +385,20 @@ th:last-child {
 
 /* A landing section: a hairline above, the heading and its point, then the body. */
 .section {
-  padding-block: clamp(88px, 11vw, 150px);
+  padding-block: var(--space-section);
   border-top: 1px solid var(--line);
 }
 .section-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px clamp(24px, 5vw, 80px);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 16px var(--col-gap);
   align-items: end;
-  margin-bottom: clamp(44px, 5.5vw, 72px);
+  margin-bottom: var(--space-head);
 }
 .section-head p {
   max-width: 32rem;
   color: var(--text-2);
-  font-size: 1.0625rem;
+  font-size: var(--fs-lead);
   line-height: 1.6;
 }
 @media (max-width: 860px) {
@@ -381,14 +406,6 @@ th:last-child {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
-}
-
-/* A small label above a block, in the text's own voice. */
-.label {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--text-3);
-  letter-spacing: 0;
 }
 
 /* ---------- motion ---------- */
