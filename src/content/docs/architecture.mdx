@@ -82,11 +82,19 @@ Every message is an envelope:
 | --- | --- | --- |
 | `hello` | handshake | both ways |
 | `session.list` | request | client → server |
-| `session.new` | request; the connection is then attached | client → server |
+| `session.new` | request; the connection is then attached. With `attach_existing`, it attaches to the session if it exists (plain `gomux`) | client → server |
+| `session.attach` | request `{name, cols, rows}`, replies `{name}`; the connection is then attached | client → server |
+| `session.kill` | request `{name}`; replies once the session's programs are gone | client → server |
+| `session.rename` | request `{name, to}` | client → server |
+| `session.detach` | request `{pane}`, from `gomux detach` | client → server |
 | `server.kill` | request | client → server |
 | `pane.screen` | event | server → attached client |
 | `session.closed` | event | server → attached client |
+| `session.detached` | event `{name}`, with the session's current name | server → attached client |
 | `input.key`, `input.paste`, `client.resize` | events | attached client → server |
+| `client.detach` | event, no payload: `` ` `` then `d` | attached client → server |
+
+Every detach goes through the server, which confirms it with `session.detached`. A kill runs off the event loop, so a slow one never holds up other requests.
 
 Error codes are `version_mismatch`, `unknown_type`, `bad_request` and `failed`.
 
