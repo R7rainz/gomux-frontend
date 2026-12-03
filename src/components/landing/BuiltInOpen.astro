@@ -1,41 +1,39 @@
 ---
-/** How the project is run: four habits. */
+/** How the project is run, four habits: the end of Where it stands. */
 import { repo } from "../../data/project";
 import { href } from "../../lib/url";
 ---
 
-<section class="section" id="open" aria-labelledby="open-title">
-  <div class="wrap">
-    <div class="section-head" data-reveal>
-      <h2 id="open-title">Built in the open</h2>
-      <p>Every decision is written down with its reasons, in the repo, before the code.</p>
-    </div>
-    <ul class="habits">
-      <li>
-        <h3 class="subhead">A brief before any code</h3>
-        <p>
-          Each change is a numbered work item. Its brief covers the flows, the risks and the test plan, and is approved
-          first. <a href={`${repo}/tree/main/docs/briefs`}>Read the briefs</a>.
-        </p>
-      </li>
-      <li>
-        <h3 class="subhead">Race-tested on two systems</h3>
-        <p><code>go test -race</code>, vet, staticcheck and govulncheck run on Linux and macOS for every push.</p>
-      </li>
-      <li>
-        <h3 class="subhead">Checked at fixed points</h3>
-        <p>
-          Every brief names the trust boundaries it touches, and they’re checked on every pull request and at the end of
-          each phase. <a href={href("/docs/#security")}>The security model</a>.
-        </p>
-      </li>
-      <li>
-        <h3 class="subhead">Nothing phones home</h3>
-        <p>No telemetry, no accounts, no network. Logs never hold what you type, what your programs print, or your environment.</p>
-      </li>
-    </ul>
+<div class="part" id="open">
+  <div class="section-head" data-reveal>
+    <h3 class="part-title" id="open-title">Built in the open</h3>
+    <p>Every decision is written down with its reasons, in the repo, before the code.</p>
   </div>
-</section>
+  <ul class="habits">
+    <li>
+      <h4 class="subhead">A brief before any code</h4>
+      <p>
+        Each change is a numbered work item. Its brief covers the flows, the risks and the test plan, and is approved
+        first. <a href={`${repo}/tree/main/docs/briefs`}>Read the briefs</a>.
+      </p>
+    </li>
+    <li>
+      <h4 class="subhead">Race-tested on two systems</h4>
+      <p><code>go test -race</code>, vet, staticcheck and govulncheck run on Linux and macOS for every push.</p>
+    </li>
+    <li>
+      <h4 class="subhead">Checked at fixed points</h4>
+      <p>
+        Every brief names the trust boundaries it touches, and they’re checked on every pull request and at the end of
+        each phase. <a href={href("/docs/#security")}>The security model</a>.
+      </p>
+    </li>
+    <li>
+      <h4 class="subhead">Nothing phones home</h4>
+      <p>No telemetry, no accounts, no network. Logs never hold what you type, what your programs print, or your environment.</p>
+    </li>
+  </ul>
+</div>
 
 <style>
   .habits {

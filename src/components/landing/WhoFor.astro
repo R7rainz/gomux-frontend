@@ -1,28 +1,32 @@
 ---
-/** Who should use gomux, and who should pick something else. */
+/** Who should use gomux, and who should pick something else: the second part of the Why chapter. */
 import { audience } from "../../data/project";
 ---
 
-<section class="section" id="who" aria-labelledby="who-title">
-  <div class="wrap">
-    <div class="section-head" data-reveal>
-      <h2 id="who-title">Who it’s for</h2>
-      <p>gomux is a narrow tool on purpose. Here’s who it’s built for, and when you’re better off with something else.</p>
+<div class="part" id="who">
+  <div class="section-head" data-reveal>
+    <h3 class="part-title" id="who-title">Who it’s for</h3>
+    <p>gomux is a narrow tool on purpose. Here’s who it’s built for, and when you’re better off with something else.</p>
+  </div>
+  <div class="pair">
+    <div class="col">
+      <h4>Reach for gomux if</h4>
+      <ul>{audience.for.map((line) => <li>{line}</li>)}</ul>
     </div>
-    <div class="pair">
-      <div class="col">
-        <h3>Reach for gomux if</h3>
-        <ul>{audience.for.map((line) => <li>{line}</li>)}</ul>
-      </div>
-      <div class="col other">
-        <h3>Pick something else if</h3>
-        <ul>{audience.elsewhere.map((line) => <li>{line}</li>)}</ul>
-      </div>
+    <div class="col other">
+      <h4>Pick something else if</h4>
+      <ul>{audience.elsewhere.map((line) => <li>{line}</li>)}</ul>
     </div>
   </div>
-</section>
+</div>
 
 <style>
+  h4 {
+    margin: 0;
+    font-size: var(--fs-lead);
+    font-weight: 600;
+    line-height: 1.35;
+  }
   .pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

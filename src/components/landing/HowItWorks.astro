@@ -1,4 +1,10 @@
 ---
+/**
+ * How it works, the page's one pinned chapter: the path from your terminal to
+ * your shell, three stations read one at a time beside a 3D stack of the same
+ * three layers (Depth.astro), then the design notes, then the numbers.
+ */
+import Measured from "./Measured.astro";
 import { blob } from "../../data/project";
 
 const notes = [
@@ -27,31 +33,36 @@ const notes = [
       <p>One binary, two roles. The server outlives every client and holds everything that runs; clients are thin, and come and go.</p>
     </div>
 
-    <ol class="flow" aria-label="From your terminal to your shell">
-      <li class="station">
-        <h3>Your terminal</h3>
-        <p>Ghostty, iTerm2, kitty or whatever you already use. gomux draws into it, and gives it back as it was when you leave.</p>
-      </li>
-      <li class="wire" aria-hidden="true">
-        <span class="to">keys, paste, size</span><span class="from">the screen</span>
-      </li>
-      <li class="station">
-        <h3>gomux client</h3>
-        <p>Thin and disposable: it turns your input into events and draws the screens it receives. It never reads what your programs print.</p>
-      </li>
-      <li class="wire" aria-hidden="true">
-        <span class="to">key and paste events</span><span class="from">at most 60 screens a second</span>
-      </li>
-      <li class="station server">
-        <h3>gomux server</h3>
-        <p>Keeps everything running, behind a socket only you can open.</p>
-        <ul>
-          <li>One event loop for every session</li>
-          <li>Each pane: a terminal and an emulator</li>
-          <li>Your login shell, as you</li>
-        </ul>
-      </li>
-    </ol>
+    <div class="pin">
+      <div class="visual">
+        <div class="scene-slot" data-scene="stack" aria-hidden="true"></div>
+      </div>
+      <ol class="flow" aria-label="From your terminal to your shell">
+        <li class="station">
+          <h3>Your terminal</h3>
+          <p>Ghostty, iTerm2, kitty or whatever you already use. gomux draws into it, and gives it back as it was when you leave.</p>
+        </li>
+        <li class="wire" aria-hidden="true">
+          <span class="to">keys, paste, size</span><span class="from">the screen</span>
+        </li>
+        <li class="station">
+          <h3>gomux client</h3>
+          <p>Thin and disposable: it turns your input into events and draws the screens it receives. It never reads what your programs print.</p>
+        </li>
+        <li class="wire" aria-hidden="true">
+          <span class="to">key and paste events</span><span class="from">at most 60 screens a second</span>
+        </li>
+        <li class="station server">
+          <h3>gomux server</h3>
+          <p>Keeps everything running, behind a socket only you can open.</p>
+          <ul>
+            <li>One event loop for every session</li>
+            <li>Each pane: a terminal and an emulator</li>
+            <li>Your login shell, as you</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
 
     <dl class="notes">
       {
@@ -66,13 +77,30 @@ const notes = [
         ))
       }
     </dl>
+    <Measured />
   </div>
 </section>
 
 <style>
-  .flow {
+  /*
+   * The pin: the stack holds still on the left while the three stations pass
+   * on the right, kept apart by long wires so each is read on its own.
+   */
+  .pin {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(90px, 0.9fr) minmax(0, 1fr) minmax(90px, 0.9fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--col-gap);
+    align-items: start;
+  }
+  .visual {
+    position: sticky;
+    top: calc(50vh - min(32vh, 290px));
+    height: min(64vh, 580px);
+  }
+  .scene-slot {
+    height: 100%;
+  }
+  .flow {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -101,70 +129,13 @@ const notes = [
     flex-direction: column;
     justify-content: center;
     gap: 16px;
-    padding: 0 12px;
+    min-height: max(160px, 24vh);
+    margin-left: 24px;
+    padding-left: 22px;
+    border-left: 1px solid var(--line-strong);
     font-size: var(--fs-meta);
     line-height: 1.35;
     color: var(--text-3);
-  }
-  /* Each wire is a hairline with an arrowhead, and a faint light travelling along it. */
-  .wire span {
-    position: relative;
-    padding-bottom: 9px;
-  }
-  .wire span::before {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 1px;
-    background: var(--line-strong);
-  }
-  .wire span::after {
-    content: "";
-    position: absolute;
-    bottom: -3px;
-    width: 7px;
-    height: 7px;
-    border: solid var(--text-3);
-    border-width: 1px 1px 0 0;
-  }
-  .to::after {
-    right: 1px;
-    rotate: 45deg;
-  }
-  .from::after {
-    left: 1px;
-    rotate: -135deg;
-  }
-  .from {
-    text-align: right;
-  }
-  @media (prefers-reduced-motion: no-preference) and (min-width: 961px) {
-    .wire span::before {
-      background:
-        linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 70%, transparent), transparent) 0 0 / 40% 100% no-repeat,
-        var(--line-strong);
-      animation: flow 3.2s var(--ease) infinite;
-    }
-    .from::before {
-      animation-name: flow-back;
-      animation-delay: 1.6s;
-    }
-  }
-  @keyframes flow {
-    from {
-      background-position: -60% 0, 0 0;
-    }
-    to {
-      background-position: 160% 0, 0 0;
-    }
-  }
-  @keyframes flow-back {
-    from {
-      background-position: 160% 0, 0 0;
-    }
-    to {
-      background-position: -60% 0, 0 0;
-    }
   }
 
   .notes {
@@ -192,24 +163,17 @@ const notes = [
     color: var(--text-3);
   }
 
+  /* Narrow screens: no pin and no stack, the stations one under another with short wires. */
   @media (max-width: 960px) {
-    .flow {
+    .pin {
       grid-template-columns: minmax(0, 1fr);
     }
-    .wire {
-      margin-left: 24px;
-      padding: 14px 0 14px 22px;
-      border-left: 1.5px solid var(--line-strong);
-    }
-    .wire span {
-      padding-bottom: 0;
-    }
-    .wire span::before,
-    .wire span::after {
+    .visual {
       display: none;
     }
-    .from {
-      text-align: left;
+    .wire {
+      min-height: 0;
+      padding-block: 14px;
     }
     .notes > div {
       grid-template-columns: minmax(0, 1fr);

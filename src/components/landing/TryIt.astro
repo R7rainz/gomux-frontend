@@ -7,31 +7,29 @@
 const suggestions = ["gomux new api", "gomux ls", "gomux new", "gomux kill-server", "gomux attach api", "help"];
 ---
 
-<section class="section" id="try" aria-labelledby="try-title">
-  <div class="wrap try">
-    <div class="intro" data-reveal>
-      <h2 id="try-title">Try the commands</h2>
-      <p>
-        A simulated shell that answers the way gomux on <code>main</code> does today, with the same messages. Commands that
-        aren’t built yet tell you when they’re coming.
-      </p>
-      <p class="chips-label" id="chips-label">Or tap one:</p>
-      <div class="chips" aria-labelledby="chips-label" data-chips>
-        {suggestions.map((cmd) => <button type="button" data-cmd={cmd}>{cmd}</button>)}
-      </div>
-    </div>
-
-    <div class="shell" data-shell>
-      <div class="out" role="log" aria-live="polite" aria-label="Shell output" data-out>
-        <p class="dim">Type <b>help</b> to see what works. This runs in your browser; nothing is installed.</p>
-      </div>
-      <form class="line" data-form>
-        <label for="try-input" class="prompt"><span class="t-blue">~/code/api</span> <span class="t-green">❯</span></label>
-        <input id="try-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gomux ls" />
-      </form>
+<div class="part try" id="try">
+  <div class="intro" data-reveal>
+    <h3 class="part-title" id="try-title">Try the commands</h3>
+    <p>
+      A simulated shell that answers the way gomux on <code>main</code> does today, with the same messages. Commands that
+      aren’t built yet tell you when they’re coming.
+    </p>
+    <p class="chips-label" id="chips-label">Or tap one:</p>
+    <div class="chips" aria-labelledby="chips-label" data-chips>
+      {suggestions.map((cmd) => <button type="button" data-cmd={cmd}>{cmd}</button>)}
     </div>
   </div>
-</section>
+
+  <div class="shell" data-shell>
+    <div class="out" role="log" aria-live="polite" aria-label="Shell output" data-out>
+      <p class="dim">Type <b>help</b> to see what works. This runs in your browser; nothing is installed.</p>
+    </div>
+    <form class="line" data-form>
+      <label for="try-input" class="prompt"><span class="t-blue">~/code/api</span> <span class="t-green">❯</span></label>
+      <input id="try-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gomux ls" />
+    </form>
+  </div>
+</div>
 
 <style>
   .try {

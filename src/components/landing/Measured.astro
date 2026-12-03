@@ -1,41 +1,39 @@
 ---
-/** Numbers from the briefs and from testing by hand, each with where it came from. */
+/** Numbers from the briefs and from testing by hand, each with where it came from: the end of How it works. */
 import { blob, measurements, testedOn } from "../../data/project";
 import { href } from "../../lib/url";
 ---
 
-<section class="section" id="measured" aria-labelledby="measured-title">
-  <div class="wrap measured">
-    <div class="intro" data-reveal>
-      <h2 id="measured-title">Measured</h2>
-      <p>
-        Every work item ends with numbers from real hardware, written into its brief, and each step is tried by hand.
-        These are from the briefs and from the pass made on {testedOn}.
-      </p>
-      <p><a href={href("/docs/#tested")}>Everything that was tested by hand</a></p>
-    </div>
-    <dl class="table">
-      {
-        measurements.map((m) => (
-          <div class="row">
-            <dt>{m.what}</dt>
-            <dd class="value">{m.value}</dd>
-            <dd class="detail">
-              {m.detail}
-              {m.source && (
-                <>
-                  {" ("}
-                  <a href={`${blob}/${m.source.path}`}>{m.source.label}</a>
-                  {")"}
-                </>
-              )}
-            </dd>
-          </div>
-        ))
-      }
-    </dl>
+<div class="part measured" id="measured">
+  <div class="intro" data-reveal>
+    <h3 class="part-title" id="measured-title">Measured</h3>
+    <p>
+      Every work item ends with numbers from real hardware, written into its brief, and each step is tried by hand.
+      These are from the briefs and from the pass made on {testedOn}.
+    </p>
+    <p><a href={href("/docs/#tested")}>Everything that was tested by hand</a></p>
   </div>
-</section>
+  <dl class="table">
+    {
+      measurements.map((m) => (
+        <div class="row">
+          <dt>{m.what}</dt>
+          <dd class="value">{m.value}</dd>
+          <dd class="detail">
+            {m.detail}
+            {m.source && (
+              <>
+                {" ("}
+                <a href={`${blob}/${m.source.path}`}>{m.source.label}</a>
+                {")"}
+              </>
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</div>
 
 <style>
   .measured {
@@ -43,10 +41,6 @@ import { href } from "../../lib/url";
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     gap: var(--col-gap);
     align-items: start;
-  }
-  .intro {
-    position: sticky;
-    top: 120px;
   }
   .intro p {
     max-width: 30rem;
@@ -95,9 +89,6 @@ import { href } from "../../lib/url";
   @media (max-width: 860px) {
     .measured {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .intro {
-      position: static;
     }
   }
 </style>

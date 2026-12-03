@@ -1,5 +1,6 @@
 ---
 import Facts from "./Facts.astro";
+import WhoFor from "./WhoFor.astro";
 import Status from "../Status.astro";
 import { promises } from "../../data/project";
 import { inline } from "../../lib/inline";
@@ -39,7 +40,9 @@ import { inline } from "../../lib/inline";
           ))
         }
       </ul>
+      <div class="scene-slot" data-scene="sessions" aria-hidden="true"></div>
     </div>
+    <WhoFor />
   </div>
 </section>
 
@@ -50,8 +53,20 @@ import { inline } from "../../lib/inline";
   .why {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: auto 1fr;
     gap: var(--col-gap);
     align-items: start;
+  }
+  /* The promises take the right column; the sessions scene fills the space left under the prose. */
+  .promises {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .scene-slot {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: stretch;
+    min-height: 300px;
   }
   .prose {
     max-width: 34rem;
@@ -85,6 +100,13 @@ import { inline } from "../../lib/inline";
   @media (max-width: 860px) {
     .why {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .promises {
+      grid-column: auto;
+      grid-row: auto;
+    }
+    .scene-slot {
+      display: none;
     }
   }
 </style>

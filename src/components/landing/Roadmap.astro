@@ -4,6 +4,7 @@
  * row each. The phase under way lists its work items.
  */
 import Status from "../Status.astro";
+import BuiltInOpen from "./BuiltInOpen.astro";
 import { asOf, phases, release } from "../../data/project";
 import { inline } from "../../lib/inline";
 
@@ -27,6 +28,7 @@ const total = release.features.length;
           <span style={`width: ${(done / total) * 100}%`}></span>
         </div>
         <p><strong>{done} of {total}</strong> features toward {release.version}, the first release for daily use.</p>
+        <div class="scene-slot" data-scene="road" aria-hidden="true"></div>
       </div>
 
       <ol class="line">
@@ -59,6 +61,7 @@ const total = release.features.length;
         }
       </ol>
     </div>
+    <BuiltInOpen />
   </div>
 </section>
 
@@ -90,6 +93,11 @@ const total = release.features.length;
   .progress p {
     color: var(--text-2);
     font-size: var(--fs-small);
+  }
+  /* The road of phases (Depth.astro) under the meter. */
+  .scene-slot {
+    height: min(52vh, 440px);
+    margin-top: 12px;
   }
   .progress strong {
     color: var(--text);
@@ -162,6 +170,9 @@ const total = release.features.length;
     }
     .progress {
       position: static;
+    }
+    .scene-slot {
+      display: none;
     }
   }
 </style>

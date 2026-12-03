@@ -46,6 +46,7 @@
   /* Type: one scale for everything outside the terminals, which keep their own sizes. */
   --fs-display: clamp(2.75rem, 1.6rem + 3.6vw, 4.5rem);
   --fs-h2: clamp(2rem, 1.55rem + 1.5vw, 2.75rem);
+  --fs-h3: clamp(1.625rem, 1.35rem + 0.9vw, 2.125rem); /* a part of a chapter */
   --fs-title: 1.5rem;
   --fs-lead: 1.125rem;
   --fs-read: 1.0625rem; /* long reading in the docs */
@@ -397,6 +398,21 @@ th:last-child {
   color: var(--text-2);
   font-size: var(--fs-lead);
   line-height: 1.6;
+}
+/* A part of a chapter: it follows on without a rule, its heading a step under the chapter's. */
+.part {
+  margin-top: var(--space-section);
+}
+.part-title {
+  font-family: var(--serif);
+  font-size: var(--fs-h3);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+}
+/* Where a 3D scene sits (Depth.astro). Empty space when the 3D layer isn't running. */
+.scene-slot {
+  pointer-events: none;
 }
 @media (max-width: 860px) {
   .section-head {
