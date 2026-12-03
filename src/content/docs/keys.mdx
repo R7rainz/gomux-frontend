@@ -4,18 +4,23 @@ description: Every default key and mouse action, and how to look them up without
 group: Coming later
 order: 1
 status: planned
-statusNote: the sessions item and phase 4
+statusNote: phase 4; the prefix and d work today
 ---
 
 import Status from "../../components/Status.astro";
 
 ## The prefix
 
+<Status is="shipped" note="item 015" />
+
 Press the prefix, then one more key for the action. The prefix is the backtick, `` ` ``, the key left of `1`. So `` ` `` then `d` detaches.
 
 - Press it twice to type a real backtick.
-- `Esc` cancels it.
+- `Esc`, or a key with no action yet, cancels it. That key isn't typed.
 - It waits for your next key as long as you like, as tmux's does.
+- A paste is never read as keys. Pasting right after the prefix cancels the prefix, and the text is pasted.
+- Caps Lock and Num Lock don't matter. Alt+`` ` `` and Ctrl+`` ` `` are ordinary keys and reach the pane.
+- On a non-Latin layout, such as Russian or Greek, type the prefix on the Latin layout. gomux matches the character, not the key, so a letter on that key, such as ё, stays a letter. [Known gaps](#known-gaps) lists this and the other keyboard caveats.
 - The keys after it follow Neovim: `h` `j` `k` `l` move between panes, `v` and `s` split.
 
 Every key can be changed in the [config file](#configuration-keys), the prefix too. The mouse does the same jobs, so you never need a key you haven't learned yet.
@@ -58,13 +63,11 @@ Press `` ` ``, then:
 
 ## Sessions
 
-<Status is="planned" note="the sessions item" />
-
-| Key | Does |
-| --- | --- |
-| `d` | Detach. The session keeps running. |
-| `S` | Switch to another session, from a list. |
-| `R` | Rename the session. |
+| Key | Does | Arrives |
+| --- | --- | --- |
+| `d` | Detach. The session keeps running. | Today (item 015) |
+| `S` | Switch to another session, from a list. | Phase 4 |
+| `R` | Rename the session. | Phase 4 |
 
 ## Everything else
 
@@ -73,8 +76,8 @@ Press `` ` ``, then:
 | `:` | The command palette: every action, searchable, like Neovim's command line. | Phase 7 |
 | `?` | The help screen, with every key. | Phase 4 (proposed) |
 | `[` | Scroll mode: `j` and `k`, `Ctrl-d` and `Ctrl-u`, `g` and `G`, `/` to search, `v` to select, `y` to copy. | Phase 5 |
-| `` ` `` | Type a backtick. | The sessions item |
-| `Esc` | Cancel the prefix. | The sessions item |
+| `` ` `` | Type a backtick. | Today (item 015) |
+| `Esc` | Cancel the prefix. | Today (item 015) |
 
 ## Mouse
 
