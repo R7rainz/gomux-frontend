@@ -192,7 +192,7 @@ const suggestions = ["gomux new api", "gomux ls", "gomux new", "gomux kill-serve
     const out = shell.querySelector<HTMLElement>("[data-out]")!;
     const form = shell.querySelector<HTMLFormElement>("[data-form]")!;
     const input = form.querySelector("input")!;
-    const socket = "/tmp/gomux-501/default.sock";
+    const socket = "/run/user/1000/gomux/default.sock";
     const usage = [
       "usage: gomux <command>",
       "",
@@ -239,8 +239,7 @@ const suggestions = ["gomux new api", "gomux ls", "gomux new", "gomux kill-serve
       }
       if (!name) for (let n = 0; !name; n++) if (!sessions.some((s) => s.name === String(n))) name = String(n);
       if (sessions.some((s) => s.name === name)) {
-        print(`(a session named ${name} is already running: names are unique per server)`, "note");
-        return;
+        return print(`gomux: failed: a session named "${name}" already exists`, "err");
       }
       if (!server) {
         server = true;
@@ -278,7 +277,7 @@ const suggestions = ["gomux new api", "gomux ls", "gomux new", "gomux kill-serve
       switch (sub) {
         case "--version":
         case "-version":
-          return print("gomux dev (protocol 1)");
+          return print("gomux v0.0.0-20261202141023-5fafa2b50026 (protocol 1)");
         case "help":
         case "--help":
         case "-h":
@@ -297,7 +296,7 @@ const suggestions = ["gomux new api", "gomux ls", "gomux new", "gomux kill-serve
         case "server":
           if (server) return print(`gomux: a gomux server is already running on ${socket}`, "err");
           server = true;
-          print(`time=${new Date().toISOString()} level=INFO msg="server started" socket=${socket} pid=4242 version=dev protocol=1`, "dim");
+          print(`time=${new Date().toISOString()} level=INFO msg="server started" socket=${socket} pid=4242 version=v0.0.0-20261202141023-5fafa2b50026 protocol=1`, "dim");
           print("(you never need this: gomux new starts the server. Here it moves to the background)", "note");
           return;
         case "kill-server": {
