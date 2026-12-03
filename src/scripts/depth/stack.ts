@@ -4,17 +4,8 @@
  * arrives and stays beside the three descriptions while they scroll past;
  * the layer being read comes forward and lifts a little.
  */
-import {
-  BoxGeometry,
-  Color,
-  EdgesGeometry,
-  Group,
-  LineBasicMaterial,
-  LineSegments,
-  Mesh,
-  MeshBasicMaterial,
-  PlaneGeometry,
-} from "three";
+import { Group, Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
+import { pane } from "./pane";
 import { paint, sheet, type Tokens } from "./paint";
 import { anchor, approach, smooth, through, type Kit, type Part, type View } from "./view";
 
@@ -25,7 +16,7 @@ const SW = 0.7; // the server is wider, and has depth
 const SD = 0.48;
 const SH = 0.04;
 const PX = 900;
-const PEAK = 0.95;
+const PEAK = 1;
 const QUIET = 0.38; // a layer nobody is reading
 
 // Each layer's height in the stack, closed and open.
@@ -46,58 +37,72 @@ export function stack(kit: Kit): Part | null {
   const { t } = kit;
 
   const tower = new Group();
-  const layer = (w: number, d: number, draw: (g: CanvasRenderingContext2D, width: number, height: number) => void) => {
-    const material = new MeshBasicMaterial({
-      map: paint(kit, w, d, PX, draw),
-      transparent: true,
-      depthWrite: false,
-      opacity: 0,
-    });
-    const mesh = new Mesh(new PlaneGeometry(w, d), material);
-    mesh.rotation.x = -Math.PI / 2;
+  const layer = (thing: { object: Group | Mesh; fade(opacity: number): void }, lift = 0) => {
     const group = new Group();
-    group.add(mesh);
+    thing.object.rotation.x = -Math.PI / 2; // lying flat, face up
+    thing.object.position.y = lift;
+    group.add(thing.object);
     tower.add(group);
-    return { group, materials: [material] as (MeshBasicMaterial | LineBasicMaterial)[] };
+    return { group, fade: thing.fade };
   };
 
   // Your terminal: just its outline. gomux draws into it and leaves nothing behind.
-  const terminal = layer(LW, LD, (g, width, height) => {
-    g.strokeStyle = t.text2;
-    g.lineWidth = 3;
-    g.strokeRect(1.5, 1.5, width - 3, height - 3);
-    label(g, t, "your terminal", height);
+  const outline = new MeshBasicMaterial({
+    map: paint(kit, LW, LD, PX, (g, width, height) => {
+      g.strokeStyle = t.text2;
+      g.lineWidth = 3;
+      g.strokeRect(1.5, 1.5, width - 3, height - 3);
+      label(g, t, "your terminal", height);
+    }),
+    transparent: true,
+    depthWrite: false,
+  });
+  const terminal = layer({
+    object: new Mesh(new PlaneGeometry(LW, LD), outline),
+    fade: (opacity) => (outline.opacity = opacity),
   });
   // The client: a thin sheet.
-  const client = layer(LW, LD, (g, width, height) => {
-    sheet(g, width, height, t.paper, t.text3, 3);
-    label(g, t, "gomux client", height);
-  });
-  // The server: a slab holding the sessions, each still running.
-  const server = layer(SW, SD, (g, width, height) => {
-    sheet(g, width, height, t.panel, t.text3, 3);
-    const pad = 0.045 * PX;
-    const tile = (width - pad * 4) / 3;
-    ["api", "web", "notes"].forEach((name, i) => {
-      const x = pad + i * (tile + pad);
-      g.strokeStyle = t.text3;
-      g.lineWidth = 2;
-      g.strokeRect(x, pad, tile, height * 0.5);
-      g.font = `${0.03 * PX}px ${t.mono}`;
-      g.fillStyle = t.text;
-      g.fillText(name, x + 0.025 * PX, pad + 0.04 * PX);
-      g.fillStyle = t.accent;
-      g.fillText("running", x + 0.025 * PX, pad + 0.09 * PX);
-    });
-    label(g, t, "gomux server", height);
-  });
-  server.group.children[0].position.y = SH / 2;
-  const edges = new LineSegments(
-    new EdgesGeometry(new BoxGeometry(SW, SH, SD)),
-    new LineBasicMaterial({ color: new Color(t.text3), transparent: true, opacity: 0 }),
+  const client = layer(
+    pane(
+      kit,
+      paint(kit, LW, LD, PX, (g, width, height) => {
+        sheet(g, width, height, t.paper, t.text3, 3);
+        label(g, t, "gomux client", height);
+      }),
+      LW,
+      LD,
+      0.012,
+      0.9,
+    ),
   );
-  server.group.add(edges);
-  server.materials.push(edges.material);
+  // The server: a slab holding the sessions, each still running.
+  const server = layer(
+    pane(
+      kit,
+      paint(kit, SW, SD, PX, (g, width, height) => {
+        sheet(g, width, height, t.panel, t.text3, 3);
+        const pad = 0.045 * PX;
+        const tile = (width - pad * 4) / 3;
+        ["api", "web", "notes"].forEach((name, i) => {
+          const x = pad + i * (tile + pad);
+          g.strokeStyle = t.text3;
+          g.lineWidth = 2;
+          g.strokeRect(x, pad, tile, height * 0.5);
+          g.font = `${0.03 * PX}px ${t.mono}`;
+          g.fillStyle = t.text;
+          g.fillText(name, x + 0.025 * PX, pad + 0.04 * PX);
+          g.fillStyle = t.accent;
+          g.fillText("running", x + 0.025 * PX, pad + 0.09 * PX);
+        });
+        label(g, t, "gomux server", height);
+      }),
+      SW,
+      SD,
+      SH,
+      0.9,
+    ),
+    SH / 2,
+  );
   const layers = [terminal, client, server];
 
   const object = new Group();
@@ -136,7 +141,7 @@ export function stack(kit: Kit): Part | null {
         emphasis[i] = approach(emphasis[i], i === reading ? 1 : QUIET, dt);
         busy ||= emphasis[i] !== (i === reading ? 1 : QUIET);
         l.group.position.y = CLOSED[i] + (OPEN[i] - CLOSED[i]) * open + 0.03 * (emphasis[i] - QUIET);
-        for (const m of l.materials) m.opacity = presence * emphasis[i];
+        l.fade(presence * emphasis[i]);
       });
       return { busy };
     },

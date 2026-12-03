@@ -4,18 +4,9 @@
  * put while the phases scroll by, and it travels with them: the phase being
  * read is the nearest tile.
  */
-import {
-  BufferGeometry,
-  Color,
-  Float32BufferAttribute,
-  Group,
-  Line,
-  LineBasicMaterial,
-  Mesh,
-  MeshBasicMaterial,
-  PlaneGeometry,
-} from "three";
+import { BufferGeometry, Color, Float32BufferAttribute, Group, Line, LineBasicMaterial } from "three";
 import { paint } from "./paint";
+import { pane } from "./pane";
 import { anchor, clamp, smooth, through, type Kit, type Part, type View } from "./view";
 
 // In slot heights: the slot is 1 tall.
@@ -38,9 +29,12 @@ export function road(kit: Kit): Part | null {
     const n = stop.querySelector(".n")?.textContent?.trim() ?? "";
     const color = status === "shipped" ? t.accent : status === "underway" ? t.text : t.text3;
     const map = paint(kit, TILE, TILE, PX, (g, width, height) => {
-      if (status !== "planned") {
-        g.fillStyle = status === "shipped" ? t.accent : t.panel;
-        g.globalAlpha = status === "shipped" ? 0.22 : 1;
+      // Painted solid: the tile is a slab, and its face shows no transparency.
+      g.fillStyle = t.panel;
+      g.fillRect(0, 0, width, height);
+      if (status === "shipped") {
+        g.fillStyle = t.accent;
+        g.globalAlpha = 0.22;
         g.fillRect(0, 0, width, height);
         g.globalAlpha = 1;
       }
@@ -52,12 +46,11 @@ export function road(kit: Kit): Part | null {
       g.fillStyle = color;
       g.fillText(n, width / 2, height / 2);
     });
-    const material = new MeshBasicMaterial({ map, transparent: true, depthWrite: false, opacity: 0 });
-    const mesh = new Mesh(new PlaneGeometry(TILE, TILE), material);
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.position.z = -i * STEP;
-    path.add(mesh);
-    return material;
+    const tile = pane(kit, map, TILE, TILE, 0.015, 1);
+    tile.object.rotation.x = -Math.PI / 2;
+    tile.object.position.z = -i * STEP;
+    path.add(tile.object);
+    return tile;
   });
 
   // The road itself: a hairline from the phase being read, fading out a few phases ahead.
@@ -107,7 +100,7 @@ export function road(kit: Kit): Part | null {
       path.position.z = at * STEP;
       // Phases behind fade quickly; phases ahead fade into the distance.
       const shown = (ahead: number) => presence * clamp(1 + ahead * 0.7) * (1 - smooth(2.5, FAR, ahead));
-      tiles.forEach((material, i) => (material.opacity = shown(i - at)));
+      tiles.forEach((tile, i) => tile.fade(shown(i - at)));
       line.material.opacity = presence * 0.6;
       return { busy: false };
     },
