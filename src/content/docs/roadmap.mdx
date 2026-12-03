@@ -24,17 +24,21 @@ Each phase ends with its exit criteria met and `go test -race ./...` green. Rele
 
 Work items get their numbers when their brief is written, so planned work goes by name:
 
-1. **A client renderer without cell grids,** prototyped and measured before its brief, to bring the client under 10 MB. It follows item 014, which moved the client from Bubble Tea to ultraviolet.
-2. **Possibly a macOS launchd item,** before the sessions item, if quitting the terminal app kills the server on macOS 27.
-3. **The sessions item:** `attach`, `detach`, `kill`, `rename`, and plain `gomux`. It needs the prefix key decided first.
-4. **The terminal-colors item:** the outer terminal's default colors reach panes, so apps stop assuming white on black.
-5. **Phase 4,** windows and panes, then release v0.1.0.
+Features come first (decided on 3 December 2026):
+
+1. **Possibly a macOS launchd item,** before the sessions item, if quitting the terminal app kills the server on macOS 27.
+2. **The sessions item:** `attach`, `detach`, `kill`, `rename`, plain `gomux`, and the prefix key, `` ` ``.
+3. **The terminal-colors item:** the outer terminal's default colors reach panes, so apps stop assuming white on black.
+4. **Phase 4,** windows and panes with the keys and the mouse, then release v0.1.0.
+5. **A client renderer without cell grids,** to bring the client under 10 MB. It follows item 014, which moved the client from Bubble Tea to ultraviolet, and now waits behind the features above.
 
 ## Open decisions
 
-1. The default prefix key: `ctrl-space`, which clashes with macOS input switching and editor completion, or `ctrl-a` / `ctrl-b`.
-2. The size of a session shown by several clients of different sizes. The assumption is that the most recently active client wins, as in tmux.
-3. How external plugins talk to gomux, decided by a spike in phase 8.
+1. The size of a session shown by several clients of different sizes. The assumption is that the most recently active client wins, as in tmux.
+2. How external plugins talk to gomux, decided by a spike in phase 8.
+3. What the config file calls each key's action: its own names, such as `split_right`, or the command palette's, such as `pane.split-right`. The [config item](#configuration-keybindings) decides.
+
+The default prefix, once open here, is decided: the backtick, `` ` `` ([why](#keys-why-the-backtick)).
 
 ## Later, only when there's a need
 
