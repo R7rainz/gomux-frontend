@@ -1,7 +1,7 @@
 /*
  * gomux site: quiet, precise, easy to read.
- * Headings are set in Newsreader, everything else in Inter, and terminal
- * screens in OpenMono. One neutral palette in two themes: dark for the landing
+ * Headings are set in Gloock, everything else in Onest, and terminal screens
+ * in OpenMono. One neutral palette in two themes: dark for the landing
  * page, and light for the docs, which follow the system into dark mode.
  * Green appears only on what is live.
  *
@@ -17,8 +17,8 @@
 }
 
 :root {
-  --serif: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
-  --sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Gloock", "Iowan Old Style", Georgia, serif;
+  --sans: "Onest Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --term: "OpenMono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --code: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
@@ -123,8 +123,6 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 400 1rem/1.65 var(--sans);
-  font-feature-settings: "cv11", "ss03"; /* Inter: single-storey a, rounder quotes */
-  letter-spacing: -0.006em;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -160,24 +158,23 @@ svg {
   max-width: 100%;
 }
 
-/* Headings: Newsreader at display sizes, set close. */
+/* Headings: Gloock, a high-contrast serif with one weight, set close. */
 h1,
 h2 {
   margin: 0;
   font-family: var(--serif);
   font-weight: 400;
-  font-optical-sizing: auto;
   text-wrap: balance;
 }
 h1 {
   font-size: clamp(2.9rem, 1.9rem + 4.2vw, 5.4rem);
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 h2 {
   font-size: clamp(2.1rem, 1.6rem + 1.9vw, 3.2rem);
   line-height: 1.06;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.015em;
 }
 h3 {
   margin: 0;
