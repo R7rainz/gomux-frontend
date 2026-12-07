@@ -8,11 +8,11 @@ import mdx from "@astrojs/mdx";
 const base = process.env.SITE_BASE ?? "/";
 
 export default defineConfig({
-  site: process.env.SITE_URL,
-  base,
-  integrations: [mdx()],
-  devToolbar: { enabled: false },
-  markdown: {
-    shikiConfig: { theme: "github-dark-dimmed" },
-  },
+    site: process.env.SITE_URL,
+    base,
+    integrations: [mdx()],
+    devToolbar: { enabled: false },
+    markdown: {
+        shikiConfig: { theme: "github-dark-dimmed" },
+    },
 });
